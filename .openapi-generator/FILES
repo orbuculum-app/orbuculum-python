@@ -595,6 +595,7 @@ docs/WorkspaceContextIsDouble.md
 docs/WorkspaceContextModalDefaults.md
 docs/WorkspaceContextModalDefaultsSuggestion.md
 docs/WorkspaceContextModalDefaultsTabs.md
+docs/WorkspaceContextModalDefaultsTabsCustom.md
 docs/WorkspaceContextModalDefaultsTabsExpenses.md
 docs/WorkspaceContextPairOrder.md
 docs/WorkspaceContextPairOrderAccountsValue.md
@@ -1210,6 +1211,7 @@ orbuculum_client/models/workspace_context_is_double.py
 orbuculum_client/models/workspace_context_modal_defaults.py
 orbuculum_client/models/workspace_context_modal_defaults_suggestion.py
 orbuculum_client/models/workspace_context_modal_defaults_tabs.py
+orbuculum_client/models/workspace_context_modal_defaults_tabs_custom.py
 orbuculum_client/models/workspace_context_modal_defaults_tabs_expenses.py
 orbuculum_client/models/workspace_context_pair_order.py
 orbuculum_client/models/workspace_context_pair_order_accounts_value.py
@@ -1825,6 +1827,7 @@ test/test_workspace_context_is_double.py
 test/test_workspace_context_modal_defaults.py
 test/test_workspace_context_modal_defaults_suggestion.py
 test/test_workspace_context_modal_defaults_tabs.py
+test/test_workspace_context_modal_defaults_tabs_custom.py
 test/test_workspace_context_modal_defaults_tabs_expenses.py
 test/test_workspace_context_pair_order.py
 test/test_workspace_context_pair_order_accounts_value.py

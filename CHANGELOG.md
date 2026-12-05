@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.40.0 — 2026-12-05 — Supports API 0.208.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
+
+- **GET /api/workspace/context: required `modal_defaults.tabs.custom`** (BE-447): `WorkspaceContextModalDefaultsTabs` gains the required, nullable `custom` (`WorkspaceContextModalDefaultsTabsCustom`), the Add window's default for the Custom tab: `side`, the side the context account takes (`sender` or `receiver`), and `counterparty_id`, the counterparty that fills the other side; both are required. `custom` is null when the Custom tab has no such record, and `tabs` stays null without `account_id`. Constructing `WorkspaceContextModalDefaultsTabs` by hand now requires `custom`; a response body that lacks it still parses, with `custom` read as None, and `to_dict()` of such a model carries `"custom": None`. The `tabs` description changes with it. New model: `WorkspaceContextModalDefaultsTabsCustom`.
+- Regenerated from the API 0.208.0 OpenAPI specification.
+
 ## 0.39.0 — 2026-11-27 — Supports API 0.207.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
