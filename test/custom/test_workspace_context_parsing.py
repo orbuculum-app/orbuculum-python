@@ -8,8 +8,11 @@ names and the rules hash substituted), so the shape under test is the
 producer's, not ours. API 0.166.1 added two required, nullable keys, and
 the fixture carries both with synthetic values in the document's shape:
 `data.workspace_locale` (BE-230) and `data.modal_defaults.tabs` (BE-227,
-one entry a single record, one null, one a double). A body without either
-key still parses, with the attribute None, but a model built by hand
+one entry a single record, one null, one a double). API 0.208.0 added a
+third, `data.modal_defaults.tabs.custom` (BE-447, `{side, counterparty_id}`):
+the account fixture is a 0.208.0 body, and the first fixture carries the entry
+the monolith sends for its context account. A body without any of them
+still parses, with the attribute None, but a model built by hand
 without it does not validate. The document declares every map
 `type: object`, and the monolith sends an empty one as `{}`: a label
 without account limitations is `{}` in `account_limitation_filtering`. A
@@ -30,7 +33,7 @@ from orbuculum_client.api_client import ApiClient
 
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "workspace_context_200.json")
-# A 200 body recorded with account_id after BE-227/BE-230 (project names and the rules hash substituted).
+# A 200 body recorded with account_id after BE-447 (project names and the rules hash substituted).
 ACCOUNT_FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "workspace_context_200_account.json")
 
 
@@ -96,7 +99,7 @@ class TestWorkspaceContextParsing(unittest.TestCase):
         self.assertEqual(data.workspace_locale, self.data["workspace_locale"])
         self.assertEqual(data.modal_defaults.tabs.to_dict(), self.data["modal_defaults"]["tabs"])
         self.assertIsNone(data.modal_defaults.tabs.income)
-        for path in (("workspace_locale",), ("modal_defaults", "tabs")):
+        for path in (("workspace_locale",), ("modal_defaults", "tabs"), ("modal_defaults", "tabs", "custom")):
             with self.subTest(key=".".join(path)):
                 body = copy.deepcopy(self.body)
                 target = body["data"]
@@ -110,7 +113,7 @@ class TestWorkspaceContextParsing(unittest.TestCase):
 
     def test_model_built_without_required_nullable_key_is_rejected(self):
         data = self._deserialize(self.body_text).data
-        for model, key in ((data, "workspace_locale"), (data.modal_defaults, "tabs")):
+        for model, key in ((data, "workspace_locale"), (data.modal_defaults, "tabs"), (data.modal_defaults.tabs, "custom")):
             with self.subTest(key=key):
                 fields = {name: getattr(model, name) for name in type(model).model_fields if name != key}
                 with self.assertRaises(ValidationError):
@@ -118,7 +121,7 @@ class TestWorkspaceContextParsing(unittest.TestCase):
                 self.assertIsNone(getattr(type(model)(**fields, **{key: None}), key))
 
     def test_body_without_required_nullable_key_still_parses(self):
-        for path in (("workspace_locale",), ("modal_defaults", "tabs")):
+        for path in (("workspace_locale",), ("modal_defaults", "tabs"), ("modal_defaults", "tabs", "custom")):
             with self.subTest(key=".".join(path)):
                 body = copy.deepcopy(self.body)
                 target = body["data"]
@@ -147,6 +150,13 @@ class TestWorkspaceContextParsing(unittest.TestCase):
                     self.assertIsNone(parsed)
                 else:
                     self.assertEqual({field: getattr(parsed, field) for field in entry}, entry)
+
+    def test_custom_side_outside_the_enum_is_rejected(self):
+        body = copy.deepcopy(self.body)
+        self._deserialize(json.dumps(body))
+        body["data"]["modal_defaults"]["tabs"]["custom"]["side"] += "s"
+        with self.assertRaises(ValidationError):
+            self._deserialize(json.dumps(body))
 
     def test_base_subtab_outside_the_enum_is_rejected(self):
         raw = self.data["transaction_rules"]["vocabulary"]["base_subtabs"]
