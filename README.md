@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.40.0
-- **Supported API Version**: 0.208.0
+- **Client Version**: 0.41.0
+- **Supported API Version**: 0.209.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -312,6 +312,12 @@ Class | Method | HTTP request | Description
 *ReportsApi* | [**get_balances_report**](docs/ReportsApi.md#get_balances_report) | **GET** /api/reports/get-balances | Get Balances report data
 *ReportsApi* | [**get_cashflow_report**](docs/ReportsApi.md#get_cashflow_report) | **GET** /api/reports/get-cashflow | Get Cash Flow report data
 *ReportsApi* | [**get_pnl_report**](docs/ReportsApi.md#get_pnl_report) | **GET** /api/reports/get-pnl | Get P&amp;L report data
+*RuleApi* | [**confirm_rule**](docs/RuleApi.md#confirm_rule) | **POST** /api/rule/confirm | Confirm a draft rule with a precedence choice
+*RuleApi* | [**get_rule**](docs/RuleApi.md#get_rule) | **GET** /api/rule/get | Get a rule with all its versions
+*RuleApi* | [**remember_rule**](docs/RuleApi.md#remember_rule) | **POST** /api/rule/remember | Remember a rule as a draft
+*RuleApi* | [**retire_rule**](docs/RuleApi.md#retire_rule) | **POST** /api/rule/retire | Retire a rule
+*RuleApi* | [**select_rules**](docs/RuleApi.md#select_rules) | **POST** /api/rule/select | Select the rules that apply to a turn
+*RuleApi* | [**update_rule**](docs/RuleApi.md#update_rule) | **POST** /api/rule/update | Edit a rule: add a new version
 *ScheduledTransactionApi* | [**create_scheduled_transaction**](docs/ScheduledTransactionApi.md#create_scheduled_transaction) | **POST** /api/scheduled-transaction/create | Create a new scheduled transaction
 *ScheduledTransactionApi* | [**delete_scheduled_transaction**](docs/ScheduledTransactionApi.md#delete_scheduled_transaction) | **POST** /api/scheduled-transaction/delete | Delete a scheduled transaction
 *ScheduledTransactionApi* | [**get_scheduled_transaction**](docs/ScheduledTransactionApi.md#get_scheduled_transaction) | **GET** /api/scheduled-transaction/get | Get scheduled transaction(s)
@@ -507,6 +513,9 @@ Class | Method | HTTP request | Description
  - [CommissionData](docs/CommissionData.md)
  - [CommitChangeSet422Response](docs/CommitChangeSet422Response.md)
  - [CommitChangeSetRequest](docs/CommitChangeSetRequest.md)
+ - [ConfirmRule200Response](docs/ConfirmRule200Response.md)
+ - [ConfirmRule200ResponseData](docs/ConfirmRule200ResponseData.md)
+ - [ConfirmRuleRequest](docs/ConfirmRuleRequest.md)
  - [CreateAccountRequest](docs/CreateAccountRequest.md)
  - [CreateConnectionRecipient201Response](docs/CreateConnectionRecipient201Response.md)
  - [CreateConnectionRecipient201ResponseData](docs/CreateConnectionRecipient201ResponseData.md)
@@ -646,6 +655,8 @@ Class | Method | HTTP request | Description
  - [GetRecalculatedBalancesResponse](docs/GetRecalculatedBalancesResponse.md)
  - [GetRecalculatedBalancesResponseData](docs/GetRecalculatedBalancesResponseData.md)
  - [GetRecalculatedBalancesResponseDataAccountsInner](docs/GetRecalculatedBalancesResponseDataAccountsInner.md)
+ - [GetRule200Response](docs/GetRule200Response.md)
+ - [GetRule200ResponseData](docs/GetRule200ResponseData.md)
  - [GetSelectionTree200Response](docs/GetSelectionTree200Response.md)
  - [GetSelectionTree200ResponseData](docs/GetSelectionTree200ResponseData.md)
  - [GetSelectionTree200ResponseDataTreeInner](docs/GetSelectionTree200ResponseDataTreeInner.md)
@@ -788,6 +799,9 @@ Class | Method | HTTP request | Description
  - [Register201ResponseDataUser](docs/Register201ResponseDataUser.md)
  - [Register409Response](docs/Register409Response.md)
  - [RegisterRequest](docs/RegisterRequest.md)
+ - [RememberRule201Response](docs/RememberRule201Response.md)
+ - [RememberRule201ResponseData](docs/RememberRule201ResponseData.md)
+ - [RememberRuleRequest](docs/RememberRuleRequest.md)
  - [RemovePhoto200Response](docs/RemovePhoto200Response.md)
  - [RemovePhoto200ResponseData](docs/RemovePhoto200ResponseData.md)
  - [RemoveWorkspaceImageRequest](docs/RemoveWorkspaceImageRequest.md)
@@ -800,6 +814,13 @@ Class | Method | HTTP request | Description
  - [ResetPasswordRequest](docs/ResetPasswordRequest.md)
  - [ResetPasswordResponse](docs/ResetPasswordResponse.md)
  - [ResetPasswordResponseData](docs/ResetPasswordResponseData.md)
+ - [RetireRule200Response](docs/RetireRule200Response.md)
+ - [RetireRule200ResponseData](docs/RetireRule200ResponseData.md)
+ - [RetireRuleRequest](docs/RetireRuleRequest.md)
+ - [Rule](docs/Rule.md)
+ - [RuleStructured](docs/RuleStructured.md)
+ - [RuleStructuredScope](docs/RuleStructuredScope.md)
+ - [RuleVersion](docs/RuleVersion.md)
  - [SaveSortingRequest](docs/SaveSortingRequest.md)
  - [SaveWorkspacePreferences200Response](docs/SaveWorkspacePreferences200Response.md)
  - [SaveWorkspacePreferences200ResponseData](docs/SaveWorkspacePreferences200ResponseData.md)
@@ -813,6 +834,10 @@ Class | Method | HTTP request | Description
  - [SearchAccounts200Response](docs/SearchAccounts200Response.md)
  - [SearchAccounts200ResponseData](docs/SearchAccounts200ResponseData.md)
  - [SearchAccounts200ResponseDataItemsInner](docs/SearchAccounts200ResponseDataItemsInner.md)
+ - [SelectRules200Response](docs/SelectRules200Response.md)
+ - [SelectRules200ResponseData](docs/SelectRules200ResponseData.md)
+ - [SelectRules200ResponseDataConflictsInner](docs/SelectRules200ResponseDataConflictsInner.md)
+ - [SelectRulesRequest](docs/SelectRulesRequest.md)
  - [SelectableAccountsResponse](docs/SelectableAccountsResponse.md)
  - [SelectableAccountsResponseData](docs/SelectableAccountsResponseData.md)
  - [SessionRefreshResponse](docs/SessionRefreshResponse.md)
@@ -903,6 +928,10 @@ Class | Method | HTTP request | Description
  - [UpdateProjectRequest](docs/UpdateProjectRequest.md)
  - [UpdateProjectResponse](docs/UpdateProjectResponse.md)
  - [UpdateProjectResponseData](docs/UpdateProjectResponseData.md)
+ - [UpdateRule200Response](docs/UpdateRule200Response.md)
+ - [UpdateRule200ResponseData](docs/UpdateRule200ResponseData.md)
+ - [UpdateRule409Response](docs/UpdateRule409Response.md)
+ - [UpdateRuleRequest](docs/UpdateRuleRequest.md)
  - [UpdateScheduledTransaction200Response](docs/UpdateScheduledTransaction200Response.md)
  - [UpdateScheduledTransaction200ResponseData](docs/UpdateScheduledTransaction200ResponseData.md)
  - [UpdateScheduledTransactionRequest](docs/UpdateScheduledTransactionRequest.md)
@@ -983,16 +1012,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.40.0
-print(orbuculum_client.__api_version__)    # API version: 0.208.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.208.0
+print(orbuculum_client.__version__)        # Client version: 0.41.0
+print(orbuculum_client.__api_version__)    # API version: 0.209.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.209.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.40.0 → 0.40.1): Bug fixes, documentation updates
-- **MINOR** (0.40.1 → 0.41.0): New features, backward-compatible
-- **MAJOR** (0.41.0 → 1.0.0): Breaking changes
+- **PATCH** (0.41.0 → 0.41.1): Bug fixes, documentation updates
+- **MINOR** (0.41.1 → 0.42.0): New features, backward-compatible
+- **MAJOR** (0.42.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

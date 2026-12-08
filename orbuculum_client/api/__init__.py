@@ -22,6 +22,7 @@ if __import__("typing").TYPE_CHECKING:
     from orbuculum_client.api.project_api import ProjectApi
     from orbuculum_client.api.rate_api import RateApi
     from orbuculum_client.api.reports_api import ReportsApi
+    from orbuculum_client.api.rule_api import RuleApi
     from orbuculum_client.api.scheduled_transaction_api import ScheduledTransactionApi
     from orbuculum_client.api.selection_api import SelectionApi
     from orbuculum_client.api.system_api import SystemApi
@@ -59,6 +60,7 @@ from orbuculum_client.api.permissions_api import PermissionsApi
 from orbuculum_client.api.project_api import ProjectApi
 from orbuculum_client.api.rate_api import RateApi
 from orbuculum_client.api.reports_api import ReportsApi
+from orbuculum_client.api.rule_api import RuleApi
 from orbuculum_client.api.scheduled_transaction_api import ScheduledTransactionApi
 from orbuculum_client.api.selection_api import SelectionApi
 from orbuculum_client.api.system_api import SystemApi

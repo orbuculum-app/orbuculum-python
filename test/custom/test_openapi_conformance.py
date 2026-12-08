@@ -70,6 +70,7 @@ DATE_FORMAT = "%d.%m.%Y"
 # neither request comes back as sent (the `dt` example goes out with `T`, the nullable `dry_run`
 # default as `False`).
 # API 0.207.0: the e-mail-link sign-in operations and the test seam (BE-429, BE-434, BE-437).
+# API 0.209.0: the rule store operations (BE-452).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -85,6 +86,12 @@ CHANGED_OPERATIONS = (
     "emailLinkVerify",
     "registerByEmailLink",
     "testLastSignInLink",
+    "rememberRule",
+    "updateRule",
+    "confirmRule",
+    "retireRule",
+    "getRule",
+    "selectRules",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -679,7 +686,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.208.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.209.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
