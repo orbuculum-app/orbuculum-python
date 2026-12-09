@@ -9,6 +9,8 @@ Name | Type | Description | Notes
 **i2b** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
 **i4** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
 **i5** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
+**i6** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
+**i7** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
 **i8** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
 **i10** | [**LedgerInvariantResult**](LedgerInvariantResult.md) |  | 
 

@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **mode** | **str** |  | [optional] [default to 'commit']
 **source_ref** | **str** | Free reference of the source, e.g. a message id or a file id | [optional] 
 **scope** | [**ChangeSetScope**](ChangeSetScope.md) |  | [optional] 
+**open_question_id** | **int** | An open question of this workspace (BE-404). While it stays open, I6 accepts a posting that does not follow an active human rule, links the posting to this question and marks it needs review (BE-454). | [optional] 
 
 ## Example
 

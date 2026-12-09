@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**rules** | [**List[Rule]**](Rule.md) | Applicable active rules, ascending id | [optional] 
+**rules** | [**List[Rule]**](Rule.md) | Applicable active rules, ascending id; each carries &#x60;conflict&#x60; (BE-456) | [optional] 
 **conflicts** | [**List[SelectRules200ResponseDataConflictsInner]**](SelectRules200ResponseDataConflictsInner.md) | Drafts conflicting with a returned rule, by rule_id then conflicting_rule_id | [optional] 
 
 ## Example

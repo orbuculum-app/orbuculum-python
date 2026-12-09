@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.41.0
-- **Supported API Version**: 0.209.0
+- **Client Version**: 0.42.0
+- **Supported API Version**: 0.212.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -236,6 +236,7 @@ Class | Method | HTTP request | Description
 *ChangeSetApi* | [**get_change_set**](docs/ChangeSetApi.md#get_change_set) | **GET** /api/change-set/get | Read a change set with its items
 *ChangeSetApi* | [**open_change_set**](docs/ChangeSetApi.md#open_change_set) | **POST** /api/change-set/open | Open an explicit change set
 *ChangeSetApi* | [**undo_change_set**](docs/ChangeSetApi.md#undo_change_set) | **POST** /api/change-set/undo | Undo a change set
+*ChangeSetApi* | [**verify_change_set**](docs/ChangeSetApi.md#verify_change_set) | **GET** /api/change-set/verify | Check-only: verify a change set as its commit would
 *ClientConnectionApi* | [**create_client_connection**](docs/ClientConnectionApi.md#create_client_connection) | **POST** /api/client-connection/create | Create a key connection
 *ClientConnectionApi* | [**get_client_connection_workspace**](docs/ClientConnectionApi.md#get_client_connection_workspace) | **GET** /api/client-connection/get-workspace | Read this connection&#39;s chosen workspace
 *ClientConnectionApi* | [**list_client_connections**](docs/ClientConnectionApi.md#list_client_connections) | **GET** /api/client-connection/list | List my client connections
@@ -314,6 +315,7 @@ Class | Method | HTTP request | Description
 *ReportsApi* | [**get_pnl_report**](docs/ReportsApi.md#get_pnl_report) | **GET** /api/reports/get-pnl | Get P&amp;L report data
 *RuleApi* | [**confirm_rule**](docs/RuleApi.md#confirm_rule) | **POST** /api/rule/confirm | Confirm a draft rule with a precedence choice
 *RuleApi* | [**get_rule**](docs/RuleApi.md#get_rule) | **GET** /api/rule/get | Get a rule with all its versions
+*RuleApi* | [**list_rules**](docs/RuleApi.md#list_rules) | **GET** /api/rule/list | List the rules of the workspace
 *RuleApi* | [**remember_rule**](docs/RuleApi.md#remember_rule) | **POST** /api/rule/remember | Remember a rule as a draft
 *RuleApi* | [**retire_rule**](docs/RuleApi.md#retire_rule) | **POST** /api/rule/retire | Retire a rule
 *RuleApi* | [**select_rules**](docs/RuleApi.md#select_rules) | **POST** /api/rule/select | Select the rules that apply to a turn
@@ -686,6 +688,7 @@ Class | Method | HTTP request | Description
  - [LedgerVerification](docs/LedgerVerification.md)
  - [LedgerVerificationInvariants](docs/LedgerVerificationInvariants.md)
  - [LedgerVerificationResponse](docs/LedgerVerificationResponse.md)
+ - [LedgerVerificationRulesInner](docs/LedgerVerificationRulesInner.md)
  - [Limitation](docs/Limitation.md)
  - [LimitationManagedResponse](docs/LimitationManagedResponse.md)
  - [LimitationModalContextResponse](docs/LimitationModalContextResponse.md)
@@ -698,6 +701,8 @@ Class | Method | HTTP request | Description
  - [ListFilesResponse](docs/ListFilesResponse.md)
  - [ListOpenQuestions200Response](docs/ListOpenQuestions200Response.md)
  - [ListOpenQuestions200ResponseData](docs/ListOpenQuestions200ResponseData.md)
+ - [ListRules200Response](docs/ListRules200Response.md)
+ - [ListRules200ResponseData](docs/ListRules200ResponseData.md)
  - [ListTags200Response](docs/ListTags200Response.md)
  - [ListTags200ResponseDataInner](docs/ListTags200ResponseDataInner.md)
  - [LoginRequest](docs/LoginRequest.md)
@@ -1012,16 +1017,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.41.0
-print(orbuculum_client.__api_version__)    # API version: 0.209.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.209.0
+print(orbuculum_client.__version__)        # Client version: 0.42.0
+print(orbuculum_client.__api_version__)    # API version: 0.212.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.212.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.41.0 → 0.41.1): Bug fixes, documentation updates
-- **MINOR** (0.41.1 → 0.42.0): New features, backward-compatible
-- **MAJOR** (0.42.0 → 1.0.0): Breaking changes
+- **PATCH** (0.42.0 → 0.42.1): Bug fixes, documentation updates
+- **MINOR** (0.42.1 → 0.43.0): New features, backward-compatible
+- **MAJOR** (0.43.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

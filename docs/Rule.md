@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **created_at** | **datetime** |  | 
 **updated_at** | **datetime** |  | 
 **current** | [**RuleVersion**](RuleVersion.md) |  | 
+**conflict** | **List[int]** | POST /api/rule/select only (BE-456): ids of the visible active rules of the other class (the caller&#39;s personal rule against a workspace rule, or the reverse) with the same scope and type and a different action, ascending; empty when there is none. Both rules are returned and each names the other: no rule wins, the agent asks the user which applies. Absent from the other operations. | [optional] 
 
 ## Example
 
