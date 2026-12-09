@@ -71,6 +71,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # default as `False`).
 # API 0.207.0: the e-mail-link sign-in operations and the test seam (BE-429, BE-434, BE-437).
 # API 0.209.0: the rule store operations (BE-452).
+# API 0.212.0: the rule list (BE-460); the check-only change-set verify, and the change-set and
+# ledger-verify bodies that carry `open_question_id` and the I6/I7 `verification` (BE-454). The
+# rule bodies that gain `conflict` (BE-456) are listed above.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -92,6 +95,13 @@ CHANGED_OPERATIONS = (
     "retireRule",
     "getRule",
     "selectRules",
+    "listRules",
+    "verifyChangeSet",
+    "openChangeSet",
+    "commitChangeSet",
+    "undoChangeSet",
+    "getChangeSet",
+    "verifyTransactionLedger",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -603,6 +613,24 @@ class TestOpenApiConformance(unittest.TestCase):
                     self.assertTrue(field.is_required(), "%s.%s has a default" % (model.__name__, key))
                     model.__pydantic_validator__.validate_assignment(model.model_construct(), key, None)
 
+    def test_required_properties_are_fields_without_default(self):
+        # A property the document requires is a field with no default, in a component model and in
+        # the inline objects under it: an answer without it, as an older API sends, fails to parse
+        # (API 0.212.0: LedgerVerification `rules` and its invariants `I6` and `I7`, BE-454).
+        def loose(model, schema):
+            fields = {field.alias or key: field for key, field in model.model_fields.items()}
+            for prop, prop_schema in schema.get("properties", {}).items():
+                if prop in schema.get("required", ()) and not (prop in fields and fields[prop].is_required()):
+                    yield model.__name__, prop
+                inline = prop_schema.get("items", prop_schema)
+                if prop in fields and "properties" in inline and _model_of(fields[prop].annotation):
+                    yield from loose(_model_of(fields[prop].annotation), inline)
+        found = []
+        for name, schema in self.document["components"]["schemas"].items():
+            if name not in self.shadowed and getattr(models, name, None) is not None:
+                found += loose(getattr(models, name), schema)
+        self.assertEqual(found, [])
+
     def test_deprecated_properties_are_read_through_snake_case_twins(self):
         # BE-307: a camelCase read property is `deprecated` beside its snake_case twin of the same
         # value. Both take one Python name, so the generator reads the document without the
@@ -686,7 +714,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.209.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.212.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

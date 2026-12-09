@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**confirm_rule**](RuleApi.md#confirm_rule) | **POST** /api/rule/confirm | Confirm a draft rule with a precedence choice
 [**get_rule**](RuleApi.md#get_rule) | **GET** /api/rule/get | Get a rule with all its versions
+[**list_rules**](RuleApi.md#list_rules) | **GET** /api/rule/list | List the rules of the workspace
 [**remember_rule**](RuleApi.md#remember_rule) | **POST** /api/rule/remember | Remember a rule as a draft
 [**retire_rule**](RuleApi.md#retire_rule) | **POST** /api/rule/retire | Retire a rule
 [**select_rules**](RuleApi.md#select_rules) | **POST** /api/rule/select | Select the rules that apply to a turn
@@ -179,6 +180,95 @@ Name | Type | Description  | Notes
 **401** | Unauthorized |  -  |
 **403** | The caller is not a member of this workspace |  -  |
 **404** | Rule not found (another member&#39;s personal rule included) |  -  |
+**405** | Method not allowed |  -  |
+**500** | Internal server error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_rules**
+> ListRules200Response list_rules(workspace_id, status=status, page=page, per_page=per_page)
+
+List the rules of the workspace
+
+One page of the rules the caller may see: workspace rules and the caller's own personal rules (another member's personal rule never appears), filtered by status, in ascending id order. Each item is the rule as get returns it, without its version history.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.list_rules200_response import ListRules200Response
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.RuleApi(api_client)
+    workspace_id = 7 # int | Workspace ID
+    status = 'draft,active' # str | Comma-separated statuses to list, any of draft, active, retired; omit or empty for draft,active (optional) (default to 'draft,active')
+    page = 1 # int | Page number, from 1; a smaller value is read as 1 (optional) (default to 1)
+    per_page = 20 # int | Items per page; clamped to 1..100 (optional) (default to 20)
+
+    try:
+        # List the rules of the workspace
+        api_response = api_instance.list_rules(workspace_id, status=status, page=page, per_page=per_page)
+        print("The response of RuleApi->list_rules:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling RuleApi->list_rules: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+ **status** | **str**| Comma-separated statuses to list, any of draft, active, retired; omit or empty for draft,active | [optional] [default to &#39;draft,active&#39;]
+ **page** | **int**| Page number, from 1; a smaller value is read as 1 | [optional] [default to 1]
+ **per_page** | **int**| Items per page; clamped to 1..100 | [optional] [default to 20]
+
+### Return type
+
+[**ListRules200Response**](ListRules200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | One page of rules |  -  |
+**400** | workspace_id missing, or status not a comma-separated list of draft, active, retired |  -  |
+**401** | Unauthorized |  -  |
+**403** | The caller is not a member of this workspace |  -  |
 **405** | Method not allowed |  -  |
 **500** | Internal server error |  -  |
 

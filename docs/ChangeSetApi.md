@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**get_change_set**](ChangeSetApi.md#get_change_set) | **GET** /api/change-set/get | Read a change set with its items
 [**open_change_set**](ChangeSetApi.md#open_change_set) | **POST** /api/change-set/open | Open an explicit change set
 [**undo_change_set**](ChangeSetApi.md#undo_change_set) | **POST** /api/change-set/undo | Undo a change set
+[**verify_change_set**](ChangeSetApi.md#verify_change_set) | **GET** /api/change-set/verify | Check-only: verify a change set as its commit would
 
 
 # **commit_change_set**
@@ -85,7 +86,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | The committed change set with its items |  -  |
+**200** | The committed change set with its items; when the ledger verifier judged this commit, the set carries its passing &#x60;verification&#x60;, whose &#x60;rules&#x60; lists every active human rule applied to or deferred for a posting (BE-454) |  -  |
 **400** | workspace_id absent, change_set_id missing or not a positive integer, or a malformed JSON body |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - no access to this workspace |  -  |
@@ -188,7 +189,7 @@ Name | Type | Description  | Notes
 
 Open an explicit change set
 
-Opens a change set the caller then sends as the X-Orbuculum-Change-Set header on mutating requests. mode=commit (default) opens a set with status `open`, which collects the writes until POST /api/change-set/commit. mode=propose opens a set with status `proposed` (dry-run): Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. An optional `scope` (BE-413) declares the accounts and/or transactions the set is meant to touch: every write held in the set, and its commit, is then checked by the ledger verifier's invariant I5 against it. A write outside the scope answers 422 with `verification` in an open set and carries I5 `fail` in the `verification` of a proposed set's answer. Without `scope` the set behaves as before (I5 not applicable).
+Opens a change set the caller then sends as the X-Orbuculum-Change-Set header on mutating requests. mode=commit (default) opens a set with status `open`, which collects the writes until POST /api/change-set/commit. mode=propose opens a set with status `proposed` (dry-run): Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. An optional `scope` (BE-413) declares the accounts and/or transactions the set is meant to touch: every write held in the set, and its commit, is then checked by the ledger verifier's invariant I5 against it. A write outside the scope answers 422 with `verification` in an open set and carries I5 `fail` in the `verification` of a proposed set's answer. Without `scope` the set behaves as before (I5 not applicable). An optional `open_question_id` (BE-454) declares an open question of this workspace: while it stays open, a posting that does not follow an active human rule (invariant I6) is accepted, linked to that question and marked needs review instead of being refused. The set records the channel it was opened through; an agent set (any channel but ui) is refused by invariant I7 when it updates or deletes a row a human last wrote.
 
 ### Example
 
@@ -259,7 +260,7 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | The opened change set, with &#x60;items&#x60; empty |  -  |
-**400** | workspace_id absent, an unknown mode, a non-string source_ref, a malformed JSON body, or an invalid scope: not an object, empty, an unknown key, a list that is not a non-empty list of positive integers, or an id that does not exist in the workspace |  -  |
+**400** | workspace_id absent, an unknown mode, a non-string source_ref, a malformed JSON body, or an invalid scope: not an object, empty, an unknown key, a list that is not a non-empty list of positive integers, or an id that does not exist in the workspace; or an open_question_id that is not a positive integer, does not exist in the workspace, or names a closed question |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - no access to this workspace |  -  |
 **405** | Method not allowed |  -  |
@@ -342,7 +343,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | The committed «undo N» change set with its items |  -  |
+**200** | The committed «undo N» change set with its items and the &#x60;verification&#x60; of its commit (BE-454; I6 is not_applicable for an undo) |  -  |
 **400** | workspace_id absent, change_set_id missing or not a positive integer, or a malformed JSON body |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - no access to this workspace |  -  |
@@ -351,6 +352,92 @@ Name | Type | Description  | Notes
 **409** | The set is proposed or already undone, a row of it changed after it (conflict report), or a restored row conflicts with the current book |  -  |
 **422** | The «undo» set is committed like POST /api/change-set/commit: the ledger verifier rejected it, and nothing was undone (BE-341) |  -  |
 **500** | Internal server error; nothing was undone |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **verify_change_set**
+> LedgerVerificationResponse verify_change_set(workspace_id, id)
+
+Check-only: verify a change set as its commit would
+
+Runs the ledger verifier over the caller's own change set exactly as POST /api/change-set/commit would judge it now (every write of the set, its declared scope, I2a, I2b, I4, I5, I6, I7, I8, I10) and returns the verdict without committing or writing anything. I6: every active human rule whose scope matches a posting is executed, or the set links an open question. I7: an agent set does not update or delete a row a human last wrote. `rules` lists each rule applied to or deferred for a posting. Requires a full-access role; only the set's author can verify it.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.ledger_verification_response import LedgerVerificationResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.ChangeSetApi(api_client)
+    workspace_id = 7 # int | Workspace ID
+    id = 41 # int | Change set ID
+
+    try:
+        # Check-only: verify a change set as its commit would
+        api_response = api_instance.verify_change_set(workspace_id, id)
+        print("The response of ChangeSetApi->verify_change_set:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ChangeSetApi->verify_change_set: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+ **id** | **int**| Change set ID | 
+
+### Return type
+
+[**LedgerVerificationResponse**](LedgerVerificationResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | The verdict the commit gate would give the set now |  -  |
+**400** | workspace_id or id missing or invalid |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden - no access to this workspace, or the role is not full-access |  -  |
+**404** | Change set not found (absent, or not the caller&#39;s) |  -  |
+**405** | Method not allowed |  -  |
+**500** | Internal server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
