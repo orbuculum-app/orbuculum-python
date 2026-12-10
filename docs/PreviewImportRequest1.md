@@ -9,8 +9,11 @@ Name | Type | Description | Notes
 **account_id** | **int** | Target account ID | 
 **import_type** | **str** | API import source (no file): tronscan (a TRON address, TRC20 token transfers) or etherscan (an Ethereum address, ETH or ERC-20 token transfers). File imports (csv, excel) use multipart/form-data. | 
 **timezone** | **str** | User timezone | [optional] 
-**with_already_imported** | **bool** | Include already imported transactions | [optional] 
-**check_duplicated** | **bool** | Check for duplicate transactions; edits through update-table and create are re-checked | [optional] 
+**with_already_imported** | **bool** | Ignored since 0.213.0: every row is staged; rows already imported carry is_imported&#x3D;true and match_level&#x3D;key. | [optional] 
+**check_duplicated** | **bool** | Match rows to the book at levels exact, fuzzy (date window) and group, and return the reverse list. | [optional] 
+**mapping** | **object** | Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative &#x3D; withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Absent: the fixed 7-column template. | [optional] 
+**closing_balance** | **str** | Optional statement closing balance; send with closing_balance_at. | [optional] 
+**closing_balance_at** | **str** | Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. | [optional] 
 **account_address** | **str** | tronscan only, required for it: the TRON wallet address (T...) whose TRC20 transfers are imported. | [optional] 
 **trc_hash** | **str** | tronscan only, required for it: the TRC20 token contract id to import (one token per import, e.g. USDT&#39;s). | [optional] 
 **address** | **str** | etherscan only, required for it: the Ethereum address (0x followed by 40 hex characters) whose transfers are imported; any other form is reported as a critical error in the 200 preview, not as a 400. | [optional] 

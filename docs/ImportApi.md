@@ -134,7 +134,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = orbuculum_client.ImportApi(api_client)
     create_import_request = orbuculum_client.CreateImportRequest() # CreateImportRequest | 
-    x_orbuculum_change_set = 56 # int | Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. BE-341: a write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with `verification` (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as `data.verification`. BE-454: I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit's verdict without committing. (optional)
+    x_orbuculum_change_set = 56 # int | Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. BE-341: a write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with `verification` (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as `data.verification`. BE-454: I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit's verdict without committing. BE-455: I3 (in a reconciliation set, one that contains or references an assertion note or an import session, an income or expense posting not sourced by an import is refused). (optional)
 
     try:
         # Execute import
@@ -153,7 +153,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **create_import_request** | [**CreateImportRequest**](CreateImportRequest.md)|  | 
- **x_orbuculum_change_set** | **int**| Id of an explicit change set opened with POST /api/change-set/open. The request&#39;s writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode&#x3D;propose, every write of the request is rolled back and the response is 200 with data &#x3D; the ChangeSet (items with before/after) instead of the endpoint&#39;s usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. BE-341: a write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with &#x60;verification&#x60; (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as &#x60;data.verification&#x60;. BE-454: I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit&#39;s verdict without committing. | [optional] 
+ **x_orbuculum_change_set** | **int**| Id of an explicit change set opened with POST /api/change-set/open. The request&#39;s writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode&#x3D;propose, every write of the request is rolled back and the response is 200 with data &#x3D; the ChangeSet (items with before/after) instead of the endpoint&#39;s usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. BE-341: a write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with &#x60;verification&#x60; (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as &#x60;data.verification&#x60;. BE-454: I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit&#39;s verdict without committing. BE-455: I3 (in a reconciliation set, one that contains or references an assertion note or an import session, an income or expense posting not sourced by an import is refused). | [optional] 
 
 ### Return type
 
@@ -172,8 +172,8 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | Import executed successfully |  -  |
-**400** | Bad request - missing required parameters or no transactions to import |  -  |
+**200** | Import executed successfully. inserted_count 0 with empty skipped_rows: every statement row is already in the book, and the statement&#39;s closing balance (its rows&#39;, else the preview&#39;s closing_balance / closing_balance_at) is asserted by a note, written now or already holding that balance on the account at that moment (BE-465). |  -  |
+**400** | Bad request - missing required parameters, or nothing to post and no closing balance to assert (No transactions to import) |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |
@@ -267,7 +267,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **preview_import**
-> PreviewImport200Response preview_import(workspace_id, account_id, import_type, csv_separator=csv_separator, timezone=timezone, with_already_imported=with_already_imported, check_duplicated=check_duplicated, import_file=import_file)
+> PreviewImport200Response preview_import(workspace_id, account_id, import_type, csv_separator=csv_separator, timezone=timezone, with_already_imported=with_already_imported, check_duplicated=check_duplicated, import_file=import_file, mapping=mapping, closing_balance=closing_balance, closing_balance_at=closing_balance_at)
 
 Preview import data
 
@@ -308,13 +308,16 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     import_type = 'import_type_example' # str | Import source type
     csv_separator = 'csv_separator_example' # str | CSV delimiter: coma = comma (,), semicolon = semicolon (;). Required when import_type=csv: missing or any other value returns 400. Ignored for other import types. (optional)
     timezone = 'timezone_example' # str | User timezone (optional)
-    with_already_imported = True # bool | Include already imported transactions (optional)
-    check_duplicated = True # bool | Check for duplicate transactions; edits through update-table and create are re-checked (optional)
+    with_already_imported = True # bool | Ignored since 0.213.0: every row is staged; rows already imported carry is_imported=true and match_level=key. (optional)
+    check_duplicated = True # bool | Match rows to the book at levels exact, fuzzy (date window) and group, and return the reverse list. (optional)
     import_file = None # bytearray | File to import (CSV, XLSX) (optional)
+    mapping = 'mapping_example' # str | Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative = withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Absent: the fixed 7-column template. (optional)
+    closing_balance = 'closing_balance_example' # str | Optional statement closing balance; send with closing_balance_at. (optional)
+    closing_balance_at = 'closing_balance_at_example' # str | Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. (optional)
 
     try:
         # Preview import data
-        api_response = api_instance.preview_import(workspace_id, account_id, import_type, csv_separator=csv_separator, timezone=timezone, with_already_imported=with_already_imported, check_duplicated=check_duplicated, import_file=import_file)
+        api_response = api_instance.preview_import(workspace_id, account_id, import_type, csv_separator=csv_separator, timezone=timezone, with_already_imported=with_already_imported, check_duplicated=check_duplicated, import_file=import_file, mapping=mapping, closing_balance=closing_balance, closing_balance_at=closing_balance_at)
         print("The response of ImportApi->preview_import:\n")
         pprint(api_response)
     except Exception as e:
@@ -333,9 +336,12 @@ Name | Type | Description  | Notes
  **import_type** | **str**| Import source type | 
  **csv_separator** | **str**| CSV delimiter: coma &#x3D; comma (,), semicolon &#x3D; semicolon (;). Required when import_type&#x3D;csv: missing or any other value returns 400. Ignored for other import types. | [optional] 
  **timezone** | **str**| User timezone | [optional] 
- **with_already_imported** | **bool**| Include already imported transactions | [optional] 
- **check_duplicated** | **bool**| Check for duplicate transactions; edits through update-table and create are re-checked | [optional] 
+ **with_already_imported** | **bool**| Ignored since 0.213.0: every row is staged; rows already imported carry is_imported&#x3D;true and match_level&#x3D;key. | [optional] 
+ **check_duplicated** | **bool**| Match rows to the book at levels exact, fuzzy (date window) and group, and return the reverse list. | [optional] 
  **import_file** | **bytearray**| File to import (CSV, XLSX) | [optional] 
+ **mapping** | **str**| Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative &#x3D; withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Absent: the fixed 7-column template. | [optional] 
+ **closing_balance** | **str**| Optional statement closing balance; send with closing_balance_at. | [optional] 
+ **closing_balance_at** | **str**| Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. | [optional] 
 
 ### Return type
 
@@ -355,7 +361,7 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Import preview completed successfully |  -  |
-**400** | Bad request - missing required parameters, invalid import source, or csv_separator missing or not one of coma, semicolon for import_type&#x3D;csv |  -  |
+**400** | Bad request - missing required parameters, invalid import source, csv_separator missing or not one of coma, semicolon for import_type&#x3D;csv, an invalid mapping (csv/excel), or closing_balance / closing_balance_at sent alone or malformed |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |

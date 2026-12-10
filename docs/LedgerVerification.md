@@ -1,6 +1,6 @@
 # LedgerVerification
 
-The ledger verifier's verdict (BE-311): one result per invariant and the limits of the selection mode. Returned by GET /api/transaction/verify and by the change-set gate (BE-341). BE-454: I6 (an active human rule in scope of a posting is executed, or the set links an open question) and I7 (an agent set does not change a row a human last wrote); both judge a change set and are not_applicable in id/window mode.
+The ledger verifier's verdict (BE-311): one result per invariant and the limits of the selection mode. Returned by GET /api/transaction/verify and by the change-set gate (BE-341). BE-454: I6 (an active human rule in scope of a posting is executed, or the set links an open question) and I7 (an agent set does not change a row a human last wrote); both judge a change set and are not_applicable in id/window mode. BE-455: I3 rejects income/expense postings in a reconciliation change set (one that contains or references an assertion note or an import session); not_applicable outside one.
 
 ## Properties
 

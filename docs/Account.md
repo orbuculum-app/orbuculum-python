@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **type_id** | **int** | Account type id (int). Same value and meaning on every endpoint; null &#x3D; P&amp;L account | [optional] 
 **hidden** | **int** | Whether the account is hidden (0 or 1) | [optional] 
 **balance** | **str** | Current balance: every transaction dated at or before now counts and &#x60;done&#x60; plays no part (an overdue unconfirmed occurrence counts, a pending one not yet). Null if hidden. | [optional] 
+**reconciled_up_to** | **str** | BE-455: datetime of the latest assertion note on this account whose difference is zero (derived; null when none, or when balances are hidden for the role) | [optional] 
 **hide_balances** | **int** | Whether balances are hidden (0 or 1) | [optional] 
 **api_id** | **str** | External API identifier | [optional] 
 **commission_enabled** | **int** | Commission enabled flag (0&#x3D;disabled, 1&#x3D;enabled) | [optional] 

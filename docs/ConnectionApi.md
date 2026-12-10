@@ -184,7 +184,7 @@ Name | Type | Description  | Notes
 
 Delete connection
 
-Delete a connection by its identifier. Performs cascading delete across main DB and workspace DBs (source and recipient). With a client connection token the paired workspace must be within the connection's scope, or 403 (BE-405).
+Delete a connection by its identifier. Performs cascading delete across main DB and workspace DBs (source and recipient). With a client connection token the paired workspace must be within the connection's scope, or 403 (BE-405). The caller's workspace must be the connection's source or recipient, or 403 (BE-463).
 
 ### Example
 
@@ -257,7 +257,7 @@ Name | Type | Description  | Notes
 **200** | Connection deleted |  -  |
 **400** | Invalid parameters |  -  |
 **401** | Unauthorized |  -  |
-**403** | Forbidden - no Management permission |  -  |
+**403** | Forbidden - no Management permission, or the workspace is neither the source nor the recipient of the connection |  -  |
 **404** | Connection identifier not found |  -  |
 **405** | Method not allowed |  -  |
 **500** | Server error |  -  |
