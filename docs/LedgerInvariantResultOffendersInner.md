@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **int** | Transaction id for I2a, I2b, I4, I5, I6 and I8; the changed row&#39;s id for I7 (model names its table); the journal entry&#39;s model_id for I10 (null when the entry has none) | 
+**id** | **int** | Transaction id for I2a, I2b, I3, I4, I5, I6 and I8; the changed row&#39;s id for I7 (model names its table); the journal entry&#39;s model_id for I10 (null when the entry has none) | 
 **model** | **str** |  | 
 **reason** | **str** | One-line reason | 
 **rule_id** | **int** | I6 only: the rule the posting does not follow | [optional] 

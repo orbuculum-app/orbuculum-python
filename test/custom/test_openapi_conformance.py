@@ -74,6 +74,10 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.212.0: the rule list (BE-460); the check-only change-set verify, and the change-set and
 # ledger-verify bodies that carry `open_question_id` and the I6/I7 `verification` (BE-454). The
 # rule bodies that gain `conflict` (BE-456) are listed above.
+# API 0.215.0: the account read that carries `reconciled_up_to` (BE-455); the transaction and
+# change-set bodies that gain `assertion_note_id` and the I3 `verification` (BE-455) are listed above.
+# Left out: previewImport (BE-453, BE-465), whose generated method takes the multipart form fields
+# one by one, with no request model for `_arguments` to build its body from.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -102,6 +106,7 @@ CHANGED_OPERATIONS = (
     "undoChangeSet",
     "getChangeSet",
     "verifyTransactionLedger",
+    "getAccount",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -256,7 +261,11 @@ def _utc_as_offset(value):
 
 
 def _recorded_list(name):
-    """Return the text and the body of a GET /api/transaction/list answer recorded from the monolith."""
+    """Return the text and the body of a GET /api/transaction/list answer recorded from the monolith.
+
+    Each row also carries `assertionNoteId` and its twin `assertion_note_id` as null, in the place the
+    API 0.215.0 producer writes them on a row that is no reconciliation adjustment (BE-455).
+    """
     path = os.path.join(os.path.dirname(FIXTURE), "transaction_list_200_%s.json" % name)
     with open(path, encoding="utf-8") as fixture_file:
         text = fixture_file.read()
@@ -616,7 +625,8 @@ class TestOpenApiConformance(unittest.TestCase):
     def test_required_properties_are_fields_without_default(self):
         # A property the document requires is a field with no default, in a component model and in
         # the inline objects under it: an answer without it, as an older API sends, fails to parse
-        # (API 0.212.0: LedgerVerification `rules` and its invariants `I6` and `I7`, BE-454).
+        # (API 0.212.0: LedgerVerification `rules` and its invariants `I6` and `I7`, BE-454; API 0.215.0:
+        # its invariant `I3`, BE-455).
         def loose(model, schema):
             fields = {field.alias or key: field for key, field in model.model_fields.items()}
             for prop, prop_schema in schema.get("properties", {}).items():
@@ -714,7 +724,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.212.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.215.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

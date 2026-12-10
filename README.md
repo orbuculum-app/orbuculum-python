@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.42.0
-- **Supported API Version**: 0.212.0
+- **Client Version**: 0.43.0
+- **Supported API Version**: 0.215.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -777,6 +777,8 @@ Class | Method | HTTP request | Description
  - [PnlReportResponseDataPeriodsInnerTotalsNetProfit](docs/PnlReportResponseDataPeriodsInnerTotalsNetProfit.md)
  - [PreviewImport200Response](docs/PreviewImport200Response.md)
  - [PreviewImport200ResponseData](docs/PreviewImport200ResponseData.md)
+ - [PreviewImport200ResponseDataReconciliation](docs/PreviewImport200ResponseDataReconciliation.md)
+ - [PreviewImport200ResponseDataReconciliationReverseListInner](docs/PreviewImport200ResponseDataReconciliationReverseListInner.md)
  - [PreviewImportRequest1](docs/PreviewImportRequest1.md)
  - [Project](docs/Project.md)
  - [ProjectCreatedResponse](docs/ProjectCreatedResponse.md)
@@ -1017,16 +1019,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.42.0
-print(orbuculum_client.__api_version__)    # API version: 0.212.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.212.0
+print(orbuculum_client.__version__)        # Client version: 0.43.0
+print(orbuculum_client.__api_version__)    # API version: 0.215.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.215.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.42.0 → 0.42.1): Bug fixes, documentation updates
-- **MINOR** (0.42.1 → 0.43.0): New features, backward-compatible
-- **MAJOR** (0.43.0 → 1.0.0): Breaking changes
+- **PATCH** (0.43.0 → 0.43.1): Bug fixes, documentation updates
+- **MINOR** (0.43.1 → 0.44.0): New features, backward-compatible
+- **MAJOR** (0.44.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

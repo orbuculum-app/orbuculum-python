@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **target_account_id** | **int** |  | [optional] 
 **target_hash** | **str** |  | [optional] 
 **stat** | **object** | Import report. stat_list carries an error row for failed on-chain transactions skipped and for a source cut at the import limit. | [optional] 
+**reconciliation** | [**PreviewImport200ResponseDataReconciliation**](PreviewImport200ResponseDataReconciliation.md) |  | [optional] 
 
 ## Example
 
