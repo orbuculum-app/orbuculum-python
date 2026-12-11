@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.43.0
-- **Supported API Version**: 0.215.0
+- **Client Version**: 0.44.0
+- **Supported API Version**: 0.217.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -348,6 +348,7 @@ Class | Method | HTTP request | Description
 *TransactionApi* | [**download_transaction_file**](docs/TransactionApi.md#download_transaction_file) | **GET** /api/transaction/download-file | Download a transaction file
 *TransactionApi* | [**export_account_transactions_pdf**](docs/TransactionApi.md#export_account_transactions_pdf) | **GET** /account/export-pdf | Export the transaction list of an account as PDF
 *TransactionApi* | [**get_recalculated_balances**](docs/TransactionApi.md#get_recalculated_balances) | **GET** /api/transaction/get-recalculated-balances | Poll for balance recalculation status
+*TransactionApi* | [**get_refund_candidates**](docs/TransactionApi.md#get_refund_candidates) | **GET** /api/transaction/refund-candidates | Rank earlier expense postings that a refund may return
 *TransactionApi* | [**get_selectable_accounts**](docs/TransactionApi.md#get_selectable_accounts) | **GET** /api/transaction/selectable-accounts | Accounts selectable in one transaction-modal slot
 *TransactionApi* | [**get_transaction**](docs/TransactionApi.md#get_transaction) | **GET** /api/transaction/get | Get a single transaction by id or apikey with enriched data
 *TransactionApi* | [**list_transaction_files**](docs/TransactionApi.md#list_transaction_files) | **GET** /api/transaction/list-files | List files for a transaction
@@ -801,6 +802,9 @@ Class | Method | HTTP request | Description
  - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
  - [RefreshTokenResponse](docs/RefreshTokenResponse.md)
  - [RefreshTokenResponseData](docs/RefreshTokenResponseData.md)
+ - [RefundCandidatesResponse](docs/RefundCandidatesResponse.md)
+ - [RefundCandidatesResponseData](docs/RefundCandidatesResponseData.md)
+ - [RefundCandidatesResponseDataCandidatesInner](docs/RefundCandidatesResponseDataCandidatesInner.md)
  - [Register201Response](docs/Register201Response.md)
  - [Register201ResponseData](docs/Register201ResponseData.md)
  - [Register201ResponseDataUser](docs/Register201ResponseDataUser.md)
@@ -915,6 +919,7 @@ Class | Method | HTTP request | Description
  - [TransactionRulesTableWriteFloor](docs/TransactionRulesTableWriteFloor.md)
  - [TransactionRulesTableWriteFloorClassesValue](docs/TransactionRulesTableWriteFloorClassesValue.md)
  - [TransactionRulesTableWriteFloorForbiddenPairsInner](docs/TransactionRulesTableWriteFloorForbiddenPairsInner.md)
+ - [TransactionRulesTableWriteFloorRefund](docs/TransactionRulesTableWriteFloorRefund.md)
  - [TransactionRulesVocabulary](docs/TransactionRulesVocabulary.md)
  - [TransactionSchedule](docs/TransactionSchedule.md)
  - [TransactionSenderCommission](docs/TransactionSenderCommission.md)
@@ -1019,16 +1024,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.43.0
-print(orbuculum_client.__api_version__)    # API version: 0.215.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.215.0
+print(orbuculum_client.__version__)        # Client version: 0.44.0
+print(orbuculum_client.__api_version__)    # API version: 0.217.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.217.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.43.0 → 0.43.1): Bug fixes, documentation updates
-- **MINOR** (0.43.1 → 0.44.0): New features, backward-compatible
-- **MAJOR** (0.44.0 → 1.0.0): Breaking changes
+- **PATCH** (0.44.0 → 0.44.1): Bug fixes, documentation updates
+- **MINOR** (0.44.1 → 0.45.0): New features, backward-compatible
+- **MAJOR** (0.45.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

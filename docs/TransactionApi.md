@@ -13,6 +13,7 @@ Method | HTTP request | Description
 [**download_transaction_file**](TransactionApi.md#download_transaction_file) | **GET** /api/transaction/download-file | Download a transaction file
 [**export_account_transactions_pdf**](TransactionApi.md#export_account_transactions_pdf) | **GET** /account/export-pdf | Export the transaction list of an account as PDF
 [**get_recalculated_balances**](TransactionApi.md#get_recalculated_balances) | **GET** /api/transaction/get-recalculated-balances | Poll for balance recalculation status
+[**get_refund_candidates**](TransactionApi.md#get_refund_candidates) | **GET** /api/transaction/refund-candidates | Rank earlier expense postings that a refund may return
 [**get_selectable_accounts**](TransactionApi.md#get_selectable_accounts) | **GET** /api/transaction/selectable-accounts | Accounts selectable in one transaction-modal slot
 [**get_transaction**](TransactionApi.md#get_transaction) | **GET** /api/transaction/get | Get a single transaction by id or apikey with enriched data
 [**list_transaction_files**](TransactionApi.md#list_transaction_files) | **GET** /api/transaction/list-files | List files for a transaction
@@ -831,6 +832,101 @@ Name | Type | Description  | Notes
 **401** | Unauthorized |  -  |
 **403** | Forbidden |  -  |
 **500** | Server error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **get_refund_candidates**
+> RefundCandidatesResponse get_refund_candidates(workspace_id, amount, currency_id, dt, account_id, text=text)
+
+Rank earlier expense postings that a refund may return
+
+BE-468: for a refund of `amount`, received on `account_id` on `dt`, returns the earlier expense postings (to a cost account) it may return, ranked by score, best first, with each purchase's id and the amount not yet refunded.
+
+Amounts compare in the currency of the purchase's cost account (`currency_id`). `remaining_amount` = the purchase's amount minus the refunds already linked to it (refund_of_transaction_id). A candidate needs a remaining amount at least the refund, a date on or before `dt`, and must be visible to the caller under the same rules as GET /api/transaction/list. The score weighs the amount (equal to the remaining or the full amount), whether `account_id` paid the purchase, the words `text` shares with the purchase's comment, and how recent the purchase is. Candidates below a score of 0.6 are not returned, so an empty list means no purchase qualified.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.refund_candidates_response import RefundCandidatesResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.TransactionApi(api_client)
+    workspace_id = 1 # int | Workspace ID
+    amount = '30.00' # str | The refund's amount, in the cost account's currency; greater than zero
+    currency_id = 1 # int | Currency of the purchase's cost account, in which `amount` is given
+    dt = 'Thu Dec 10 00:00:00 UTC 2026' # date | The refund's date (Y-m-d); candidates are dated on or before it
+    account_id = 10 # int | The money or debt account that receives the refund
+    text = 'Office chair return' # str | Free text of the refund (e.g. its statement line), compared word by word with the purchase's comment (optional)
+
+    try:
+        # Rank earlier expense postings that a refund may return
+        api_response = api_instance.get_refund_candidates(workspace_id, amount, currency_id, dt, account_id, text=text)
+        print("The response of TransactionApi->get_refund_candidates:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling TransactionApi->get_refund_candidates: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+ **amount** | **str**| The refund&#39;s amount, in the cost account&#39;s currency; greater than zero | 
+ **currency_id** | **int**| Currency of the purchase&#39;s cost account, in which &#x60;amount&#x60; is given | 
+ **dt** | **date**| The refund&#39;s date (Y-m-d); candidates are dated on or before it | 
+ **account_id** | **int**| The money or debt account that receives the refund | 
+ **text** | **str**| Free text of the refund (e.g. its statement line), compared word by word with the purchase&#39;s comment | [optional] 
+
+### Return type
+
+[**RefundCandidatesResponse**](RefundCandidatesResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Ranked candidates (possibly empty) |  -  |
+**400** | A required parameter is missing or invalid (details[] names each field) |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden - no access to the workspace |  -  |
+**404** | account_id does not exist in this workspace |  -  |
+**500** | Internal server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

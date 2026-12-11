@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **type** | **str** | free rule type; no fixed catalogue; rules conflict only within one type | 
 **scope** | [**RuleStructuredScope**](RuleStructuredScope.md) |  | 
-**action** | **Dict[str, object]** | what the rule does; any non-empty object | 
+**action** | **Dict[str, object]** | what the rule does; any non-empty object. The optional key done (boolean) is the posting state a write the rule matches must have (false &#x3D; not posted); without it the rule says nothing about posting. | 
 
 ## Example
 

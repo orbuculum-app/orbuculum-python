@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **classes** | [**Dict[str, TransactionRulesTableWriteFloorClassesValue]**](TransactionRulesTableWriteFloorClassesValue.md) |  | 
 **forbidden_slot_classes** | **Dict[str, Dict[str, str]]** | Slot → (class → rule id) | 
 **forbidden_pairs** | [**List[TransactionRulesTableWriteFloorForbiddenPairsInner]**](TransactionRulesTableWriteFloorForbiddenPairsInner.md) |  | 
+**refund** | [**TransactionRulesTableWriteFloorRefund**](TransactionRulesTableWriteFloorRefund.md) |  | 
 
 ## Example
 

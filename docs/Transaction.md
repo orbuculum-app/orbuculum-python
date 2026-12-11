@@ -32,6 +32,8 @@ Name | Type | Description | Notes
 **forex** | **str** | Per-transaction FX gain/loss amount in base-currency units, computed by the forex_calculation Postgres function as (receiver_amount / receiver_rate) - (sender_amount / sender_rate). Despite the field name, this is NOT an exchange rate. NULL until the calculation runs (after balance recalculation is enabled). | [optional] 
 **rate_fixed** | **str** | How a single-amount edit of this transaction behaves; see the update request. | [optional] 
 **needs_review** | **bool** | BE-404: true when the transaction needs a human look — an open question links it, or a person marked it via POST /api/transaction/set-needs-review. | [optional] [default to False]
+**is_refund** | **bool** | BE-468: a refund of a purchase (cost account → money or debt account) | [optional] [default to False]
+**refund_of_transaction_id** | **int** | BE-468: the original purchase; NULL when unlinked or when the purchase was deleted | [optional] 
 **sender_commission** | [**TransactionSenderCommission**](TransactionSenderCommission.md) |  | [optional] 
 **receiver_commission** | [**TransactionReceiverCommission**](TransactionReceiverCommission.md) |  | [optional] 
 **labels** | [**List[Project]**](Project.md) | Labels attached to this transaction. Currently at most one element (the &#x60;label_id&#x60; of the transaction); always returned as an array for forward compatibility. | [optional] 

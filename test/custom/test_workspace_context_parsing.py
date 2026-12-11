@@ -11,7 +11,11 @@ the fixture carries both with synthetic values in the document's shape:
 one entry a single record, one null, one a double). API 0.208.0 added a
 third, `data.modal_defaults.tabs.custom` (BE-447, `{side, counterparty_id}`):
 the account fixture is a 0.208.0 body, and the first fixture carries the entry
-the monolith sends for its context account. A body without any of them
+the monolith sends for its context account. API 0.216.0 added the
+required, non-nullable `data.transaction_rules.table.write_floor.refund`
+(BE-468, `{sender, receiver_slot_classes, lifts, rule}`): both fixtures
+carry the object the monolith's rule table sends, after `forbidden_pairs`.
+A body without any of them
 still parses, with the attribute None, but a model built by hand
 without it does not validate. The document declares every map
 `type: object`, and the monolith sends an empty one as `{}`: a label
@@ -60,6 +64,10 @@ class TestWorkspaceContextParsing(unittest.TestCase):
         response = self._deserialize(self.body_text)
         self.assertEqual(response.status, self.body["status"])
         self.assertEqual(response.data.transaction_rules_version, self.data["transaction_rules_version"])
+        self.assertEqual(
+            response.data.transaction_rules.table.write_floor.refund.to_dict(),
+            {"sender": "costs", "receiver_slot_classes": ["account", "debt"], "lifts": ["costs_never_sender"], "rule": "refund_pair_not_allowed"},
+        )
 
     def test_account_types_keep_every_field(self):
         raw = self.data["account_types"]

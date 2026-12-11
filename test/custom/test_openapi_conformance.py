@@ -78,6 +78,13 @@ DATE_FORMAT = "%d.%m.%Y"
 # change-set bodies that gain `assertion_note_id` and the I3 `verification` (BE-455) are listed above.
 # Left out: previewImport (BE-453, BE-465), whose generated method takes the multipart form fields
 # one by one, with no request model for `_arguments` to build its body from.
+# API 0.217.0: the refund candidates read (BE-468); the transaction bodies that gain `is_refund` and
+# `refund_of_transaction_id` (BE-468) are listed above. Left out: createImport, whose skipped-row
+# `reason` gains `refund_pair_not_allowed` (BE-468) and `balance_chain_break` (BE-471), because its
+# nullable `allow_duplicate` goes out as its default `False` where the "null" case sends null;
+# createTransactionBatch, whose `rows` are `CreateTransactionRequest`, whose `dt` example goes out
+# with `T`; and getWorkspaceContext, whose `write_floor` gains `refund` (BE-468): as since API
+# 0.166.1, test_workspace_context_parsing reads its body from recorded answers.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -107,6 +114,7 @@ CHANGED_OPERATIONS = (
     "getChangeSet",
     "verifyTransactionLedger",
     "getAccount",
+    "getRefundCandidates",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -264,7 +272,9 @@ def _recorded_list(name):
     """Return the text and the body of a GET /api/transaction/list answer recorded from the monolith.
 
     Each row also carries `assertionNoteId` and its twin `assertion_note_id` as null, in the place the
-    API 0.215.0 producer writes them on a row that is no reconciliation adjustment (BE-455).
+    API 0.215.0 producer writes them on a row that is no reconciliation adjustment (BE-455), and
+    `is_refund` as false and `refund_of_transaction_id` as null after `needs_review`, as the API 0.216.0
+    producer writes them, snake_case only, on a row that is no refund (BE-468).
     """
     path = os.path.join(os.path.dirname(FIXTURE), "transaction_list_200_%s.json" % name)
     with open(path, encoding="utf-8") as fixture_file:
@@ -468,14 +478,25 @@ class TestOpenApiConformance(unittest.TestCase):
                 continue
             api, _ = self._api(operation)
             method = _snake(operation["operationId"]) + "_without_preload_content"
-            # Every required parameter of these operations is an integer query parameter.
-            required = {parameter["name"]: 1 for parameter in operation.get("parameters", []) if parameter.get("required")}
+            # A required date is sent as a date; every other required parameter takes its documented example.
+            required_dates = [parameter for parameter in dates if parameter.get("required")]
+            required = {
+                parameter["name"]: _example(self.document, parameter["schema"], 0, "examples")
+                for parameter in operation.get("parameters", [])
+                if parameter.get("required") and parameter not in required_dates
+            }
             with self.subTest(method=method):
                 with mock.patch.object(client, "call_api") as call_api:
-                    getattr(api(client), method)(**{_parameter(name): value for name, value in required.items()})
+                    getattr(api(client), method)(
+                        **{_parameter(name): value for name, value in required.items()},
+                        **{_parameter(parameter["name"]): DATE for parameter in required_dates}
+                    )
                     sent = parse_qsl(urlsplit(call_api.call_args.args[1]).query)
-                    # Without the dates the call sends exactly the parameters it is given.
-                    self.assertEqual(sorted(sent), sorted((name, str(value)) for name, value in required.items()))
+                    # Without the optional dates the call sends exactly the parameters it is given.
+                    self.assertEqual(sorted(sent), sorted(
+                        [(name, str(value)) for name, value in required.items()]
+                        + [(parameter["name"], DATE.strftime(DATE_FORMAT)) for parameter in required_dates]
+                    ))
                     getattr(api(client), method)(
                         **{_parameter(name): value for name, value in required.items()},
                         **{_parameter(parameter["name"]): DATE for parameter in dates}
@@ -626,7 +647,7 @@ class TestOpenApiConformance(unittest.TestCase):
         # A property the document requires is a field with no default, in a component model and in
         # the inline objects under it: an answer without it, as an older API sends, fails to parse
         # (API 0.212.0: LedgerVerification `rules` and its invariants `I6` and `I7`, BE-454; API 0.215.0:
-        # its invariant `I3`, BE-455).
+        # its invariant `I3`, BE-455; API 0.216.0: TransactionRules `write_floor.refund`, BE-468).
         def loose(model, schema):
             fields = {field.alias or key: field for key, field in model.model_fields.items()}
             for prop, prop_schema in schema.get("properties", {}).items():
@@ -724,7 +745,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.215.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.217.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
