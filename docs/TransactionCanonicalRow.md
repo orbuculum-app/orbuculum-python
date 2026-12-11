@@ -16,6 +16,8 @@ Name | Type | Description | Notes
 **forex** | **str** | Per-transaction FX gain/loss amount in base-currency units, serialized as string to preserve precision. NULL until calculated. | [optional] 
 **rate_fixed** | **str** | How a single-amount edit of this transaction behaves; see the update request. | [optional] 
 **needs_review** | **bool** | BE-404: true when the transaction needs a human look — an open question links it, or a person marked it via POST /api/transaction/set-needs-review. | [optional] [default to False]
+**is_refund** | **bool** | BE-468: a refund of a purchase (cost account → money or debt account) | [optional] [default to False]
+**refund_of_transaction_id** | **int** | BE-468: the original purchase; NULL when unlinked or when the purchase was deleted | [optional] 
 **sender_account_id** | **int** | Sender account ID | 
 **receiver_account_id** | **int** | Receiver account ID | 
 **sender_amount** | **str** | Sender amount. Decimal value serialized as string to preserve precision; avoids JSON float rounding. Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | 

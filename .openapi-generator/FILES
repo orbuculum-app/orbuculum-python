@@ -440,6 +440,9 @@ docs/ReadCustomRecordsResponse.md
 docs/RefreshTokenRequest.md
 docs/RefreshTokenResponse.md
 docs/RefreshTokenResponseData.md
+docs/RefundCandidatesResponse.md
+docs/RefundCandidatesResponseData.md
+docs/RefundCandidatesResponseDataCandidatesInner.md
 docs/Register201Response.md
 docs/Register201ResponseData.md
 docs/Register201ResponseDataUser.md
@@ -563,6 +566,7 @@ docs/TransactionRulesTableSubtabsValue.md
 docs/TransactionRulesTableWriteFloor.md
 docs/TransactionRulesTableWriteFloorClassesValue.md
 docs/TransactionRulesTableWriteFloorForbiddenPairsInner.md
+docs/TransactionRulesTableWriteFloorRefund.md
 docs/TransactionRulesVocabulary.md
 docs/TransactionSchedule.md
 docs/TransactionSenderCommission.md
@@ -1096,6 +1100,9 @@ orbuculum_client/models/read_custom_records_response.py
 orbuculum_client/models/refresh_token_request.py
 orbuculum_client/models/refresh_token_response.py
 orbuculum_client/models/refresh_token_response_data.py
+orbuculum_client/models/refund_candidates_response.py
+orbuculum_client/models/refund_candidates_response_data.py
+orbuculum_client/models/refund_candidates_response_data_candidates_inner.py
 orbuculum_client/models/register201_response.py
 orbuculum_client/models/register201_response_data.py
 orbuculum_client/models/register201_response_data_user.py
@@ -1210,6 +1217,7 @@ orbuculum_client/models/transaction_rules_table_subtabs_value.py
 orbuculum_client/models/transaction_rules_table_write_floor.py
 orbuculum_client/models/transaction_rules_table_write_floor_classes_value.py
 orbuculum_client/models/transaction_rules_table_write_floor_forbidden_pairs_inner.py
+orbuculum_client/models/transaction_rules_table_write_floor_refund.py
 orbuculum_client/models/transaction_rules_vocabulary.py
 orbuculum_client/models/transaction_schedule.py
 orbuculum_client/models/transaction_sender_commission.py
@@ -1730,6 +1738,9 @@ test/test_read_custom_records_response.py
 test/test_refresh_token_request.py
 test/test_refresh_token_response.py
 test/test_refresh_token_response_data.py
+test/test_refund_candidates_response.py
+test/test_refund_candidates_response_data.py
+test/test_refund_candidates_response_data_candidates_inner.py
 test/test_register201_response.py
 test/test_register201_response_data.py
 test/test_register201_response_data_user.py
@@ -1853,6 +1864,7 @@ test/test_transaction_rules_table_subtabs_value.py
 test/test_transaction_rules_table_write_floor.py
 test/test_transaction_rules_table_write_floor_classes_value.py
 test/test_transaction_rules_table_write_floor_forbidden_pairs_inner.py
+test/test_transaction_rules_table_write_floor_refund.py
 test/test_transaction_rules_vocabulary.py
 test/test_transaction_schedule.py
 test/test_transaction_sender_commission.py

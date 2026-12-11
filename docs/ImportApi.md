@@ -173,7 +173,7 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Import executed successfully. inserted_count 0 with empty skipped_rows: every statement row is already in the book, and the statement&#39;s closing balance (its rows&#39;, else the preview&#39;s closing_balance / closing_balance_at) is asserted by a note, written now or already holding that balance on the account at that moment (BE-465). |  -  |
-**400** | Bad request - missing required parameters, or nothing to post and no closing balance to assert (No transactions to import) |  -  |
+**400** | Bad request - missing required parameters, or nothing to post and no closing balance to assert (No transactions to import), or data with a row id that is not a positive integer, a row that is not an object, or a column outside the accepted seven (the error names the key) |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |
@@ -445,7 +445,7 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Import table updated successfully |  -  |
-**400** | Bad request - missing required parameters |  -  |
+**400** | Bad request - missing required parameters, or data with a row id that is not a positive integer, a row that is not an object, or a column outside the accepted seven (the error names the key) |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |

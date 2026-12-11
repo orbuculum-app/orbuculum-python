@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **workspace_id** | **int** | Workspace ID | 
 **import_key** | **str** | Import key from preview step | 
 **chunk** | **int** | Chunk number (1-based) | 
-**data** | **object** | Update data keyed by transaction ID | [optional] 
+**data** | **object** | Edits of staged rows, keyed by staged row id (a positive integer); each value is an object of column values. Accepted columns: counterparty_id, label_id, counterparty_amount, target_amount, comment, is_deleted (the string &#39;true&#39; or &#39;false&#39;), is_refund (boolean, BE-468). Any other key answers 400 and nothing is written (BE-471). | [optional] 
 
 ## Example
 
