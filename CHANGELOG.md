@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.45.0 — 2026-12-13 — Supports API 0.218.1
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
+
+- **GET /api/transaction/refund-candidates: `cost_account_id`, `limit`, required `total_count` and `raw_score`; the list is ordered by `raw_score`** (BE-478): `TransactionApi.get_refund_candidates` gains the optional keyword parameters `cost_account_id` (only purchases booked to that expense account) and `limit` (1 to 100, default 20), appended after `text`, so a positional call is unchanged. `RefundCandidatesResponseData` gains the required `total_count`, the number of candidates that matched before `limit` cut the list. `RefundCandidatesResponseDataCandidatesInner` gains the required `raw_score`, the ranking score from 0 to 1 that orders the list: the evidence of `score` without its 0.6 floor, with the amount graded by how close the refund is to `remaining_amount`. `score` still only admits a candidate (0.6 and above). Ties go to the later date, then to the higher `transaction_id`. Constructing either model by hand now requires the new field, and an answer from API 0.217.1 or older, which sends neither field, fails to parse (`pydantic.ValidationError`).
+- **GET /api/transaction/refund-candidates: a statement-text match outranks a near-equal amount** (BE-479), a behaviour change: `text` now also orders the list. The text term of `raw_score` is 0 for a purchase whose comment and counterparty (the name of its cost account's entity) share no word with `text`, and 0.5 + 0.5 × the share of the words of `text` found in them otherwise. So a purchase that shares at least one word with `text` ranks above every purchase that shares none, if it was paid by the same account, has a remaining amount at most 10% above the refund and is dated less than 180 days before it. `score`, and so which candidates are returned, still compares `text` with the comment alone. Without `text`, the order and every `raw_score` are as in BE-478. Only descriptions change in the client (`TransactionApi.get_refund_candidates` docstrings, the `text` parameter, `raw_score` and `docs/TransactionApi.md`).
+- Regenerated from the API 0.218.1 OpenAPI specification.
+
 ## 0.44.1 — 2026-12-13 — Supports API 0.217.1
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).

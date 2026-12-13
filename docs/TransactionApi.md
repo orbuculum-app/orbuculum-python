@@ -836,13 +836,17 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_refund_candidates**
-> RefundCandidatesResponse get_refund_candidates(workspace_id, amount, currency_id, dt, account_id, text=text)
+> RefundCandidatesResponse get_refund_candidates(workspace_id, amount, currency_id, dt, account_id, text=text, cost_account_id=cost_account_id, limit=limit)
 
 Rank earlier expense postings that a refund may return
 
-BE-468: for a refund of `amount`, received on `account_id` on `dt`, returns the earlier expense postings (to a cost account) it may return, ranked by score, best first, with each purchase's id and the amount not yet refunded.
+BE-468: for a refund of `amount`, received on `account_id` on `dt`, returns the earlier expense postings (to a cost account) it may return, ranked by raw_score, best first, with each purchase's id and the amount not yet refunded.
 
 Amounts compare in the currency of the purchase's expense (cost) account (`currency_id`), not in that of the money account `account_id`. `remaining_amount` = the purchase's amount minus the refunds already linked to it (refund_of_transaction_id). A candidate needs a remaining amount at least the refund, a date on or before `dt`, and must be visible to the caller under the same rules as GET /api/transaction/list. The score weighs the amount (equal to the remaining or the full amount), whether `account_id` paid the purchase, the words `text` shares with the purchase's comment, and how recent the purchase is. A partial refund (less than the remaining amount) received on the account that paid the purchase, less than 180 days after it, scores at least 0.6, so it qualifies without matching text. Candidates below a score of 0.6 are not returned, so an empty list means no purchase qualified.
+
+BE-478: the list is ordered by raw_score, highest first; ties go to the later date (closer to the refund), then to the higher transaction_id. score only admits a candidate (0.6 and above); raw_score weighs the same evidence without the 0.6 floor and grades the amount: the closer the refund is to the purchase's remaining amount, the higher. cost_account_id narrows the list to purchases booked to that cost account. limit caps the list (default 20, max 100); total_count is the number of candidates that matched before the cap, so a client knows when it got a slice.
+
+BE-479: text also orders the list. raw_score's text term is 0 for a purchase whose comment and counterparty (the name of its cost account's entity) share no word with text, and 0.5 + 0.5 x the share of the words of text found in them otherwise. Words compare case- and punctuation-insensitively; words shorter than 3 characters and words without a letter (pure numbers) are ignored; a word of 6 or more characters compares by its first 5, a word of 5 by its first 4. So a purchase that shares at least one word with text ranks above every purchase that shares none, paid by the same account, whose remaining amount is at most 10% above the refund and whose date is less than 180 days before it; with the rest of the evidence equal, the more words it shares, the higher it ranks. score, and so which candidates are returned, still compares text with the comment alone. Without text, the order and every raw_score are as in BE-478.
 
 ### Example
 
@@ -879,11 +883,13 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     currency_id = 1 # int | Currency of the purchase's expense (cost) account, the account the purchase was booked to; not the currency of the money account that paid it and receives the refund (`account_id`). `amount` is given in this currency; any other currency finds nothing.
     dt = 'Thu Dec 10 00:00:00 UTC 2026' # date | The refund's date (Y-m-d); candidates are dated on or before it
     account_id = 10 # int | The money or debt account that receives the refund
-    text = 'Office chair return' # str | Free text of the refund (e.g. its statement line), compared word by word with the purchase's comment (optional)
+    text = 'Office chair return' # str | Free text of the refund (e.g. its statement line), compared word by word with the purchase's comment, and for the order (raw_score) also with its counterparty, the name of the purchase's cost account's entity (optional)
+    cost_account_id = 20 # int | The expense (cost) account the refunded money came from (the refund's sender). Given, only purchases booked to this cost account are returned; absent, purchases of any cost account. A positive integer. (optional)
+    limit = 20 # int | The most candidates to return, from 1 to 100 (default 20); total_count in the response says how many matched before this cap. (optional)
 
     try:
         # Rank earlier expense postings that a refund may return
-        api_response = api_instance.get_refund_candidates(workspace_id, amount, currency_id, dt, account_id, text=text)
+        api_response = api_instance.get_refund_candidates(workspace_id, amount, currency_id, dt, account_id, text=text, cost_account_id=cost_account_id, limit=limit)
         print("The response of TransactionApi->get_refund_candidates:\n")
         pprint(api_response)
     except Exception as e:
@@ -902,7 +908,9 @@ Name | Type | Description  | Notes
  **currency_id** | **int**| Currency of the purchase&#39;s expense (cost) account, the account the purchase was booked to; not the currency of the money account that paid it and receives the refund (&#x60;account_id&#x60;). &#x60;amount&#x60; is given in this currency; any other currency finds nothing. | 
  **dt** | **date**| The refund&#39;s date (Y-m-d); candidates are dated on or before it | 
  **account_id** | **int**| The money or debt account that receives the refund | 
- **text** | **str**| Free text of the refund (e.g. its statement line), compared word by word with the purchase&#39;s comment | [optional] 
+ **text** | **str**| Free text of the refund (e.g. its statement line), compared word by word with the purchase&#39;s comment, and for the order (raw_score) also with its counterparty, the name of the purchase&#39;s cost account&#39;s entity | [optional] 
+ **cost_account_id** | **int**| The expense (cost) account the refunded money came from (the refund&#39;s sender). Given, only purchases booked to this cost account are returned; absent, purchases of any cost account. A positive integer. | [optional] 
+ **limit** | **int**| The most candidates to return, from 1 to 100 (default 20); total_count in the response says how many matched before this cap. | [optional] 
 
 ### Return type
 
