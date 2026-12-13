@@ -85,6 +85,7 @@ DATE_FORMAT = "%d.%m.%Y"
 # createTransactionBatch, whose `rows` are `CreateTransactionRequest`, whose `dt` example goes out
 # with `T`; and getWorkspaceContext, whose `write_floor` gains `refund` (BE-468): as since API
 # 0.166.1, test_workspace_context_parsing reads its body from recorded answers.
+# API 0.217.1: none; the refund candidates read changes only its descriptions (BE-476).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -745,7 +746,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.217.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.217.1", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

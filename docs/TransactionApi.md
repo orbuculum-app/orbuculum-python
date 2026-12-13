@@ -842,7 +842,7 @@ Rank earlier expense postings that a refund may return
 
 BE-468: for a refund of `amount`, received on `account_id` on `dt`, returns the earlier expense postings (to a cost account) it may return, ranked by score, best first, with each purchase's id and the amount not yet refunded.
 
-Amounts compare in the currency of the purchase's cost account (`currency_id`). `remaining_amount` = the purchase's amount minus the refunds already linked to it (refund_of_transaction_id). A candidate needs a remaining amount at least the refund, a date on or before `dt`, and must be visible to the caller under the same rules as GET /api/transaction/list. The score weighs the amount (equal to the remaining or the full amount), whether `account_id` paid the purchase, the words `text` shares with the purchase's comment, and how recent the purchase is. Candidates below a score of 0.6 are not returned, so an empty list means no purchase qualified.
+Amounts compare in the currency of the purchase's expense (cost) account (`currency_id`), not in that of the money account `account_id`. `remaining_amount` = the purchase's amount minus the refunds already linked to it (refund_of_transaction_id). A candidate needs a remaining amount at least the refund, a date on or before `dt`, and must be visible to the caller under the same rules as GET /api/transaction/list. The score weighs the amount (equal to the remaining or the full amount), whether `account_id` paid the purchase, the words `text` shares with the purchase's comment, and how recent the purchase is. A partial refund (less than the remaining amount) received on the account that paid the purchase, less than 180 days after it, scores at least 0.6, so it qualifies without matching text. Candidates below a score of 0.6 are not returned, so an empty list means no purchase qualified.
 
 ### Example
 
@@ -875,8 +875,8 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = orbuculum_client.TransactionApi(api_client)
     workspace_id = 1 # int | Workspace ID
-    amount = '30.00' # str | The refund's amount, in the cost account's currency; greater than zero
-    currency_id = 1 # int | Currency of the purchase's cost account, in which `amount` is given
+    amount = '30.00' # str | The refund's amount, in the currency of the purchase's expense (cost) account (`currency_id`); greater than zero
+    currency_id = 1 # int | Currency of the purchase's expense (cost) account, the account the purchase was booked to; not the currency of the money account that paid it and receives the refund (`account_id`). `amount` is given in this currency; any other currency finds nothing.
     dt = 'Thu Dec 10 00:00:00 UTC 2026' # date | The refund's date (Y-m-d); candidates are dated on or before it
     account_id = 10 # int | The money or debt account that receives the refund
     text = 'Office chair return' # str | Free text of the refund (e.g. its statement line), compared word by word with the purchase's comment (optional)
@@ -898,8 +898,8 @@ with orbuculum_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **workspace_id** | **int**| Workspace ID | 
- **amount** | **str**| The refund&#39;s amount, in the cost account&#39;s currency; greater than zero | 
- **currency_id** | **int**| Currency of the purchase&#39;s cost account, in which &#x60;amount&#x60; is given | 
+ **amount** | **str**| The refund&#39;s amount, in the currency of the purchase&#39;s expense (cost) account (&#x60;currency_id&#x60;); greater than zero | 
+ **currency_id** | **int**| Currency of the purchase&#39;s expense (cost) account, the account the purchase was booked to; not the currency of the money account that paid it and receives the refund (&#x60;account_id&#x60;). &#x60;amount&#x60; is given in this currency; any other currency finds nothing. | 
  **dt** | **date**| The refund&#39;s date (Y-m-d); candidates are dated on or before it | 
  **account_id** | **int**| The money or debt account that receives the refund | 
  **text** | **str**| Free text of the refund (e.g. its statement line), compared word by word with the purchase&#39;s comment | [optional] 
