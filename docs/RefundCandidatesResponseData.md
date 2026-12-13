@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **candidates** | [**List[RefundCandidatesResponseDataCandidatesInner]**](RefundCandidatesResponseDataCandidatesInner.md) |  | 
+**total_count** | **int** | How many candidates matched (after the score threshold and cost_account_id) before limit cut the list; larger than the list&#39;s length when the client got a slice | 
 
 ## Example
 

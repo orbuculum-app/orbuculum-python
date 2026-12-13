@@ -1,6 +1,6 @@
 # RefundCandidatesResponse
 
-Earlier expense postings (to a cost account) that a refund may return, ranked by score, best first. Candidates below the minimum score are not returned, so an empty list means no purchase qualified.
+Earlier expense postings (to a cost account) that a refund may return, ordered by raw_score, highest first (ties: later date, then higher transaction_id), at most limit of them. Candidates below the minimum score are not returned, so an empty list means no purchase qualified.
 
 ## Properties
 
