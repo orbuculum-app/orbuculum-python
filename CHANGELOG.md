@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.44.1 — 2026-12-13 — Supports API 0.217.1
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **GET /api/transaction/refund-candidates: a partial refund qualifies without matching text; `currency_id` is the purchase's expense-account currency** (BE-476): a refund for less than the purchase's remaining amount, received on the account that paid the purchase less than 180 days after it, now scores at least 0.6 and is returned without any words of `text` shared with the purchase's comment. The descriptions of the operation and of `amount` and `currency_id` now say that amounts compare in the currency of the purchase's expense (cost) account, not in that of the money account `account_id`, and that any other `currency_id` finds nothing. Only descriptions change in the client (`TransactionApi.get_refund_candidates` docstrings and `docs/TransactionApi.md`).
+- Regenerated from the API 0.217.1 OpenAPI specification.
+
 ## 0.44.0 — 2026-12-11 — Supports API 0.217.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
