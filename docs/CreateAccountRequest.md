@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **workspace_id** | **int** | Workspace ID | 
 **entity_id** | **int** | Entity ID | 
-**name** | **str** | Account name (optional, defaults to empty string when omitted; OMM-1868) Unique together with entity_id and currency_id, an empty name included: a duplicate answers 422 (409 when a concurrent request wins the race). | [optional] 
+**name** | **str** | Account name (optional, defaults to empty string when omitted) Unique together with entity_id and currency_id, an empty name included: a duplicate answers 422 (409 when a concurrent request wins the race). | [optional] 
 **currency_id** | **int** | Currency ID | [optional] 
 **hidden** | **bool** | Whether account is hidden (true/false; 1/0 also accepted) | [optional] 
 **hide_balances** | **bool** | Whether balances are hidden (true/false; 1/0 also accepted) | [optional] 

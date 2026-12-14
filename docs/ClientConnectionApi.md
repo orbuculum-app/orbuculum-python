@@ -19,7 +19,7 @@ Method | HTTP request | Description
 
 Create a key connection
 
-Creates a named client connection of kind key and returns its key once; the server stores only the key's hash. Sign in with the key at /api/auth/key-login. Your own login only (a session or a password/OAuth JWT); a client connection's token gets 403. workspace_ids sets the connection's workspace scope (BE-405): its token reaches only those workspaces, any other answers 403 like a missing membership.
+Creates a named client connection of kind key and returns its key once; the server stores only the key's hash. Sign in with the key at /api/auth/key-login. Your own login only (a session or a password/OAuth JWT); a client connection's token gets 403. workspace_ids sets the connection's workspace scope: its token reaches only those workspaces, any other answers 403 like a missing membership.
 
 ### Example
 
@@ -342,7 +342,7 @@ Name | Type | Description  | Notes
 
 Revoke a client connection
 
-Revokes one of the caller's connections, or with kind session one of the caller's sign-in sessions (BE-355). Immediate: the connection's or session's next request, refresh or key login is refused. Idempotent: revoking a revoked connection answers 200 and keeps the first revoked_at. Another user's id answers 404. Your own login only (a session or a password/OAuth JWT); a client connection's token gets 403.
+Revokes one of the caller's connections, or with kind session one of the caller's sign-in sessions. Immediate: the connection's or session's next request, refresh or key login is refused. Idempotent: revoking a revoked connection answers 200 and keeps the first revoked_at. Another user's id answers 404. Your own login only (a session or a password/OAuth JWT); a client connection's token gets 403.
 
 ### Example
 
@@ -504,7 +504,7 @@ This endpoint does not need any parameter.
 
 Set a client connection's workspace scope
 
-Replaces the workspace scope of one of the caller's connections (BE-405); a revoked connection may be scoped too. The connection's token then reaches only those workspaces, from its next request; any other answers 403 like a missing membership. Another user's id answers 404. Your own login only (a session or a password/OAuth JWT); a client connection's token gets 403.
+Replaces the workspace scope of one of the caller's connections; a revoked connection may be scoped too. The connection's token then reaches only those workspaces, from its next request; any other answers 403 like a missing membership. Another user's id answers 404. Your own login only (a session or a password/OAuth JWT); a client connection's token gets 403.
 
 ### Example
 

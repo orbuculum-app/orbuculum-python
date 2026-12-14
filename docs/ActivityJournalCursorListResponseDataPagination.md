@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**first_date** | **str** | OMM-2124: offset-ISO in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Cursor mode only. | 
-**last_date** | **str** | OMM-2124: offset-ISO in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Cursor mode only. | 
+**first_date** | **str** | Offset-ISO in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Cursor mode only. | 
+**last_date** | **str** | Offset-ISO in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Cursor mode only. | 
 **total_count** | **int** |  | 
 **next_cursor** | [**ActivityJournalCursorListResponseDataPaginationNextCursor**](ActivityJournalCursorListResponseDataPaginationNextCursor.md) |  | 
 **has_more** | **bool** |  | 

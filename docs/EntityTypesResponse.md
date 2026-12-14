@@ -6,7 +6,7 @@ Response containing the catalog of entity types. Each item has an integer id (nu
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **int** | Response schema for GET /api/entity/types  Returns the catalog of entity types (id + localized name) as an array of objects. Includes TYPE_PoL with id&#x3D;null per OMM-1948 — null is a valid, semantically meaningful value (P&amp;L source category). | 
+**status** | **int** | Response schema for GET /api/entity/types  Returns the catalog of entity types (id + localized name) as an array of objects. Includes TYPE_PoL with id&#x3D;null — null is a valid, semantically meaningful value (P&amp;L source category). | 
 **data** | [**EntityTypesResponseData**](EntityTypesResponseData.md) |  | 
 
 ## Example

@@ -1,12 +1,12 @@
 # Rule
 
-BE-452: a standing instruction stored as data with a scope. Its state (status, version in force, precedence) changes; its versions never do. `current` is the content of version `version`; for an active rule, the version in force.
+A standing instruction stored as data with a scope. Its state (status, version in force, precedence) changes; its versions never do. `current` is the content of version `version`; for an active rule, the version in force.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **int** | BE-452: a workspace rule — a standing instruction stored as data, with its version in force | 
+**id** | **int** | A workspace rule — a standing instruction stored as data, with its version in force | 
 **var_class** | **str** | workspace: changed only with full access; personal: visible to and changed by its owner only | 
 **owner_user_id** | **int** | Owner of a personal rule; null for a workspace rule | 
 **status** | **str** |  | 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **created_at** | **datetime** |  | 
 **updated_at** | **datetime** |  | 
 **current** | [**RuleVersion**](RuleVersion.md) |  | 
-**conflict** | **List[int]** | POST /api/rule/select only (BE-456): ids of the visible active rules of the other class (the caller&#39;s personal rule against a workspace rule, or the reverse) with the same scope and type and a different action, ascending; empty when there is none. Both rules are returned and each names the other: no rule wins, the agent asks the user which applies. Absent from the other operations. | [optional] 
+**conflict** | **List[int]** | POST /api/rule/select only: ids of the visible active rules of the other class (the caller&#39;s personal rule against a workspace rule, or the reverse) with the same scope and type and a different action, ascending; empty when there is none. Both rules are returned and each names the other: no rule wins, the agent asks the user which applies. Absent from the other operations. | [optional] 
 
 ## Example
 

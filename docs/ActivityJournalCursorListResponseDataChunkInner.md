@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** |  | 
-**dt** | **str** | OMM-2124: entry timestamp emitted as explicit-offset ISO-8601 in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Cursor mode only. | 
+**dt** | **str** | Entry timestamp emitted as explicit-offset ISO-8601 in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Cursor mode only. | 
 **type** | **str** |  | 
 **data** | [**ActivityJournalCursorListResponseDataChunkInnerData**](ActivityJournalCursorListResponseDataChunkInnerData.md) |  | 
 

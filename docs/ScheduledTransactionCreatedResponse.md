@@ -6,7 +6,7 @@ Response after creating a scheduled transaction via POST /api/scheduled-transact
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **int** | Response after creating a scheduled transaction via POST /api/scheduled-transaction/create (HTTP 200, dry_run false or omitted).  BE-102: the former inline 200 shape of that endpoint, relocated so the 200 response can be a oneOf with ScheduledTransactionPreview. The &#x60;data&#x60; &#x60;required&#x60; list keeps the two branches disjoint. | 
+**status** | **int** | Response after creating a scheduled transaction via POST /api/scheduled-transaction/create (HTTP 200, dry_run false or omitted).  The former inline 200 shape of that endpoint, relocated so the 200 response can be a oneOf with ScheduledTransactionPreview. The &#x60;data&#x60; &#x60;required&#x60; list keeps the two branches disjoint. | 
 **data** | [**ScheduledTransactionCreatedResponseData**](ScheduledTransactionCreatedResponseData.md) |  | 
 
 ## Example

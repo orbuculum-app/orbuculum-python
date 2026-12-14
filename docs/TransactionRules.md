@@ -1,6 +1,6 @@
 # TransactionRules
 
-BE-150: the transaction modal's rules, published verbatim: the account-eligibility table (config/transaction-rules.php) and the sub-tab vocabulary
+The transaction modal's rules, published verbatim: the account-eligibility table (config/transaction-rules.php) and the sub-tab vocabulary
 
 ## Properties
 

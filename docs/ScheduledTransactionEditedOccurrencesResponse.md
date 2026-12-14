@@ -1,12 +1,12 @@
 # ScheduledTransactionEditedOccurrencesResponse
 
-Response of GET /api/scheduled-transaction/edited-occurrences (BE-229).
+Response of GET /api/scheduled-transaction/edited-occurrences.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **int** | Response of GET /api/scheduled-transaction/edited-occurrences (HTTP 200).  BE-229: the hand-edited occurrences an update of the series with override&#x3D;false keeps, one id per occurrence (its main row). | 
+**status** | **int** | Response of GET /api/scheduled-transaction/edited-occurrences (HTTP 200).  The hand-edited occurrences an update of the series with override&#x3D;false keeps, one id per occurrence (its main row). | 
 **data** | [**ScheduledTransactionEditedOccurrencesResponseData**](ScheduledTransactionEditedOccurrencesResponseData.md) |  | 
 
 ## Example

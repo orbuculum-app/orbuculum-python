@@ -148,7 +148,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     transaction_account_id = 'transaction_account_id_example' # str | Filter by account as sender or receiver (optional)
     sender_account_id = 'sender_account_id_example' # str | Filter by sender account (optional)
     receiver_account_id = 'receiver_account_id_example' # str | Filter by receiver account (optional)
-    x_timezone = 'Europe/Kyiv' # str | OMM-2124: IANA timezone name (e.g. Europe/Kyiv) used in cursor mode to emit all datetime instants as explicit-offset ISO-8601 and to interpret the date_from/date_to day window. Absent or invalid → UTC (…Z). Does not affect offset mode (page/per_page). (optional)
+    x_timezone = 'Europe/Kyiv' # str | IANA timezone name (e.g. Europe/Kyiv) used in cursor mode to emit all datetime instants as explicit-offset ISO-8601 and to interpret the date_from/date_to day window. Absent or invalid → UTC (…Z). Does not affect offset mode (page/per_page). (optional)
 
     try:
         # Get paginated activity journal entries
@@ -187,7 +187,7 @@ Name | Type | Description  | Notes
  **transaction_account_id** | **str**| Filter by account as sender or receiver | [optional] 
  **sender_account_id** | **str**| Filter by sender account | [optional] 
  **receiver_account_id** | **str**| Filter by receiver account | [optional] 
- **x_timezone** | **str**| OMM-2124: IANA timezone name (e.g. Europe/Kyiv) used in cursor mode to emit all datetime instants as explicit-offset ISO-8601 and to interpret the date_from/date_to day window. Absent or invalid → UTC (…Z). Does not affect offset mode (page/per_page). | [optional] 
+ **x_timezone** | **str**| IANA timezone name (e.g. Europe/Kyiv) used in cursor mode to emit all datetime instants as explicit-offset ISO-8601 and to interpret the date_from/date_to day window. Absent or invalid → UTC (…Z). Does not affect offset mode (page/per_page). | [optional] 
 
 ### Return type
 
@@ -208,7 +208,7 @@ Name | Type | Description  | Notes
 |-------------|-------------|------------------|
 **200** | Paginated activity journal entries. Offset mode (page/per_page) returns ActivityJournalListResponse; cursor mode (cursor_dt/cursor_id) returns ActivityJournalCursorListResponse. |  -  |
 **400** | Bad request - invalid parameters |  -  |
-**422** | date_from is later than date_to (BE-351). Equal dates are a valid range; details name both fields. |  -  |
+**422** | date_from is later than date_to. Equal dates are a valid range; details name both fields. |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - no workspace access |  -  |
 **500** | Internal server error |  -  |

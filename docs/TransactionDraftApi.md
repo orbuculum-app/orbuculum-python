@@ -13,7 +13,7 @@ Method | HTTP request | Description
 
 Compose the Add-transaction modal's complete state
 
-Returns the account lists with their per-slot verdicts, the modal defaults (tab, sub-tab, label, suggestion) and the current pair's validity, in one stateless call. Composes the mechanisms already shipped by BE-58/BE-64/BE-66/BE-69; no user-visible behaviour changes.
+Returns the account lists with their per-slot verdicts, the modal defaults (tab, sub-tab, label, suggestion) and the current pair's validity, in one stateless call. Composes existing mechanisms; no user-visible behaviour changes.
 
 ### Example
 

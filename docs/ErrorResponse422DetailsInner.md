@@ -7,8 +7,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **var_field** | **str** | Field name that failed validation | [optional] 
 **message** | **str** | Validation error message | 
-**reason** | **str** | BE-66: machine-readable rule-violation code. Present only on account-eligibility rejections from the transaction write paths; absent on ordinary DTO validation errors. | [optional] 
-**context** | **Dict[str, object]** | BE-66: free-form structured context for the violation (the accounts, label, rule id, slot class, limitation value). Shape varies by reason. | [optional] 
+**reason** | **str** | Machine-readable rule-violation code. Present only on account-eligibility rejections from the transaction write paths; absent on ordinary DTO validation errors. | [optional] 
+**context** | **Dict[str, object]** | Free-form structured context for the violation (the accounts, label, rule id, slot class, limitation value). Shape varies by reason. | [optional] 
 
 ## Example
 

@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **transaction_ids** | **List[int]** |  | 
 **sender_account_id** | **int** |  | 
 **receiver_account_id** | **int** |  | 
-**dt** | **str** | OMM-2124: schedule date/time emitted as explicit-offset ISO-8601 in the working timezone (X-Timezone header; UTC …Z when absent/invalid). The schedule&#39;s stored wall-clock is interpreted in its own &#x60;timezone&#x60; field. | 
+**dt** | **str** | Schedule date/time emitted as explicit-offset ISO-8601 in the working timezone (X-Timezone header; UTC …Z when absent/invalid). The schedule&#39;s stored wall-clock is interpreted in its own &#x60;timezone&#x60; field. | 
 
 ## Example
 

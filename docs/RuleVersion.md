@@ -1,12 +1,12 @@
 # RuleVersion
 
-BE-452: one immutable version of a rule: the owner's wording, the structured part and its source. Versions are never changed; an edit or a rollback adds a new one.
+One immutable version of a rule: the owner's wording, the structured part and its source. Versions are never changed; an edit or a rollback adds a new one.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**version** | **int** | BE-452: one immutable version of a rule | 
+**version** | **int** | One immutable version of a rule | 
 **verbatim** | **str** | the owner&#39;s wording, byte-exact | 
 **structured** | [**RuleStructured**](RuleStructured.md) |  | 
 **source_message_id** | **str** | Id of the message the version came from; null when none was sent | 

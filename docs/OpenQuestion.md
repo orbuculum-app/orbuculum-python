@@ -1,12 +1,12 @@
 # OpenQuestion
 
-BE-404: a question left for the user, optionally linked to transactions; linked transactions carry needs_review while it is open.
+A question left for the user, optionally linked to transactions; linked transactions carry needs_review while it is open.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **int** | BE-404: an open question left for the user, optionally linked to transactions | 
+**id** | **int** | An open question left for the user, optionally linked to transactions | 
 **text** | **str** |  | 
 **status** | **str** |  | 
 **transaction_ids** | **List[int]** | Ids of the linked transactions, ascending; empty when unlinked | 

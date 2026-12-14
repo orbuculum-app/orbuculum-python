@@ -1,6 +1,6 @@
 # RuleStructured
 
-BE-452: the machine-readable part of a rule version. The scope's keys are copied into the version's scope columns; selection and conflicts read them.
+The machine-readable part of a rule version. The scope's keys are copied into the version's scope columns; selection and conflicts read them.
 
 ## Properties
 
