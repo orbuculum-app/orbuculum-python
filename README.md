@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.45.0
-- **Supported API Version**: 0.218.1
+- **Client Version**: 0.46.0
+- **Supported API Version**: 0.219.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -281,8 +281,6 @@ Class | Method | HTTP request | Description
 *MembershipApi* | [**membership_invite**](docs/MembershipApi.md#membership_invite) | **POST** /api/membership/invite | Invite an existing user to the workspace (role-free)
 *MembershipApi* | [**membership_list**](docs/MembershipApi.md#membership_list) | **GET** /api/membership/list | List workspace members (role-free)
 *MembershipApi* | [**membership_remove**](docs/MembershipApi.md#membership_remove) | **POST** /api/membership/remove | Remove a member from the workspace
-*OAuthClientApi* | [**get_oauth_client**](docs/OAuthClientApi.md#get_oauth_client) | **GET** /api/oauth-client/get | Look up an OAuth client (MCP server only)
-*OAuthClientApi* | [**register_oauth_client**](docs/OAuthClientApi.md#register_oauth_client) | **POST** /api/oauth-client/register | Register an OAuth client (MCP server only)
 *OpenQuestionApi* | [**close_open_question**](docs/OpenQuestionApi.md#close_open_question) | **POST** /api/open-question/close | Close an open question with a note
 *OpenQuestionApi* | [**create_open_question**](docs/OpenQuestionApi.md#create_open_question) | **POST** /api/open-question/create | Create an open question
 *OpenQuestionApi* | [**list_open_questions**](docs/OpenQuestionApi.md#list_open_questions) | **GET** /api/open-question/list | List open questions
@@ -335,10 +333,6 @@ Class | Method | HTTP request | Description
 *TagApi* | [**list_tags**](docs/TagApi.md#list_tags) | **GET** /api/tag/list | Get list of tags
 *TagApi* | [**sync_tag_accounts**](docs/TagApi.md#sync_tag_accounts) | **POST** /api/tag/sync-accounts | Sync (replace) a tag&#39;s accounts
 *TagApi* | [**update_tag**](docs/TagApi.md#update_tag) | **POST** /api/tag/update | Update a tag
-*TestApi* | [**test_last_sign_in_link**](docs/TestApi.md#test_last_sign_in_link) | **GET** /api/test/last-sign-in-link | Test only: the sign-in link of the newest captured mail to an address
-*TestApi* | [**test_workspace_create**](docs/TestApi.md#test_workspace_create) | **POST** /api/test/workspace-create | Test only: create a workspace from a fixture database
-*TestApi* | [**test_workspace_delete**](docs/TestApi.md#test_workspace_delete) | **POST** /api/test/workspace-delete | Test only: delete a fixture clone and its database
-*TestApi* | [**test_workspace_reset**](docs/TestApi.md#test_workspace_reset) | **POST** /api/test/workspace-reset | Test only: recreate a fixture clone&#39;s database from its fixture
 *TransactionApi* | [**add_transaction_commission**](docs/TransactionApi.md#add_transaction_commission) | **POST** /api/transaction/add-commission | Add commission to a transaction
 *TransactionApi* | [**check_chained_transactions**](docs/TransactionApi.md#check_chained_transactions) | **POST** /api/transaction/check-chained-transactions | Check chained transactions affected by mass action
 *TransactionApi* | [**create_transaction**](docs/TransactionApi.md#create_transaction) | **POST** /api/transaction/create | Create a new transaction
@@ -460,8 +454,6 @@ Class | Method | HTTP request | Description
  - [CancelImport200Response](docs/CancelImport200Response.md)
  - [CancelImport200ResponseData](docs/CancelImport200ResponseData.md)
  - [CancelImportRequest](docs/CancelImportRequest.md)
- - [CapturedSignInLinkResponse](docs/CapturedSignInLinkResponse.md)
- - [CapturedSignInLinkResponseData](docs/CapturedSignInLinkResponseData.md)
  - [CashflowReportResponse](docs/CashflowReportResponse.md)
  - [CashflowReportResponseData](docs/CashflowReportResponseData.md)
  - [CashflowReportResponseDataPeriodsInner](docs/CashflowReportResponseDataPeriodsInner.md)
@@ -552,7 +544,6 @@ Class | Method | HTTP request | Description
  - [CreateTransaction201Response](docs/CreateTransaction201Response.md)
  - [CreateTransactionBatchRequest](docs/CreateTransactionBatchRequest.md)
  - [CreateTransactionRequest](docs/CreateTransactionRequest.md)
- - [CreateWorkspaceFromFixtureRequest](docs/CreateWorkspaceFromFixtureRequest.md)
  - [CreateWorkspaceRequest](docs/CreateWorkspaceRequest.md)
  - [CurrencyGetResponse](docs/CurrencyGetResponse.md)
  - [CurrencyGetResponseData](docs/CurrencyGetResponseData.md)
@@ -742,9 +733,6 @@ Class | Method | HTTP request | Description
  - [MutateTransactionsRequest](docs/MutateTransactionsRequest.md)
  - [MutateTransactionsResponse](docs/MutateTransactionsResponse.md)
  - [MutateTransactionsResponseData](docs/MutateTransactionsResponseData.md)
- - [OauthClientRegisterRequest](docs/OauthClientRegisterRequest.md)
- - [OauthClientResponse](docs/OauthClientResponse.md)
- - [OauthClientResponseData](docs/OauthClientResponseData.md)
  - [OpenChangeSet200Response](docs/OpenChangeSet200Response.md)
  - [OpenChangeSetRequest](docs/OpenChangeSetRequest.md)
  - [OpenQuestion](docs/OpenQuestion.md)
@@ -990,8 +978,6 @@ Class | Method | HTTP request | Description
  - [WorkspaceCreatedResponseData](docs/WorkspaceCreatedResponseData.md)
  - [WorkspaceDeletedResponse](docs/WorkspaceDeletedResponse.md)
  - [WorkspaceDeletedResponseData](docs/WorkspaceDeletedResponseData.md)
- - [WorkspaceFixtureCloneResponse](docs/WorkspaceFixtureCloneResponse.md)
- - [WorkspaceFixtureCloneResponseData](docs/WorkspaceFixtureCloneResponseData.md)
  - [WorkspaceImageResponse](docs/WorkspaceImageResponse.md)
  - [WorkspaceImageResponseData](docs/WorkspaceImageResponseData.md)
  - [WorkspaceLocaleResponse](docs/WorkspaceLocaleResponse.md)
@@ -1024,16 +1010,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.45.0
-print(orbuculum_client.__api_version__)    # API version: 0.218.1
-print(orbuculum_client.__api_supported__)  # Supported API: 0.218.1
+print(orbuculum_client.__version__)        # Client version: 0.46.0
+print(orbuculum_client.__api_version__)    # API version: 0.219.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.219.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.45.0 → 0.45.1): Bug fixes, documentation updates
-- **MINOR** (0.45.1 → 0.46.0): New features, backward-compatible
-- **MAJOR** (0.46.0 → 1.0.0): Breaking changes
+- **PATCH** (0.46.0 → 0.46.1): Bug fixes, documentation updates
+- **MINOR** (0.46.1 → 0.47.0): New features, backward-compatible
+- **MAJOR** (0.47.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

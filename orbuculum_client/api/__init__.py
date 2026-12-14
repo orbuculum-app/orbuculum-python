@@ -16,7 +16,6 @@ if __import__("typing").TYPE_CHECKING:
     from orbuculum_client.api.limitation_api import LimitationApi
     from orbuculum_client.api.matching_api import MatchingApi
     from orbuculum_client.api.membership_api import MembershipApi
-    from orbuculum_client.api.o_auth_client_api import OAuthClientApi
     from orbuculum_client.api.open_question_api import OpenQuestionApi
     from orbuculum_client.api.permissions_api import PermissionsApi
     from orbuculum_client.api.project_api import ProjectApi
@@ -27,7 +26,6 @@ if __import__("typing").TYPE_CHECKING:
     from orbuculum_client.api.selection_api import SelectionApi
     from orbuculum_client.api.system_api import SystemApi
     from orbuculum_client.api.tag_api import TagApi
-    from orbuculum_client.api.test_api import TestApi
     from orbuculum_client.api.transaction_api import TransactionApi
     from orbuculum_client.api.transaction_draft_api import TransactionDraftApi
     from orbuculum_client.api.user_api import UserApi
@@ -54,7 +52,6 @@ from orbuculum_client.api.import_api import ImportApi
 from orbuculum_client.api.limitation_api import LimitationApi
 from orbuculum_client.api.matching_api import MatchingApi
 from orbuculum_client.api.membership_api import MembershipApi
-from orbuculum_client.api.o_auth_client_api import OAuthClientApi
 from orbuculum_client.api.open_question_api import OpenQuestionApi
 from orbuculum_client.api.permissions_api import PermissionsApi
 from orbuculum_client.api.project_api import ProjectApi
@@ -65,7 +62,6 @@ from orbuculum_client.api.scheduled_transaction_api import ScheduledTransactionA
 from orbuculum_client.api.selection_api import SelectionApi
 from orbuculum_client.api.system_api import SystemApi
 from orbuculum_client.api.tag_api import TagApi
-from orbuculum_client.api.test_api import TestApi
 from orbuculum_client.api.transaction_api import TransactionApi
 from orbuculum_client.api.transaction_draft_api import TransactionDraftApi
 from orbuculum_client.api.user_api import UserApi
