@@ -1,6 +1,6 @@
 # TransactionCanonicalRow
 
-Canonical camelCase transaction wire shape (OMM-2102). Real booleans; amounts/balances/forex as strings to preserve precision. BE-307: every camelCase property also has a snake_case twin with the identical value; the camelCase spellings are deprecated.
+Canonical camelCase transaction wire shape. Real booleans; amounts/balances/forex as strings to preserve precision. Every camelCase property also has a snake_case twin with the identical value; the camelCase spellings are deprecated.
 
 ## Properties
 
@@ -15,19 +15,19 @@ Name | Type | Description | Notes
 **apikey** | **str** | External-integration identifier. NULL for transactions created directly via the UI. | [optional] 
 **forex** | **str** | Per-transaction FX gain/loss amount in base-currency units, serialized as string to preserve precision. NULL until calculated. | [optional] 
 **rate_fixed** | **str** | How a single-amount edit of this transaction behaves; see the update request. | [optional] 
-**needs_review** | **bool** | BE-404: true when the transaction needs a human look — an open question links it, or a person marked it via POST /api/transaction/set-needs-review. | [optional] [default to False]
-**is_refund** | **bool** | BE-468: a refund of a purchase (cost account → money or debt account) | [optional] [default to False]
-**refund_of_transaction_id** | **int** | BE-468: the original purchase; NULL when unlinked or when the purchase was deleted | [optional] 
+**needs_review** | **bool** | True when the transaction needs a human look — an open question links it, or a person marked it via POST /api/transaction/set-needs-review. | [optional] [default to False]
+**is_refund** | **bool** | A refund of a purchase (cost account → money or debt account) | [optional] [default to False]
+**refund_of_transaction_id** | **int** | The original purchase; NULL when unlinked or when the purchase was deleted | [optional] 
 **sender_account_id** | **int** | Sender account ID | 
 **receiver_account_id** | **int** | Receiver account ID | 
 **sender_amount** | **str** | Sender amount. Decimal value serialized as string to preserve precision; avoids JSON float rounding. Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | 
 **receiver_amount** | **str** | Receiver amount. Decimal value serialized as string to preserve precision; avoids JSON float rounding. Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | 
-**sender_balance_after** | **str** | Sender balance after transaction. Decimal value serialized as string to preserve precision; null when not computed. On a note: the account&#39;s balance at the note&#39;s moment; null when the requesting role may not see that leg&#39;s account balance (BE-369). Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | [optional] 
-**receiver_balance_after** | **str** | Receiver balance after transaction. Decimal value serialized as string to preserve precision; null when not computed. On a note: the account&#39;s balance at the note&#39;s moment; null when the requesting role may not see that leg&#39;s account balance (BE-369). Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | [optional] 
+**sender_balance_after** | **str** | Sender balance after transaction. Decimal value serialized as string to preserve precision; null when not computed. On a note: the account&#39;s balance at the note&#39;s moment; null when the requesting role may not see that leg&#39;s account balance. Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | [optional] 
+**receiver_balance_after** | **str** | Receiver balance after transaction. Decimal value serialized as string to preserve precision; null when not computed. On a note: the account&#39;s balance at the note&#39;s moment; null when the requesting role may not see that leg&#39;s account balance. Decimal string at the account currency&#39;s precision (exactly &#x60;precision&#x60; decimals, e.g. 2 for USD, 8 for BTC, 0 for JPY). | [optional] 
 **is_note** | **bool** | True for a note: sender &#x3D; receiver and both amounts 0. | [optional] 
 **actual_balance** | **str** | The note&#39;s actual balance, as entered; null when not filled, on a row that is not a note, or for a role with hidden balances. | [optional] 
 **balance_difference** | **str** | actualBalance minus the computed balance at the note&#39;s moment, at the sender account currency&#39;s precision; null when actualBalance is null. | [optional] 
-**assertion_note_id** | **int** | BE-455: on a reconciliation adjustment, the id of the assertion note it derives from; null otherwise | [optional] 
+**assertion_note_id** | **int** | On a reconciliation adjustment, the id of the assertion note it derives from; null otherwise | [optional] 
 **chained_id** | **int** | ID of the paired transaction in a debt-pair. NULL for standalone transactions. | [optional] 
 **chained_commission_id** | **int** | ID of the sender-side commission transaction generated alongside this transaction. NULL when no sender commission applies. | [optional] 
 **chained_receiver_commission** | **int** | Integer FK (a transaction id) referencing the chained receiver commission transaction, despite the missing &#x60;_id&#x60; suffix. NULL when none. | [optional] 

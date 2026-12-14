@@ -6,7 +6,7 @@ An edit or delete of a record through another channel or client than the one tha
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**operation** | **str** | BE-299: the structured payload of a &#x60;foreign_edit&#x60; journal event | 
+**operation** | **str** | The structured payload of a &#x60;foreign_edit&#x60; journal event | 
 **creator** | [**ActivityJournalForeignEditCreator**](ActivityJournalForeignEditCreator.md) |  | 
 **editor** | [**ActivityJournalForeignEditEditor**](ActivityJournalForeignEditEditor.md) |  | 
 **before** | **Dict[str, object]** | The changed fields before the edit. On &#x60;operation: delete&#x60;, every non-null business column of the deleted row. On a note, &#x60;description&#x60; holds its actual balance, so its value is always null here and in &#x60;after&#x60;: the key names the change. | 

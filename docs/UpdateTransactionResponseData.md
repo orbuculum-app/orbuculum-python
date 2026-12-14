@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** |  | [optional] 
-**old_attributes** | **Dict[str, object]** | Pre-update field snapshot (free-form). sender_balance_after / receiver_balance_after are null for a leg whose account balance the requesting role may not see (BE-369); on such a note description is null too. | [optional] 
+**old_attributes** | **Dict[str, object]** | Pre-update field snapshot (free-form). sender_balance_after / receiver_balance_after are null for a leg whose account balance the requesting role may not see; on such a note description is null too. | [optional] 
 **commissions** | [**UpdateTransactionResponseDataCommissions**](UpdateTransactionResponseDataCommissions.md) |  | [optional] 
 **recalculated** | [**TransactionRecalculatedNote**](TransactionRecalculatedNote.md) |  | [optional] 
 **transactions** | **List[object]** | Enriched transactions list (present only when request includes account_id). Each item has the shape of EnrichedTransactionItem, including &#x60;schedule_status&#x60;. | [optional] 

@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+# live-check: SDK-55
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.46.1, as the lane published it to PyPI, supports API 0.219.1 (__api_supported__ == __api_version__ == "0.219.1"), keeps the default host https://orbuculum.app, and none of its sources names an internal tracker card (BE-..., OMM-...) any more (BE-484); exit 75 while 0.46.1 is not on PyPI.
+# result: the published client is compared with the OpenAPI document the recipient (orbuculum-mcp, through the production backend) talks to, https://orbuculum.app/swagger/json: its info.version must equal __api_supported__, the document must name no tracker card either, and its descriptions of POST /api/transaction-draft and GET /api/transaction/refund-candidates, both reworded by BE-484, must be the ones the client's methods carry; any difference exits 1.
+# asserts:
+# live-check-broken: live-checks/SDK-55 - SDK55_CLIENT_TREE=%tree%
+# Read-only: HTTP GETs of PyPI's JSON for 0.46.1, of its wheel (read in memory, checked against PyPI's sha256, never installed or
+# written) and of the production backend's public OpenAPI document. Nothing is imported from the client; its sources are read as text.
+# SDK55_CLIENT_TREE (the broken target only) reads the client from a source tree instead of PyPI: the base tree's 0.46.0
+# client supports 0.219.0 and still names tracker cards, so it exits 1 before any network read.
+# `# asserts:` is empty: the live verdict reads the immutable PyPI release 0.46.1, never a file of this repository.
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.46.1"
+API = "0.219.1"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK55_CLIENT_TREE"
+TIMEOUT = 40
+USER_AGENT = "orbuculum-live-check"
+DEFAULT_HOST = "https://orbuculum.app"
+PACKAGE = "orbuculum_client/"
+CARD = re.compile(r"(?<![A-Z])(?:BE|OMM)-\d+")
+# Operations whose description BE-484 reworded: (HTTP method, path, the generated file that carries it).
+REWORDED = (
+    ("post", "/api/transaction-draft", "orbuculum_client/api/transaction_draft_api.py"),
+    ("get", "/api/transaction/refund-candidates", "orbuculum_client/api/transaction_api.py"),
+)
+
+
+def get(url):
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        return response.read()
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (exit code or None, message, {file name: source} of the wheel's package)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return 75, "orbuculum-client %s is not on PyPI yet" % VERSION, None
+        return 2, "PyPI JSON answered HTTP %s" % e.code, None
+    wheels = [u for u in meta.get("urls", []) if u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        return 2, "PyPI lists %s with no wheel" % VERSION, None
+    data = get(wheels[0]["url"])
+    if hashlib.sha256(data).hexdigest() != wheels[0].get("digests", {}).get("sha256"):
+        return 2, "the downloaded wheel does not match PyPI's sha256", None
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    sources = {name: archive.read(name).decode("utf-8") for name in archive.namelist()
+               if name.startswith(PACKAGE) and name.endswith(".py")}
+    return None, "PyPI %s" % wheels[0]["filename"], sources
+
+
+def tree_client(root):
+    sources = {}
+    for directory, _, files in os.walk(os.path.join(root, PACKAGE)):
+        for name in files:
+            if name.endswith(".py"):
+                path = os.path.join(directory, name)
+                with open(path, encoding="utf-8") as f:
+                    sources[os.path.relpath(path, root)] = f.read()
+    return sources
+
+
+def judge_client(sources):
+    """Return the problems of the client on its own."""
+    init = sources.get("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    for name, expected in (("version", VERSION), ("api_version", API), ("api_supported", API)):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found = match.group(1) if match else None
+        if found != expected:
+            problems.append("__%s__ is %r, not %r" % (name, found, expected))
+    if DEFAULT_HOST not in sources.get("orbuculum_client/configuration.py", ""):
+        problems.append("configuration.py does not carry the default host %s" % DEFAULT_HOST)
+    for _, _, name in REWORDED:
+        if name not in sources:
+            problems.append("%s is missing from the package" % name)
+    named = {name: CARD.findall(text) for name, text in sources.items() if CARD.search(text)}
+    if named:
+        problems.append("%d tracker card mentions in %d files, e.g. %s in %s" % (
+            sum(len(cards) for cards in named.values()), len(named), named[min(named)][0], min(named)))
+    return problems
+
+
+def differences(spec, sources):
+    """Return where the document names a tracker card or describes a reworded operation otherwise than the client."""
+    cards = sorted(set(CARD.findall(json.dumps(spec))))
+    found = ["the document names tracker cards: %s" % ", ".join(cards[:10])] if cards else []
+    for method, path, name in REWORDED:
+        description = ((spec["paths"].get(path) or {}).get(method) or {}).get("description")
+        if not description:
+            found.append("the document has no description of %s %s" % (method.upper(), path))
+        elif " ".join(description.split()) not in " ".join(sources[name].split()):
+            found.append("%s does not carry the document's description of %s %s" % (name, method.upper(), path))
+    return found
+
+
+def judge_recipient(sources, source):
+    """Compare the client with the document the recipient talks to; return (exit code, evidence)."""
+    try:
+        spec = json.loads(get(RECIPIENT_SPEC).decode("utf-8", "replace"))
+        live = spec["info"]["version"]
+    except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as e:
+        return 2, "%s: client held; recipient's document blind: %s: %s" % (source, type(e).__name__, str(e)[:200])
+    if not isinstance(live, str) or version_key(live) is None or not isinstance(spec.get("paths"), dict):
+        return 2, "%s: client held; %s is not an OpenAPI document this probe can judge" % (source, RECIPIENT_SPEC)
+    if version_key(live) < version_key(API):
+        return 75, "%s: client held; the recipient's backend is at API %s, below %s" % (source, live, API)
+    found = differences(spec, sources)
+    if version_key(live) > version_key(API):
+        return 0, "%s: client held; SUPERSEDED: the recipient's backend moved past %s to %s%s" % (
+            source, API, live, ", which changes what this release says: " + "; ".join(found) if found else "")
+    if found:
+        return 1, "%s: the recipient's API %s contradicts the client: %s" % (source, live, "; ".join(found))
+    return 0, ("%s: __api_supported__ %s == the recipient's API %s; neither the client's %d sources nor the document names a "
+               "tracker card, and the reworded descriptions agree (BE-484)" % (source, API, live, len(sources)))
+
+
+def main():
+    root = os.environ.get(TREE_ENV)
+    try:
+        if root:
+            code, source, sources = None, "tree %s" % root, tree_client(root)
+        else:
+            code, source, sources = published_client()
+        if code is not None:
+            print(source)
+            return code
+        problems = judge_client(sources)
+    except (urllib.error.URLError, OSError, ValueError, KeyError, zipfile.BadZipFile) as e:
+        print("probe blind reading the client: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if problems:
+        print(("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems[:6])))[:1900])
+        return 1
+    code, evidence = judge_recipient(sources, source)
+    print(evidence[:1900])
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

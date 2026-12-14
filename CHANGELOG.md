@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.46.1 — 2026-12-14 — Supports API 0.219.1
+
+**Additive** (no breaking changes).
+
+- **Description-only changes across the whole document: no internal tracker card numbers** (BE-484): the public OpenAPI document no longer names tracker cards, so they are gone from the docstrings and field descriptions of `orbuculum_client` and from `docs/`. Where a number carried meaning, words replace it: `change_set_id` of an activity-journal row is null "for rows journaled before change sets were recorded in the journal", and without `text` the order and every `raw_score` of GET /api/transaction/refund-candidates are "as described above". No endpoint, parameter, field, type or method signature changes.
+- Regenerated from the API 0.219.1 OpenAPI specification.
+
 ## 0.46.0 — 2026-12-14 — Supports API 0.219.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).

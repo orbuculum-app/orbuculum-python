@@ -183,7 +183,7 @@ Name | Type | Description  | Notes
 |-------------|-------------|------------------|
 **200** | Rate history retrieved successfully |  -  |
 **400** | Bad request |  -  |
-**422** | date_from is later than date_to (BE-351). Equal dates are a valid range; details name both fields. |  -  |
+**422** | date_from is later than date_to. Equal dates are a valid range; details name both fields. |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden |  -  |
 **404** | Currency not found |  -  |
@@ -273,7 +273,7 @@ Name | Type | Description  | Notes
 |-------------|-------------|------------------|
 **200** | Success |  -  |
 **400** | Bad request |  -  |
-**422** | date_from is later than date_to (BE-351). Equal dates are a valid range; details name both fields. |  -  |
+**422** | date_from is later than date_to. Equal dates are a valid range; details name both fields. |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden |  -  |
 **404** | Currency not found |  -  |

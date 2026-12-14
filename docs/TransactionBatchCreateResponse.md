@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **int** | Response schema for POST /api/transaction/create-batch (HTTP 200, BE-340).  - results: one item per request row, in request order: &#x60;created&#x60; with the new id, &#x60;already_existed&#x60; with the original&#39;s id (first leg for an intermediary row), or &#x60;duplicate_candidate&#x60; (BE-403) with the original&#39;s id and a &#x60;duplicate_candidate&#x60; object; nothing written. - created_count / already_existed_count: the counts of results with status created / already_existed. | 
+**status** | **int** | Response schema for POST /api/transaction/create-batch (HTTP 200).  - results: one item per request row, in request order: &#x60;created&#x60; with the new id, &#x60;already_existed&#x60; with the original&#39;s id (first leg for an intermediary row), or &#x60;duplicate_candidate&#x60; with the original&#39;s id and a &#x60;duplicate_candidate&#x60; object; nothing written. - created_count / already_existed_count: the counts of results with status created / already_existed. | 
 **data** | [**TransactionBatchCreateResponseData**](TransactionBatchCreateResponseData.md) |  | 
 
 ## Example

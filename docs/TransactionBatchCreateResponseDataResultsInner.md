@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **row_index** | **int** |  | 
-**status** | **str** | duplicate_candidate: nothing written; id is the original transaction (BE-403) | 
+**status** | **str** | duplicate_candidate: nothing written; id is the original transaction | 
 **id** | **int** | New transaction id (created) or the original&#39;s id (already_existed, duplicate_candidate); first leg for an intermediary row | 
 **duplicate_candidate** | [**DuplicateCandidate**](DuplicateCandidate.md) |  | [optional] 
 

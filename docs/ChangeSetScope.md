@@ -6,7 +6,7 @@ The accounts and/or transactions a change set is meant to touch. Every write hel
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**account_ids** | **List[int]** | BE-413: the scope a change set declares at open; the verifier gate checks it as invariant I5 | [optional] 
+**account_ids** | **List[int]** | The scope a change set declares at open; the verifier gate checks it as invariant I5 | [optional] 
 **transaction_ids** | **List[int]** |  | [optional] 
 
 ## Example

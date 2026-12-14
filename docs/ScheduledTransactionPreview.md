@@ -1,6 +1,6 @@
 # ScheduledTransactionPreview
 
-BE-102: dry-run preview for POST /api/scheduled-transaction/create (dry_run=true). Every check of a real create ran; nothing was written.
+Dry-run preview for POST /api/scheduled-transaction/create (dry_run=true). Every check of a real create ran; nothing was written.
 
 ## Properties
 

@@ -16,7 +16,7 @@ Method | HTTP request | Description
 
 Commit an open change set
 
-Sets an `open` set to `committed` (committed_at = now). Committing a committed set answers 200 unchanged. An implicit set past its 300 s window is committed at its window end first. A proposed set cannot be committed. Only the set's author can commit it; any other set answers 404. Before the status changes, the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, and the scope declared at open as I5's scope; none when the set was opened without one) checks every transaction of the set that still exists and whose last item is not a delete; a fail answers 422 with `verification` and the set stays open (BE-341).
+Sets an `open` set to `committed` (committed_at = now). Committing a committed set answers 200 unchanged. An implicit set past its 300 s window is committed at its window end first. A proposed set cannot be committed. Only the set's author can commit it; any other set answers 404. Before the status changes, the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, and the scope declared at open as I5's scope; none when the set was opened without one) checks every transaction of the set that still exists and whose last item is not a delete; a fail answers 422 with `verification` and the set stays open.
 
 ### Example
 
@@ -86,7 +86,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | The committed change set with its items; when the ledger verifier judged this commit, the set carries its passing &#x60;verification&#x60;, whose &#x60;rules&#x60; lists every active human rule applied to or deferred for a posting (BE-454) |  -  |
+**200** | The committed change set with its items; when the ledger verifier judged this commit, the set carries its passing &#x60;verification&#x60;, whose &#x60;rules&#x60; lists every active human rule applied to or deferred for a posting |  -  |
 **400** | workspace_id absent, change_set_id missing or not a positive integer, or a malformed JSON body |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - no access to this workspace |  -  |
@@ -189,7 +189,7 @@ Name | Type | Description  | Notes
 
 Open an explicit change set
 
-Opens a change set the caller then sends as the X-Orbuculum-Change-Set header on mutating requests. mode=commit (default) opens a set with status `open`, which collects the writes until POST /api/change-set/commit. mode=propose opens a set with status `proposed` (dry-run): Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. An optional `scope` (BE-413) declares the accounts and/or transactions the set is meant to touch: every write held in the set, and its commit, is then checked by the ledger verifier's invariant I5 against it. A write outside the scope answers 422 with `verification` in an open set and carries I5 `fail` in the `verification` of a proposed set's answer. Without `scope` the set behaves as before (I5 not applicable). An optional `open_question_id` (BE-454) declares an open question of this workspace: while it stays open, a posting that does not follow an active human rule (invariant I6) is accepted, linked to that question and marked needs review instead of being refused. The set records the channel it was opened through; an agent set (any channel but ui) is refused by invariant I7 when it updates or deletes a row a human last wrote. BE-455: a set that contains or references an assertion note or an import session is a reconciliation set; invariant I3 refuses an income or expense posting in it that no import sourced.
+Opens a change set the caller then sends as the X-Orbuculum-Change-Set header on mutating requests. mode=commit (default) opens a set with status `open`, which collects the writes until POST /api/change-set/commit. mode=propose opens a set with status `proposed` (dry-run): Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. An optional `scope` declares the accounts and/or transactions the set is meant to touch: every write held in the set, and its commit, is then checked by the ledger verifier's invariant I5 against it. A write outside the scope answers 422 with `verification` in an open set and carries I5 `fail` in the `verification` of a proposed set's answer. Without `scope` the set behaves as before (I5 not applicable). An optional `open_question_id` declares an open question of this workspace: while it stays open, a posting that does not follow an active human rule (invariant I6) is accepted, linked to that question and marked needs review instead of being refused. The set records the channel it was opened through; an agent set (any channel but ui) is refused by invariant I7 when it updates or deletes a row a human last wrote. A set that contains or references an assertion note or an import session is a reconciliation set; invariant I3 refuses an income or expense posting in it that no import sourced.
 
 ### Example
 
@@ -343,14 +343,14 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | The committed «undo N» change set with its items and the &#x60;verification&#x60; of its commit (BE-454; I6 is not_applicable for an undo) |  -  |
+**200** | The committed «undo N» change set with its items and the &#x60;verification&#x60; of its commit (I6 is not_applicable for an undo) |  -  |
 **400** | workspace_id absent, change_set_id missing or not a positive integer, or a malformed JSON body |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - no access to this workspace |  -  |
 **404** | Change set not found (absent, or the caller is neither its author, nor the owner, nor a full-access role) |  -  |
 **405** | Method not allowed |  -  |
 **409** | The set is proposed or already undone, a row of it changed after it (conflict report), or a restored row conflicts with the current book |  -  |
-**422** | The «undo» set is committed like POST /api/change-set/commit: the ledger verifier rejected it, and nothing was undone (BE-341) |  -  |
+**422** | The «undo» set is committed like POST /api/change-set/commit: the ledger verifier rejected it, and nothing was undone |  -  |
 **500** | Internal server error; nothing was undone |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

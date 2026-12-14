@@ -22,7 +22,7 @@ Name | Type | Description | Notes
 **comment** | **str** | Comment | [optional] 
 **description** | **str** | Description | [optional] 
 **project_id** | **int** | Project ID | [optional] 
-**subtab** | **str** | BE-66: the transaction-modal sub-tab. ACCEPTED AND IGNORED on update — slot eligibility rules run on create only, and a submitted sub-tab never exempts an update from the direction floor. Edit-only sub-tabs (editing, edit_double_income, edit_double_expenses, edit_any) are rejected. | [optional] 
+**subtab** | **str** | The transaction-modal sub-tab. ACCEPTED AND IGNORED on update — slot eligibility rules run on create only, and a submitted sub-tab never exempts an update from the direction floor. Edit-only sub-tabs (editing, edit_double_income, edit_double_expenses, edit_any) are rejected. | [optional] 
 
 ## Example
 

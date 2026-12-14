@@ -1,12 +1,12 @@
 # LedgerInvariantResult
 
-Result of one ledger invariant (BE-311): its status and, when it fails, the offending records.
+Result of one ledger invariant: its status and, when it fails, the offending records.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **str** | One invariant&#39;s result inside GET /api/transaction/verify (BE-311). | 
+**status** | **str** | One invariant&#39;s result inside GET /api/transaction/verify. | 
 **offenders** | [**List[LedgerInvariantResultOffendersInner]**](LedgerInvariantResultOffendersInner.md) | Empty unless status is fail; a fail always has at least one offender | 
 
 ## Example

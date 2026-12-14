@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**workspace_id** | **int** | Request schema for POST /api/transaction/create-batch (BE-340).  Documentation schema only: each row is validated at runtime through CreateTransactionRequest. | 
+**workspace_id** | **int** | Request schema for POST /api/transaction/create-batch.  Documentation schema only: each row is validated at runtime through CreateTransactionRequest. | 
 **rows** | [**List[CreateTransactionRequest]**](CreateTransactionRequest.md) | Rows to create in one all-or-nothing call. A row without apikey gets a content key (date, accounts, sender_amount) and must carry dt and sender_amount (receiver_amount alone is refused with 422); workspace_id and dry_run inside a row are ignored. | 
 
 ## Example

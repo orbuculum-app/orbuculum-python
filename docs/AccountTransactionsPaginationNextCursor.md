@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**dt** | **str** | OMM-2124: offset-ISO in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Pass back verbatim as the cursor_dt query param. | 
+**dt** | **str** | Offset-ISO in the working timezone (X-Timezone header; UTC …Z when absent/invalid). Pass back verbatim as the cursor_dt query param. | 
 **id** | **int** |  | 
 
 ## Example

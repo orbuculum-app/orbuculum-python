@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**locale** | **str** | BE-230: the workspace locale as stored; null when cleared | 
+**locale** | **str** | The workspace locale as stored; null when cleared | 
 
 ## Example
 

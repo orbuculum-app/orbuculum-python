@@ -1,6 +1,6 @@
 # TransactionRulesTableWriteFloorRefund
 
-BE-468: a posting with is_refund = true from an account of the floor class `sender` to an account of one of the slot classes `receiver_slot_classes` is exempt from the rule ids in `lifts`; is_refund = true on any other pair is refused with rule id `rule`
+A posting with is_refund = true from an account of the floor class `sender` to an account of one of the slot classes `receiver_slot_classes` is exempt from the rule ids in `lifts`; is_refund = true on any other pair is refused with rule id `rule`
 
 ## Properties
 

@@ -7,7 +7,7 @@ Request body replacing a client connection's workspace scope
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | The connection&#39;s id | 
-**workspace_ids** | **List[int]** | The workspaces the connection may reach (BE-405): a non-empty list of ids of workspaces you can access, as /api/user/get-workspaces lists them. Duplicates are dropped; stored ascending. | 
+**workspace_ids** | **List[int]** | The workspaces the connection may reach: a non-empty list of ids of workspaces you can access, as /api/user/get-workspaces lists them. Duplicates are dropped; stored ascending. | 
 
 ## Example
 

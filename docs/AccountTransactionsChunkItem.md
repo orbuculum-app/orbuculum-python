@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** |  | 
-**dt** | **datetime** | OMM-2124: transaction date/time emitted as explicit-offset ISO-8601 in the working timezone (X-Timezone header; UTC …Z when absent/invalid). | 
+**dt** | **datetime** | Transaction date/time emitted as explicit-offset ISO-8601 in the working timezone (X-Timezone header; UTC …Z when absent/invalid). | 
 **type** | **str** |  | 
 **data** | [**TransactionCanonicalRow**](TransactionCanonicalRow.md) |  | 
 

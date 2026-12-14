@@ -504,7 +504,7 @@ This endpoint does not need any parameter.
 
 Get user workspaces
 
-Returns all workspaces the authenticated user belongs to, with per-workspace timezone and active workspace ID. With a client connection token, only the workspaces of the connection's scope (BE-405); active_workspace_id is null when it lies outside.
+Returns all workspaces the authenticated user belongs to, with per-workspace timezone and active workspace ID. With a client connection token, only the workspaces of the connection's scope; active_workspace_id is null when it lies outside.
 
 ### Example
 

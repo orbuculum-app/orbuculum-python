@@ -8,8 +8,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **closing_balance** | **str** | The closing_balance this preview was sent; without one, the statement rows&#39; closing balance. | [optional] 
 **closing_balance_at** | **str** |  | [optional] 
-**statement_closing_balance** | **str** | BE-465: the closing balance the statement&#39;s own rows give (its last row&#39;s balance); null when they give none. The import&#39;s assertion note follows it, and closing_balance only when it is null; when a typed closing_balance differs, the two fields show the difference. | [optional] 
-**statement_closing_balance_at** | **str** | BE-465: the moment of the statement&#39;s last row as staged; null when statement_closing_balance is null. | [optional] 
+**statement_closing_balance** | **str** | The closing balance the statement&#39;s own rows give (its last row&#39;s balance); null when they give none. The import&#39;s assertion note follows it, and closing_balance only when it is null; when a typed closing_balance differs, the two fields show the difference. | [optional] 
+**statement_closing_balance_at** | **str** | The moment of the statement&#39;s last row as staged; null when statement_closing_balance is null. | [optional] 
 **chain_break_count** | **int** |  | [optional] 
 **reverse_list** | [**List[PreviewImport200ResponseDataReconciliationReverseListInner]**](PreviewImport200ResponseDataReconciliationReverseListInner.md) | Book postings in the statement period matched by no row; null unless check_duplicated. | [optional] 
 

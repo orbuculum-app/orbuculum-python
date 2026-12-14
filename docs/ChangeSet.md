@@ -1,19 +1,19 @@
 # ChangeSet
 
-A server-side group of writes of transactions, accounts, counterparties and labels. `kind` explicit: opened with POST /api/change-set/open; implicit: header-less writes of one user and attested client within a 300 s window; request: one web-UI request; system: one console run. `verification` is the ledger verifier's verdict: present in the 200 answer of a write sent to a proposed set (BE-341), of a commit the gate judged and of an undo (BE-454); absent otherwise.
+A server-side group of writes of transactions, accounts, counterparties and labels. `kind` explicit: opened with POST /api/change-set/open; implicit: header-less writes of one user and attested client within a 300 s window; request: one web-UI request; system: one console run. `verification` is the ledger verifier's verdict: present in the 200 answer of a write sent to a proposed set, of a commit the gate judged and of an undo; absent otherwise.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **int** | BE-337: a change set — a server-side group of writes with full before/after row snapshots | 
+**id** | **int** | A change set — a server-side group of writes with full before/after row snapshots | 
 **workspace_id** | **int** |  | 
 **author_id** | **int** |  | [optional] 
 **client_connection_id** | **int** |  | [optional] 
 **client** | **str** | Attested MCP client of the writes, when one was sent | [optional] 
 **source_ref** | **str** | Free reference given at open, e.g. a message id or a file id | [optional] 
 **scope** | [**ChangeSetScope**](ChangeSetScope.md) |  | [optional] 
-**open_question_id** | **int** | The open question (BE-404) this set declared at open. While it is open, I6 accepts a posting that does not follow an active human rule, links it to this question and marks it needs review (BE-454). | [optional] 
+**open_question_id** | **int** | The open question this set declared at open. While it is open, I6 accepts a posting that does not follow an active human rule, links it to this question and marks it needs review. | [optional] 
 **kind** | **str** |  | 
 **status** | **str** |  | 
 **created_at** | **datetime** |  | 
