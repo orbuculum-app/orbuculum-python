@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.46.0 — 2026-12-14 — Supports API 0.219.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
+
+- **POST /api/test/workspace-create, /workspace-reset and /workspace-delete, GET /api/test/last-sign-in-link: removed from the client** (BE-483): `TestApi` (`test_workspace_create`, `test_workspace_reset`, `test_workspace_delete`, `test_last_sign_in_link`) is gone, with `CreateWorkspaceFromFixtureRequest`, `WorkspaceFixtureCloneResponse`, `WorkspaceFixtureCloneResponseData`, `CapturedSignInLinkResponse` and `CapturedSignInLinkResponseData`. The server still serves the four endpoints; they are only no longer in the public OpenAPI document. `DeleteWorkspaceRequest` and `WorkspaceDeletedResponse` stay: POST /api/workspace/delete uses them.
+- **POST /api/oauth-client/register and GET /api/oauth-client/get: removed from the client** (BE-483): `OAuthClientApi` (`register_oauth_client`, `get_oauth_client`) is gone, with `OauthClientRegisterRequest`, `OauthClientResponse` and `OauthClientResponseData`. The `mcpServerKey` API-key setting of `Configuration` goes with them, so the client no longer sends `X-Orbuculum-Mcp-Key` from `api_key`. The server still serves both endpoints; they are only no longer in the public OpenAPI document.
+- Regenerated from the API 0.219.0 OpenAPI specification.
+
 ## 0.45.0 — 2026-12-13 — Supports API 0.218.1
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).

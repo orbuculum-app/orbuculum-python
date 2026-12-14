@@ -59,9 +59,9 @@ RESERVED = frozenset(keyword.kwlist) | {
 DATE = datetime.date(2026, 1, 2)
 DATE_FORMAT = "%d.%m.%Y"
 
-# A regeneration appends the operations whose bodies it added or changed (one that adds or
-# changes none leaves this tuple as it is): each body the document declares must reach the
-# caller, and the server, whole.
+# A regeneration appends the operations whose bodies it added or changed and takes out those the
+# document no longer declares (one that does neither leaves this tuple as it is): each body the
+# document declares must reach the caller, and the server, whole.
 # API 0.179.0: `rate_fixed` and `recalculated` (BE-300), the TestApi operations (BE-297),
 # and the snake_case twins of camelCase read properties (BE-307). Left out, as in the API
 # 0.173.1 regeneration, because the round-trip helpers cannot carry them: createTransaction (its
@@ -88,6 +88,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.217.1: none; the refund candidates read changes only its descriptions (BE-476).
 # API 0.218.1: none new; the refund candidates read, listed above, gains `cost_account_id` and `limit`,
 # `total_count` and `raw_score` (BE-478), and BE-479's text term in `raw_score` (descriptions only).
+# API 0.219.0: none new; the TestApi operations named above (0.179.0, 0.207.0) left the public document
+# (BE-483), so their four names are out of the tuple.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -96,13 +98,9 @@ CHANGED_OPERATIONS = (
     "getTransaction",
     "listTransactions",
     "mutateTransactions",
-    "testWorkspaceCreate",
-    "testWorkspaceDelete",
-    "testWorkspaceReset",
     "emailLinkRequest",
     "emailLinkVerify",
     "registerByEmailLink",
-    "testLastSignInLink",
     "rememberRule",
     "updateRule",
     "confirmRule",
@@ -748,7 +746,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.218.1", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.219.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
