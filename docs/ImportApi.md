@@ -102,6 +102,8 @@ Execute import
 
 Creates transactions from previewed import data. Requires import_key from the preview step.
 
+A staged row with a source id is never refused as a possible duplicate: it is written, and `data.rows_with_possible_duplicates` lists every written row that matches existing transactions you can view that carry no external key of their own or through a linked row (the other leg, the parent of a commission), hold the same money account (type 2 or 5) on the same side with an equal amount on that side, and are dated within 1 day (UTC; an expected payment counts too). The other side's account and amount are not compared. Rows of the same import are not matched. Each item names the staged row, the new transaction and its matches, the nearest day first, then the lowest id. The field is absent when no written row matches; `allow_duplicate` does not affect it.
+
 ### Example
 
 * Bearer (JWT) Authentication (bearerAuth):

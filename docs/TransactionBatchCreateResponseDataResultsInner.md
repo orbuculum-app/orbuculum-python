@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **status** | **str** | duplicate_candidate: nothing written; id is the original transaction | 
 **id** | **int** | New transaction id (created) or the original&#39;s id (already_existed, duplicate_candidate); first leg for an intermediary row | 
 **duplicate_candidate** | [**DuplicateCandidate**](DuplicateCandidate.md) |  | [optional] 
+**possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | On a created row sent with an apikey: unkeyed transactions it may duplicate (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
 
 ## Example
 

@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **balance_updates** | [**List[BalanceUpdate]**](BalanceUpdate.md) | In-place cascade balance patches for rows whose identity did not change. | [optional] 
 **summary** | [**AccountTransactionsSummary**](AccountTransactionsSummary.md) |  | [optional] 
 **recalculated** | [**TransactionRecalculatedNote**](TransactionRecalculatedNote.md) |  | [optional] 
+**possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | Action create only, with an apikey in the payload: unkeyed transactions the new row may duplicate (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
 
 ## Example
 

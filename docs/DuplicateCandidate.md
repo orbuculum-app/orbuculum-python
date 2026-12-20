@@ -6,8 +6,8 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | The original transaction (in the book, visible to the caller&#39;s role); null when the match is an earlier row of the same import. | [optional] 
-**row_index** | **int** | The earlier row of the same request it matches (batch: the row that created the original; import: the staged row_index); null when the original predates the request. | [optional] 
-**matched_fields** | **List[str]** | The fields that matched: same accounts, equal amounts, dates within 1 day. | 
+**row_index** | **int** | The earlier row of the same request it matches (batch: the row that created the original; import: the staged row_index); null when the original predates the request, and always null in possible_duplicates outside create-batch. | [optional] 
+**matched_fields** | **List[str]** | The fields that matched: same accounts, equal amounts, dates within 1 day. In possible_duplicates only the side of the money account is compared: its account and amount, and dt; all five when both sides match. | 
 
 ## Example
 

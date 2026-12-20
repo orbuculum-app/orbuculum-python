@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.46.1
-- **Supported API Version**: 0.219.1
+- **Client Version**: 0.47.0
+- **Supported API Version**: 0.222.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -668,6 +668,7 @@ Class | Method | HTTP request | Description
  - [GetUserWorkspaces200ResponseDataWorkspacesInner](docs/GetUserWorkspaces200ResponseDataWorkspacesInner.md)
  - [ImportCreateResponse](docs/ImportCreateResponse.md)
  - [ImportCreateResponseData](docs/ImportCreateResponseData.md)
+ - [ImportCreateResponseDataRowsWithPossibleDuplicatesInner](docs/ImportCreateResponseDataRowsWithPossibleDuplicatesInner.md)
  - [ImportCreateResponseDataSkippedRowsInner](docs/ImportCreateResponseDataSkippedRowsInner.md)
  - [IntermediaryTransactionCreatedData](docs/IntermediaryTransactionCreatedData.md)
  - [IntermediaryTransactionCreatedDataSchedule](docs/IntermediaryTransactionCreatedDataSchedule.md)
@@ -1010,16 +1011,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.46.1
-print(orbuculum_client.__api_version__)    # API version: 0.219.1
-print(orbuculum_client.__api_supported__)  # Supported API: 0.219.1
+print(orbuculum_client.__version__)        # Client version: 0.47.0
+print(orbuculum_client.__api_version__)    # API version: 0.222.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.222.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.46.1 → 0.46.2): Bug fixes, documentation updates
-- **MINOR** (0.46.2 → 0.47.0): New features, backward-compatible
-- **MAJOR** (0.47.0 → 1.0.0): Breaking changes
+- **PATCH** (0.47.0 → 0.47.1): Bug fixes, documentation updates
+- **MINOR** (0.47.1 → 0.48.0): New features, backward-compatible
+- **MAJOR** (0.48.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 
