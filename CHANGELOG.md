@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.47.0 — 2026-12-20 — Supports API 0.222.0
+
+**Behaviour change** (the client only gains optional fields; the server now refuses an end date or a repeat count on a scheduled transaction with `schedule_type` 1-7).
+
+- **POST /api/scheduled-transaction/create and /update: 422 for an end on `schedule_type` 1-7** (BE-490), a behaviour change: only a custom schedule (`schedule_type` 8) can end. `schedule_end_type` 2 (date) or 3 (repeat) with `schedule_type` 1-7 now answers 422, on create also with `dry_run`; before, the end was silently dropped and the series was stored without one. 1 (never) or null is still accepted and ignored. On update the type is the request's `schedule_type`, or the schedule's current type when it is omitted.
+- **POST /api/scheduled-transaction/update: the interval and end fields** (BE-490): `UpdateScheduledTransactionRequest` gains the optional, nullable `schedule_interval`, `schedule_interval_type`, `schedule_interval_specific`, `schedule_end_type` and `schedule_end_specific`, as `CreateScheduledTransactionRequest` has them. The server now applies them to a series of type 8 also when the request omits `schedule_type`; before, it ignored them in such a request.
+- **POST /api/transaction/create and /update: a refused refund names the refund path in `hint`** (BE-488): `ErrorResponse422DetailsInner` gains the optional `hint`, guidance on how to correct the request, present only when the server has one. The server sets it on a `costs_never_sender` refusal where the sender is a cost account and the receiver a money or debt account: send `is_refund` true, with `refund_of_transaction_id` of the purchase being refunded. The model is shared by every 422 answer of type `ErrorResponse422`.
+- **POST /api/transaction/create: `possible_duplicates` for a create with `apikey`** (BE-492): such a create is still written, never refused as a possible duplicate, and the answer now lists the existing transactions it may duplicate. `TransactionCreatedData` and `IntermediaryTransactionCreatedData` (201), and `TransactionPreviewData` and `TransactionIntermediaryPreviewData` (200, dry run), gain the optional `possible_duplicates`, a list of `DuplicateCandidate`. A match is a transaction the caller can view that carries no external key of its own or through a linked row, holds the same money account (type 2 or 5) on the same side with an equal amount on that side, and is dated within 1 day (UTC); the other side is not compared. The list is absent when nothing matches, and `allow_duplicate` does not affect it. The 409 for a create without `apikey` is unchanged.
+- **POST /api/transaction/create-batch: `possible_duplicates` per created row** (BE-492): `TransactionBatchCreateResponseDataResultsInner` gains the same optional list, on a `created` row sent with `apikey`; `row_index` of an item names the earlier row of the same request that created the match.
+- **POST /api/transaction/mutate, action `create`: `possible_duplicates`** (BE-492): `MutateTransactionsResponseData` gains the same optional list, for a payload that carries `apikey`.
+- **POST /api/import/create: `rows_with_possible_duplicates`** (BE-492): `ImportCreateResponseData` gains the optional list of the new `ImportCreateResponseDataRowsWithPossibleDuplicatesInner` (`row_index`, `transaction_id`, `possible_duplicates`; all required): each written row with a source id that matches existing transactions by the same rule, with the transaction created for it. Rows of the same import are not matched with each other. The list is absent when no written row matches.
+- Regenerated from the API 0.222.0 OpenAPI specification.
+
 ## 0.46.1 — 2026-12-14 — Supports API 0.219.1
 
 **Additive** (no breaking changes).

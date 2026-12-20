@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **message** | **str** | Validation error message | 
 **reason** | **str** | Machine-readable rule-violation code. Present only on account-eligibility rejections from the transaction write paths; absent on ordinary DTO validation errors. | [optional] 
 **context** | **Dict[str, object]** | Free-form structured context for the violation (the accounts, label, rule id, slot class, limitation value). Shape varies by reason. | [optional] 
+**hint** | **str** | Guidance on how to correct the request, present only when the server has one. On a transaction create or update refused with context.rule &#x3D; costs_never_sender where the sender is a cost account and the receiver a money or debt account, it names the refund path: is_refund &#x3D; true, with refund_of_transaction_id of the purchase being refunded. | [optional] 
 
 ## Example
 

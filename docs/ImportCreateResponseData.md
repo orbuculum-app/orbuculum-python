@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **skipped_count** | **int** |  | 
 **transaction_ids** | **List[int]** |  | 
 **skipped_rows** | [**List[ImportCreateResponseDataSkippedRowsInner]**](ImportCreateResponseDataSkippedRowsInner.md) |  | 
+**rows_with_possible_duplicates** | [**List[ImportCreateResponseDataRowsWithPossibleDuplicatesInner]**](ImportCreateResponseDataRowsWithPossibleDuplicatesInner.md) | Inserted rows with a source id that may duplicate unkeyed transactions (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
 **date_from** | **str** |  | [optional] 
 **date_to** | **str** |  | [optional] 
 

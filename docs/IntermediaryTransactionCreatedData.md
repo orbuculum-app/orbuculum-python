@@ -27,6 +27,7 @@ Name | Type | Description | Notes
 **labels** | [**List[Project]**](Project.md) | Labels attached to the transaction (same shape as Transaction.labels). | [optional] 
 **leg1** | [**Transaction**](Transaction.md) |  | 
 **leg2** | [**Transaction**](Transaction.md) |  | 
+**possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | Unkeyed transactions that this create with an apikey may duplicate (same money account, side and amount, dates within 1 day). The row is written anyway. Absent when there are none. | [optional] 
 **transactions** | [**List[EnrichedTransactionItem]**](EnrichedTransactionItem.md) | Perspective-aware enriched transaction rows. Present only when the request included &#x60;account_id&#x60;. | [optional] 
 **removed_ids** | **List[int]** | Always an empty array on the create path; included for shape parity with update/delete enrichment. | [optional] 
 **summary** | [**AccountSummary**](AccountSummary.md) |  | [optional] 

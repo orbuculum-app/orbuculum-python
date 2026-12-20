@@ -85,11 +85,11 @@ DATE_FORMAT = "%d.%m.%Y"
 # createTransactionBatch, whose `rows` are `CreateTransactionRequest`, whose `dt` example goes out
 # with `T`; and getWorkspaceContext, whose `write_floor` gains `refund` (BE-468): as since API
 # 0.166.1, test_workspace_context_parsing reads its body from recorded answers.
-# API 0.217.1: none; the refund candidates read changes only its descriptions (BE-476).
-# API 0.218.1: none new; the refund candidates read, listed above, gains `cost_account_id` and `limit`,
-# `total_count` and `raw_score` (BE-478), and BE-479's text term in `raw_score` (descriptions only).
-# API 0.219.0: none new; the TestApi operations named above (0.179.0, 0.207.0) left the public document
-# (BE-483), so their four names are out of the tuple.
+# API 0.217.1 to 0.222.0: none new. The refund candidates read gains `cost_account_id`, `limit`, `total_count` and
+# `raw_score` (BE-478); the TestApi operations named above left the public document (BE-483); mutateTransactions gains
+# `possible_duplicates` (BE-492). Left out: createTransaction, createTransactionBatch and createImport, which gain it
+# too, for the reasons above; and updateScheduledTransaction, which gains the interval and end fields (BE-490): its
+# `dt` example is a date where the property is a `date-time`, so it goes out with a time.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -746,7 +746,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.219.1", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.222.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
