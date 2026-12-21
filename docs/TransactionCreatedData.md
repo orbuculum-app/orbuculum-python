@@ -42,6 +42,7 @@ Name | Type | Description | Notes
 **canonical_row** | [**TransactionCanonicalRow**](TransactionCanonicalRow.md) |  | [optional] 
 **context** | [**Dict[str, AccountTransactionContextEntry]**](AccountTransactionContextEntry.md) | Map keyed by stringified account id → counterparty enrichment {account_name, entity_name, currency_code} for the transaction&#39;s sender, receiver, and commission accounts. Present on single-transaction GET responses. Empty object {} when no accounts are resolvable. Accounts that are null/external are omitted. | [optional] 
 **possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | Unkeyed transactions that this create with an apikey may duplicate (same money account, side and amount, dates within 1 day). The row is written anyway. Absent when there are none. | [optional] 
+**warnings** | [**List[TransactionWarning]**](TransactionWarning.md) | Non-blocking: this posting closes, fully or partly, the open difference of a balance assertion. Absent when there are none. | [optional] 
 **transactions** | [**List[EnrichedTransactionItem]**](EnrichedTransactionItem.md) | Perspective-aware enriched transaction rows. Present only when the request included &#x60;account_id&#x60;. | [optional] 
 **removed_ids** | **List[int]** | Always an empty array on the create path; included for shape parity with update/delete enrichment. | [optional] 
 **summary** | [**AccountSummary**](AccountSummary.md) |  | [optional] 

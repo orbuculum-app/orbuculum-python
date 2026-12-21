@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **summary** | [**AccountTransactionsSummary**](AccountTransactionsSummary.md) |  | [optional] 
 **recalculated** | [**TransactionRecalculatedNote**](TransactionRecalculatedNote.md) |  | [optional] 
 **possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | Action create only, with an apikey in the payload: unkeyed transactions the new row may duplicate (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
+**warnings** | [**List[TransactionWarning]**](TransactionWarning.md) | Action create only. Non-blocking: this posting closes, fully or partly, the open difference of a balance assertion. Absent when there are none. | [optional] 
 
 ## Example
 
