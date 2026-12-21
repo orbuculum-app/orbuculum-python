@@ -105,6 +105,7 @@ DATE_FORMAT = "%d.%m.%Y"
 # (BE-506).
 # API 0.229.0: none new. Left out: previewImport (BE-507) and updateImportTable (BE-514), whose changes are
 # description-only.
+# API 0.230.0: updateImportTable, whose answer's `transactions` items become `ImportStagedRow` (BE-511).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -135,6 +136,7 @@ CHANGED_OPERATIONS = (
     "setEtherscanKey",
     "deleteEtherscanKey",
     "updateAccount",
+    "updateImportTable",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -417,6 +419,10 @@ class TestOpenApiConformance(unittest.TestCase):
                     self.assertIn(prop, fields)
                     if "description" in prop_schema and not any(key in prop_schema for key in COMPOSED):
                         self.assertEqual(fields[prop].description, _one_line(prop_schema["description"]))
+                    # A `$ref`, or an array of them, is that component's model (API 0.230.0: `transactions`, BE-511).
+                    ref = prop_schema.get("items", prop_schema).get("$ref")
+                    if ref:
+                        self.assertEqual(getattr(_model_of(fields[prop].annotation), "__name__", None), ref.rsplit("/", 1)[1])
                 inner = prop_schema.get("items", prop_schema)
                 if prop in fields and "properties" in inner and _model_of(fields[prop].annotation):
                     visit(_model_of(fields[prop].annotation), inner)
@@ -795,7 +801,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.229.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.230.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
