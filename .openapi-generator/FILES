@@ -309,6 +309,7 @@ docs/ImportCreateResponse.md
 docs/ImportCreateResponseData.md
 docs/ImportCreateResponseDataRowsWithPossibleDuplicatesInner.md
 docs/ImportCreateResponseDataSkippedRowsInner.md
+docs/ImportStagedRow.md
 docs/IntermediaryTransactionCreatedData.md
 docs/IntermediaryTransactionCreatedDataSchedule.md
 docs/IntermediaryTransactionCreatedResponse.md
@@ -971,6 +972,7 @@ orbuculum_client/models/import_create_response.py
 orbuculum_client/models/import_create_response_data.py
 orbuculum_client/models/import_create_response_data_rows_with_possible_duplicates_inner.py
 orbuculum_client/models/import_create_response_data_skipped_rows_inner.py
+orbuculum_client/models/import_staged_row.py
 orbuculum_client/models/intermediary_transaction_created_data.py
 orbuculum_client/models/intermediary_transaction_created_data_schedule.py
 orbuculum_client/models/intermediary_transaction_created_response.py
@@ -1599,6 +1601,7 @@ test/test_import_create_response.py
 test/test_import_create_response_data.py
 test/test_import_create_response_data_rows_with_possible_duplicates_inner.py
 test/test_import_create_response_data_skipped_rows_inner.py
+test/test_import_staged_row.py
 test/test_intermediary_transaction_created_data.py
 test/test_intermediary_transaction_created_data_schedule.py
 test/test_intermediary_transaction_created_response.py

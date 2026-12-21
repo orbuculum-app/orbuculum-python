@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.53.0 — 2026-12-21 — Supports API 0.230.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only; a staged row of POST /api/import/update-table is now a typed model, not a dict).
+
+- **POST /api/import/update-table: staged rows are the new model `ImportStagedRow`** (BE-511): `UpdateImportTable200ResponseData.transactions` is now `List[ImportStagedRow]` instead of `List[Dict[str, Any]]`. `ImportStagedRow` declares the 31 keys of a staged row, all required: `id`, `date` (a Unix timestamp), `label_id`, `initial_data` (JSON text), `import_key`, `is_imported`, `is_deleted`, `chunk_number`, `role` (`sender` or `receiver`), `is_duplicated`, `account_id`, `key_ordinal`, `chain_break`, `is_refund`, `is_dust`, `possible_twin` and `same_in_file_as` (a list of row ids), never null; and `comment`, `counterparty_id`, `target_amount`, `counterparty_amount`, `balance_before`, `hash`, `counterparty_hash`, `source_row`, `statement_balance`, `matched_transaction_id`, `match_level` (`key`, `exact`, `fuzzy` or `group`), `matched_group_ids`, `network_amount` and `amount_warning`, which may be null; amounts and balances are decimal strings. A row is now read by attribute (`row.target_amount`), not by key (`row["target_amount"]`); an answer whose row lacks one of these keys, carries null in a field that may not be null, or carries a `role` or `match_level` outside its values fails to parse (`pydantic.ValidationError`); and `model_dump(exclude_none=True)` leaves a row's null-valued keys out. The field meanings the `transactions` description carried now live on the model's fields, and the description is now "Staged rows of the requested chunk, newest date first." No server behaviour changes.
+- Regenerated from the API 0.230.0 OpenAPI specification.
+
 ## 0.52.1 — 2026-12-21 — Supports API 0.229.0
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).
