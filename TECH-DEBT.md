@@ -15,12 +15,12 @@ its smell is gone; `wontfix` governs carding and counting only.
 
 <!-- tests-and-code report: re-measured weekly, do not edit by hand -->
 tests-and-code: duplicates 0 groups, 0 lines
-  excluded as generated: 642 files (manifest 1, marker 641)
+  excluded as generated: 632 files (manifest 0, marker 632)
 tests-and-code: no_marginal_kill: no instrument (the mutant matrix has not measured a candidate test yet)
 tests-and-code: slow_tail: no instrument (no green full run on the base line with per-test seconds on record)
 tests-and-code: copies 0 copies, 0 lines
-  excluded as generated: 648 files (manifest 648, marker 0)
+  excluded as generated: 640 files (manifest 640, marker 0)
 tests-and-code: dead_code 0 functions, 0 lines
-  excluded as generated: 648 files (manifest 648, marker 0)
+  excluded as generated: 640 files (manifest 640, marker 0)
 tests-and-code: co_failure: no instrument (history under 30 days)
 <!-- /tests-and-code report -->
