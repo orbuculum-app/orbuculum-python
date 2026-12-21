@@ -90,6 +90,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # `possible_duplicates` (BE-492). Left out: createTransaction, createTransactionBatch and createImport, which gain it
 # too, for the reasons above; and updateScheduledTransaction, which gains the interval and end fields (BE-490): its
 # `dt` example is a date where the property is a `date-time`, so it goes out with a time.
+# API 0.223.2: the Etherscan key operations (BE-494). Left out, their changes being description-only: previewImport
+# (BE-494), createTransactionBatch (BE-495, BE-496), createTransaction and createImport (BE-495).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -116,6 +118,9 @@ CHANGED_OPERATIONS = (
     "verifyTransactionLedger",
     "getAccount",
     "getRefundCandidates",
+    "getEtherscanKeyStatus",
+    "setEtherscanKey",
+    "deleteEtherscanKey",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -746,7 +751,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.222.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.223.2", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

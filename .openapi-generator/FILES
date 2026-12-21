@@ -205,6 +205,7 @@ docs/DeleteCustomRecordsResponse.md
 docs/DeleteEntity200Response.md
 docs/DeleteEntity200ResponseData.md
 docs/DeleteEntityRequest.md
+docs/DeleteEtherscanKeyRequest.md
 docs/DeleteFileData.md
 docs/DeleteFileRequest.md
 docs/DeleteFileResponse.md
@@ -250,6 +251,8 @@ docs/ErrorResponse422DetailsInner.md
 docs/ErrorResponse429.md
 docs/ErrorResponse429DetailsInner.md
 docs/ErrorResponse500.md
+docs/EtherscanKeyStatusResponse.md
+docs/EtherscanKeyStatusResponseData.md
 docs/GetAccountBalanceResponse.md
 docs/GetAccountBalanceResponseData.md
 docs/GetAccountResponse.md
@@ -494,6 +497,7 @@ docs/SetBalanceInvalidRequest.md
 docs/SetBalanceInvalidRequestAccountsInner.md
 docs/SetBalanceInvalidResponse.md
 docs/SetBalanceInvalidResponseData.md
+docs/SetEtherscanKeyRequest.md
 docs/SetLocaleRequest.md
 docs/SetTimezone200Response.md
 docs/SetTimezone200ResponseData.md
@@ -864,6 +868,7 @@ orbuculum_client/models/delete_custom_records_response.py
 orbuculum_client/models/delete_entity200_response.py
 orbuculum_client/models/delete_entity200_response_data.py
 orbuculum_client/models/delete_entity_request.py
+orbuculum_client/models/delete_etherscan_key_request.py
 orbuculum_client/models/delete_file_data.py
 orbuculum_client/models/delete_file_request.py
 orbuculum_client/models/delete_file_response.py
@@ -908,6 +913,8 @@ orbuculum_client/models/error_response422_details_inner.py
 orbuculum_client/models/error_response429.py
 orbuculum_client/models/error_response429_details_inner.py
 orbuculum_client/models/error_response500.py
+orbuculum_client/models/etherscan_key_status_response.py
+orbuculum_client/models/etherscan_key_status_response_data.py
 orbuculum_client/models/get_account_balance_response.py
 orbuculum_client/models/get_account_balance_response_data.py
 orbuculum_client/models/get_account_response.py
@@ -1140,6 +1147,7 @@ orbuculum_client/models/set_balance_invalid_request.py
 orbuculum_client/models/set_balance_invalid_request_accounts_inner.py
 orbuculum_client/models/set_balance_invalid_response.py
 orbuculum_client/models/set_balance_invalid_response_data.py
+orbuculum_client/models/set_etherscan_key_request.py
 orbuculum_client/models/set_locale_request.py
 orbuculum_client/models/set_timezone200_response.py
 orbuculum_client/models/set_timezone200_response_data.py
@@ -1485,6 +1493,7 @@ test/test_delete_custom_records_response.py
 test/test_delete_entity200_response.py
 test/test_delete_entity200_response_data.py
 test/test_delete_entity_request.py
+test/test_delete_etherscan_key_request.py
 test/test_delete_file_data.py
 test/test_delete_file_request.py
 test/test_delete_file_response.py
@@ -1530,6 +1539,8 @@ test/test_error_response422_details_inner.py
 test/test_error_response429.py
 test/test_error_response429_details_inner.py
 test/test_error_response500.py
+test/test_etherscan_key_status_response.py
+test/test_etherscan_key_status_response_data.py
 test/test_get_account_balance_response.py
 test/test_get_account_balance_response_data.py
 test/test_get_account_response.py
@@ -1774,6 +1785,7 @@ test/test_set_balance_invalid_request.py
 test/test_set_balance_invalid_request_accounts_inner.py
 test/test_set_balance_invalid_response.py
 test/test_set_balance_invalid_response_data.py
+test/test_set_etherscan_key_request.py
 test/test_set_locale_request.py
 test/test_set_timezone200_response.py
 test/test_set_timezone200_response_data.py
