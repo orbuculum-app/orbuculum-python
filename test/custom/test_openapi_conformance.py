@@ -103,6 +103,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.227.0: updateAccount, whose body gains `import_dust_threshold` (BE-506); getAccount, listed above, gains it in
 # its answer's `Account` (BE-506). Left out: previewImport and updateImportTable, whose changes are description-only
 # (BE-506).
+# API 0.229.0: none new. Left out: previewImport (BE-507) and updateImportTable (BE-514), whose changes are
+# description-only.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -403,6 +405,36 @@ class TestOpenApiConformance(unittest.TestCase):
                 with self.subTest(schema=name, property=prop):
                     self.assertIn(prop, fields)
                     self.assertEqual(fields[prop].description, _one_line(prop_schema["description"]))
+
+    def test_inline_model_field_descriptions_equal_property_descriptions(self):
+        # An inline JSON request body (<OperationId>Request, or <OperationId>Request1 beside a multipart body) and
+        # an inline JSON answer (<OperationId><code>Response, and the models of the inline objects under it) are
+        # generated as models the document does not name: their fields carry its descriptions like a component's.
+        def visit(model, schema):
+            fields = {field.alias or key: field for key, field in model.model_fields.items()}
+            for prop, prop_schema in schema.get("properties", {}).items():
+                with self.subTest(model=model.__name__, property=prop):
+                    self.assertIn(prop, fields)
+                    if "description" in prop_schema and not any(key in prop_schema for key in COMPOSED):
+                        self.assertEqual(fields[prop].description, _one_line(prop_schema["description"]))
+                inner = prop_schema.get("items", prop_schema)
+                if prop in fields and "properties" in inner and _model_of(fields[prop].annotation):
+                    visit(_model_of(fields[prop].annotation), inner)
+        visited = set()
+        for _, _, operation in self.operations:
+            name = _request_model(operation["operationId"])[:-len("Request")]
+            body = operation.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
+            found = [(getattr(models, name + "Request" + suffix, None), body) for suffix in ("", "1") if "properties" in body]
+            for code, answer in operation["responses"].items():
+                schema = answer.get("content", {}).get("application/json", {}).get("schema", {})
+                if code.startswith("2") and "properties" in schema:
+                    found.append((getattr(models, "%s%sResponse" % (name, code), None), schema))
+            for model, schema in found:
+                if model is not None and {f.alias or k for k, f in model.model_fields.items()} == set(schema["properties"]):
+                    visited.add(model.__name__)
+                    visit(model, schema)
+        for name in ("PreviewImportRequest1", "PreviewImport200Response", "UpdateImportTable200Response"):  # BE-507, BE-514
+            self.assertIn(name, visited)
 
     def test_api_method_docstrings_carry_operation_descriptions(self):
         for _, _, operation in self.operations:
@@ -763,7 +795,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.227.1", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.229.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

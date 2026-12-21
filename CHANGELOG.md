@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.52.1 — 2026-12-21 — Supports API 0.229.0
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **POST /api/import/preview: a blockchain import refuses a token that is not the account currency** (BE-507): an Etherscan or Tronscan import now posts a token quantity only into an account whose currency code equals the token's symbol, case-insensitively (USDT into a USDT or ₮ account, native ETH into an ETH or Ξ account). Any other token, or one whose symbol the explorer does not report, is refused and never converted by a rate: the 200 preview carries one `critical_error` row in `stat.stat_list` naming the token, the account currency and that nothing is imported, and stages nothing; before, such a token quantity was staged into the account whatever its currency. In the client only the `import_type` description of `PreviewImportRequest1` and the `stat` description of `PreviewImport200ResponseData` change.
+- **POST /api/import/update-table: `same_in_file_as` on staged rows** (BE-514): each staged row of `transactions` now carries `same_in_file_as`, the ids of the other staged rows of the same import, on any chunk, that carry no source id and share the row's UTC day of date, `role`, `target_amount` and `comment` (a missing comment counts as empty), in ascending order; only rows import/create would write are compared, and it is `[]` otherwise. It is a warning only: import/create still writes every such row, and sending `is_deleted` `'true'` on a copy leaves it out. In the client only the `transactions` description of `UpdateImportTable200ResponseData` changes.
+- Regenerated from the API 0.229.0 OpenAPI specification.
+
 ## 0.52.0 — 2026-12-21 — Supports API 0.227.1
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
