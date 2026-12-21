@@ -6,8 +6,11 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**cancel_import**](ImportApi.md#cancel_import) | **POST** /api/import/cancel | Cancel import
 [**create_import**](ImportApi.md#create_import) | **POST** /api/import/create | Execute import
+[**delete_etherscan_key**](ImportApi.md#delete_etherscan_key) | **POST** /api/import/delete-etherscan-key | Delete the workspace&#39;s stored Etherscan API key
+[**get_etherscan_key_status**](ImportApi.md#get_etherscan_key_status) | **GET** /api/import/get-etherscan-key-status | Whether the workspace has a stored Etherscan API key
 [**get_import_form**](ImportApi.md#get_import_form) | **GET** /api/import/get-form | Get import form configuration
 [**preview_import**](ImportApi.md#preview_import) | **POST** /api/import/preview | Preview import data
+[**set_etherscan_key**](ImportApi.md#set_etherscan_key) | **POST** /api/import/set-etherscan-key | Store or replace the workspace&#39;s Etherscan API key
 [**update_import_table**](ImportApi.md#update_import_table) | **POST** /api/import/update-table | Update import mapping table
 
 
@@ -102,7 +105,7 @@ Execute import
 
 Creates transactions from previewed import data. Requires import_key from the preview step.
 
-A staged row with a source id is never refused as a possible duplicate: it is written, and `data.rows_with_possible_duplicates` lists every written row that matches existing transactions you can view that carry no external key of their own or through a linked row (the other leg, the parent of a commission), hold the same money account (type 2 or 5) on the same side with an equal amount on that side, and are dated within 1 day (UTC; an expected payment counts too). The other side's account and amount are not compared. Rows of the same import are not matched. Each item names the staged row, the new transaction and its matches, the nearest day first, then the lowest id. The field is absent when no written row matches; `allow_duplicate` does not affect it.
+A staged row with a source id is never refused as a possible duplicate: it is written, and `data.rows_with_possible_duplicates` lists every written row that matches existing transactions you can view that carry no external key of their own or through a linked row (the other leg, the parent of a commission), hold the same money account (type 2 or 5) on the same side with an equal amount on that side (compared at the precision of the account's currency), and are dated within 1 day (UTC; an expected payment counts too). The other side's account and amount are not compared. Rows of the same import are not matched. Each item names the staged row, the new transaction and its matches, the nearest day first, then the lowest id. The field is absent when no written row matches; `allow_duplicate` does not affect it.
 
 ### Example
 
@@ -180,6 +183,175 @@ Name | Type | Description  | Notes
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |
 **500** | Internal server error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **delete_etherscan_key**
+> EtherscanKeyStatusResponse delete_etherscan_key(delete_etherscan_key_request)
+
+Delete the workspace's stored Etherscan API key
+
+Removes the stored Etherscan API key. With no key stored it answers 200 as well. Requires the "Workspace settings management" permission.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.delete_etherscan_key_request import DeleteEtherscanKeyRequest
+from orbuculum_client.models.etherscan_key_status_response import EtherscanKeyStatusResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.ImportApi(api_client)
+    delete_etherscan_key_request = orbuculum_client.DeleteEtherscanKeyRequest() # DeleteEtherscanKeyRequest | 
+
+    try:
+        # Delete the workspace's stored Etherscan API key
+        api_response = api_instance.delete_etherscan_key(delete_etherscan_key_request)
+        print("The response of ImportApi->delete_etherscan_key:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ImportApi->delete_etherscan_key: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **delete_etherscan_key_request** | [**DeleteEtherscanKeyRequest**](DeleteEtherscanKeyRequest.md)|  | 
+
+### Return type
+
+[**EtherscanKeyStatusResponse**](EtherscanKeyStatusResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Whether a key is stored, and its last 4 characters |  -  |
+**400** | workspace_id missing |  -  |
+**401** | Unauthorized |  -  |
+**403** | No access to this workspace, or the role lacks the Workspace settings management permission |  -  |
+**404** | Workspace not found |  -  |
+**405** | Method not allowed |  -  |
+**500** | Server error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **get_etherscan_key_status**
+> EtherscanKeyStatusResponse get_etherscan_key_status(workspace_id)
+
+Whether the workspace has a stored Etherscan API key
+
+Says whether an Etherscan API key is stored for the workspace and shows its last 4 characters; the key itself is never returned. Requires the "Workspace settings management" permission.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.etherscan_key_status_response import EtherscanKeyStatusResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.ImportApi(api_client)
+    workspace_id = 1 # int | Workspace ID
+
+    try:
+        # Whether the workspace has a stored Etherscan API key
+        api_response = api_instance.get_etherscan_key_status(workspace_id)
+        print("The response of ImportApi->get_etherscan_key_status:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ImportApi->get_etherscan_key_status: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+
+### Return type
+
+[**EtherscanKeyStatusResponse**](EtherscanKeyStatusResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Whether a key is stored, and its last 4 characters |  -  |
+**400** | workspace_id missing |  -  |
+**401** | Unauthorized |  -  |
+**403** | No access to this workspace, or the role lacks the Workspace settings management permission |  -  |
+**404** | Workspace not found |  -  |
+**405** | Method not allowed |  -  |
+**500** | Server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -368,6 +540,92 @@ Name | Type | Description  | Notes
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |
 **500** | Internal server error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **set_etherscan_key**
+> EtherscanKeyStatusResponse set_etherscan_key(set_etherscan_key_request)
+
+Store or replace the workspace's Etherscan API key
+
+Stores the workspace's Etherscan API key, replacing an earlier one. /api/import/preview uses it for import_type=etherscan when the request carries no api_key. The key is stored encrypted and is never returned in full: a read shows only its last 4 characters. Send it from the user's own client rather than typing it into a conversation with an agent. Requires the "Workspace settings management" permission.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.etherscan_key_status_response import EtherscanKeyStatusResponse
+from orbuculum_client.models.set_etherscan_key_request import SetEtherscanKeyRequest
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.ImportApi(api_client)
+    set_etherscan_key_request = orbuculum_client.SetEtherscanKeyRequest() # SetEtherscanKeyRequest | 
+
+    try:
+        # Store or replace the workspace's Etherscan API key
+        api_response = api_instance.set_etherscan_key(set_etherscan_key_request)
+        print("The response of ImportApi->set_etherscan_key:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ImportApi->set_etherscan_key: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **set_etherscan_key_request** | [**SetEtherscanKeyRequest**](SetEtherscanKeyRequest.md)|  | 
+
+### Return type
+
+[**EtherscanKeyStatusResponse**](EtherscanKeyStatusResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Whether a key is stored, and its last 4 characters |  -  |
+**400** | workspace_id missing, or malformed JSON |  -  |
+**401** | Unauthorized |  -  |
+**403** | No access to this workspace, or the role lacks the Workspace settings management permission |  -  |
+**404** | Workspace not found |  -  |
+**405** | Method not allowed |  -  |
+**422** | Validation failed: api_key missing, empty or not a string; the stored key stays as it was |  -  |
+**500** | Server error, or the server has no importSecretEncryptionKey configured; nothing is stored |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

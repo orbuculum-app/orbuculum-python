@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.47.0
-- **Supported API Version**: 0.222.0
+- **Client Version**: 0.48.0
+- **Supported API Version**: 0.223.2
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -267,8 +267,11 @@ Class | Method | HTTP request | Description
 *EntityApi* | [**update_entity**](docs/EntityApi.md#update_entity) | **POST** /api/entity/update | Update entity
 *ImportApi* | [**cancel_import**](docs/ImportApi.md#cancel_import) | **POST** /api/import/cancel | Cancel import
 *ImportApi* | [**create_import**](docs/ImportApi.md#create_import) | **POST** /api/import/create | Execute import
+*ImportApi* | [**delete_etherscan_key**](docs/ImportApi.md#delete_etherscan_key) | **POST** /api/import/delete-etherscan-key | Delete the workspace&#39;s stored Etherscan API key
+*ImportApi* | [**get_etherscan_key_status**](docs/ImportApi.md#get_etherscan_key_status) | **GET** /api/import/get-etherscan-key-status | Whether the workspace has a stored Etherscan API key
 *ImportApi* | [**get_import_form**](docs/ImportApi.md#get_import_form) | **GET** /api/import/get-form | Get import form configuration
 *ImportApi* | [**preview_import**](docs/ImportApi.md#preview_import) | **POST** /api/import/preview | Preview import data
+*ImportApi* | [**set_etherscan_key**](docs/ImportApi.md#set_etherscan_key) | **POST** /api/import/set-etherscan-key | Store or replace the workspace&#39;s Etherscan API key
 *ImportApi* | [**update_import_table**](docs/ImportApi.md#update_import_table) | **POST** /api/import/update-table | Update import mapping table
 *LimitationApi* | [**get_limitation**](docs/LimitationApi.md#get_limitation) | **GET** /api/limitation/get | Get transaction limitations for an account
 *LimitationApi* | [**get_limitation_modal_context**](docs/LimitationApi.md#get_limitation_modal_context) | **GET** /api/limitation/modal-context | Get aggregated context for the Detailed Limitations modal
@@ -571,6 +574,7 @@ Class | Method | HTTP request | Description
  - [DeleteEntity200Response](docs/DeleteEntity200Response.md)
  - [DeleteEntity200ResponseData](docs/DeleteEntity200ResponseData.md)
  - [DeleteEntityRequest](docs/DeleteEntityRequest.md)
+ - [DeleteEtherscanKeyRequest](docs/DeleteEtherscanKeyRequest.md)
  - [DeleteFileData](docs/DeleteFileData.md)
  - [DeleteFileRequest](docs/DeleteFileRequest.md)
  - [DeleteFileResponse](docs/DeleteFileResponse.md)
@@ -615,6 +619,8 @@ Class | Method | HTTP request | Description
  - [ErrorResponse429](docs/ErrorResponse429.md)
  - [ErrorResponse429DetailsInner](docs/ErrorResponse429DetailsInner.md)
  - [ErrorResponse500](docs/ErrorResponse500.md)
+ - [EtherscanKeyStatusResponse](docs/EtherscanKeyStatusResponse.md)
+ - [EtherscanKeyStatusResponseData](docs/EtherscanKeyStatusResponseData.md)
  - [GetAccountBalanceResponse](docs/GetAccountBalanceResponse.md)
  - [GetAccountBalanceResponseData](docs/GetAccountBalanceResponseData.md)
  - [GetAccountResponse](docs/GetAccountResponse.md)
@@ -847,6 +853,7 @@ Class | Method | HTTP request | Description
  - [SetBalanceInvalidRequestAccountsInner](docs/SetBalanceInvalidRequestAccountsInner.md)
  - [SetBalanceInvalidResponse](docs/SetBalanceInvalidResponse.md)
  - [SetBalanceInvalidResponseData](docs/SetBalanceInvalidResponseData.md)
+ - [SetEtherscanKeyRequest](docs/SetEtherscanKeyRequest.md)
  - [SetLocaleRequest](docs/SetLocaleRequest.md)
  - [SetTimezone200Response](docs/SetTimezone200Response.md)
  - [SetTimezone200ResponseData](docs/SetTimezone200ResponseData.md)
@@ -1011,16 +1018,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.47.0
-print(orbuculum_client.__api_version__)    # API version: 0.222.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.222.0
+print(orbuculum_client.__version__)        # Client version: 0.48.0
+print(orbuculum_client.__api_version__)    # API version: 0.223.2
+print(orbuculum_client.__api_supported__)  # Supported API: 0.223.2
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.47.0 → 0.47.1): Bug fixes, documentation updates
-- **MINOR** (0.47.1 → 0.48.0): New features, backward-compatible
-- **MAJOR** (0.48.0 → 1.0.0): Breaking changes
+- **PATCH** (0.48.0 → 0.48.1): Bug fixes, documentation updates
+- **MINOR** (0.48.1 → 0.49.0): New features, backward-compatible
+- **MAJOR** (0.49.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 
