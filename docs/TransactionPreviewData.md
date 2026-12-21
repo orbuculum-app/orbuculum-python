@@ -43,6 +43,7 @@ Name | Type | Description | Notes
 **context** | [**Dict[str, AccountTransactionContextEntry]**](AccountTransactionContextEntry.md) | Map keyed by stringified account id → counterparty enrichment {account_name, entity_name, currency_code} for the transaction&#39;s sender, receiver, and commission accounts. Present on single-transaction GET responses. Empty object {} when no accounts are resolvable. Accounts that are null/external are omitted. | [optional] 
 **preview** | **bool** | Always true — identifies this as a dry-run preview response. | 
 **possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | Unkeyed transactions that a create with this apikey may duplicate (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
+**warnings** | [**List[TransactionWarning]**](TransactionWarning.md) | Non-blocking: this posting closes, fully or partly, the open difference of a balance assertion. Absent when there are none. | [optional] 
 
 ## Example
 

@@ -567,6 +567,7 @@ docs/TransactionRulesTableWriteFloorRefund.md
 docs/TransactionRulesVocabulary.md
 docs/TransactionSchedule.md
 docs/TransactionSenderCommission.md
+docs/TransactionWarning.md
 docs/UpdateAccountRequest.md
 docs/UpdateCommissionResult.md
 docs/UpdateCurrencyRequest.md
@@ -1213,6 +1214,7 @@ orbuculum_client/models/transaction_rules_table_write_floor_refund.py
 orbuculum_client/models/transaction_rules_vocabulary.py
 orbuculum_client/models/transaction_schedule.py
 orbuculum_client/models/transaction_sender_commission.py
+orbuculum_client/models/transaction_warning.py
 orbuculum_client/models/update_account_request.py
 orbuculum_client/models/update_commission_result.py
 orbuculum_client/models/update_currency_request.py
@@ -1855,6 +1857,7 @@ test/test_transaction_rules_table_write_floor_refund.py
 test/test_transaction_rules_vocabulary.py
 test/test_transaction_schedule.py
 test/test_transaction_sender_commission.py
+test/test_transaction_warning.py
 test/test_update_account_request.py
 test/test_update_commission_result.py
 test/test_update_currency_request.py

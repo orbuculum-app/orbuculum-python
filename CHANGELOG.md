@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.50.0 — 2026-12-21 — Supports API 0.225.0
+
+**Behaviour change** (the client only gains a model and optional fields; the server now holds «Reconciled up to» at an assertion note that a live non-zero reconciliation adjustment precedes, and a transaction write answers with a warning when its income or expense posting closes the open difference of a balance assertion outside a reconciliation change set).
+
+- **GET /api/account/get: `reconciled_up_to` no longer advances past a live non-zero adjustment** (BE-500), a behaviour change: the field is now the datetime of the latest assertion note on the account whose difference is zero and that no earlier assertion note with a non-zero reconciliation adjustment precedes. An open adjustment raises every later balance, so a later assertion note asserting the same balance read zero only because of it; before, «Reconciled up to» advanced to such a note. An adjustment that is zero, or gone, blocks nothing. In the client only the `reconciled_up_to` description of `Account` changes.
+- **POST /api/transaction/create: `warnings`** (BE-499): the new model `TransactionWarning`, a non-blocking warning on a successful transaction write, holds `code` (the enum `closes_reconciliation_gap`), `message`, `account_id`, `assertion_note_id`, `difference_before` (the assertion's open difference before the posting, asserted minus running balance) and `difference_after` (what the posting leaves, 0 when it closes it fully); all required. `TransactionCreatedData` and `IntermediaryTransactionCreatedData` (201), and `TransactionPreviewData` and `TransactionIntermediaryPreviewData` (200, dry run), gain the optional `warnings`, a list of `TransactionWarning`. Server behaviour: when an income or expense posting written outside a reconciliation change set closes, fully or partly, the open difference of the first balance assertion after it on its account, the create still succeeds and `warnings` carries one `closes_reconciliation_gap` item; a dry run returns the same warning. Inside a reconciliation change set I3 judges such a posting instead, as before. `warnings` is absent when there are none.
+- **POST /api/transaction/create-batch: `warnings` per created row** (BE-499): `TransactionBatchCreateResponseDataResultsInner` gains the same optional list, on a `created` row whose posting closes such a difference; the row is written all the same.
+- **POST /api/transaction/mutate, action `create`: `warnings`** (BE-499): `MutateTransactionsResponseData` gains the same optional list.
+- Regenerated from the API 0.225.0 OpenAPI specification.
+
 ## 0.49.0 — 2026-12-21 — Supports API 0.224.1
 
 **Behaviour change** (the client only gains an optional field; the server now rounds blockchain import amounts to the precision of the account currency instead of truncating them, and serializes parallel repeats of a transaction create without a key).

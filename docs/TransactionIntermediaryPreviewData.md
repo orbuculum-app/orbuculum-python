@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **preview** | **bool** | Always true — identifies this as a dry-run preview response. | 
 **possible_duplicates** | [**List[DuplicateCandidate]**](DuplicateCandidate.md) | Unkeyed transactions that a create with this apikey may duplicate (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
+**warnings** | [**List[TransactionWarning]**](TransactionWarning.md) | Non-blocking: this posting closes, fully or partly, the open difference of a balance assertion. Absent when there are none. | [optional] 
 **leg1_id** | **int** | Always null in preview (no leg1 was persisted). | [optional] 
 **leg2_id** | **int** | Always null in preview (no leg2 was persisted). | [optional] 
 **apikey** | **str** | Echo of the leg1 apikey (or null when none was supplied). leg2 apikey is always null. | [optional] 
