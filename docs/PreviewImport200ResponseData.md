@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **source_type** | **str** |  | [optional] 
 **target_account_id** | **int** |  | [optional] 
 **target_hash** | **str** |  | [optional] 
-**stat** | **object** | Import report. stat_list carries an error row for failed on-chain transactions skipped and for a source cut at the import limit, and a warning row counting the amounts rounded to the precision of the account currency. A critical_error item may carry an optional hint, for an agent: a csv/excel file sent without mapping whose columns are not the fixed 7-column template gets the valid mapping form and an example there; its message is unchanged. | [optional] 
+**stat** | **object** | Import report. stat_list carries an error row for failed on-chain transactions skipped and for a source cut at the import limit, and a warning row counting the amounts rounded to the precision of the account currency. It also carries a warning row counting the rows below the account&#39;s dust threshold and one counting the rows from a possible twin address (an address that shares its first four characters after the 0x or T lead and its last four characters with a known address but differs from it); both kinds of rows are staged unselected. A critical_error item may carry an optional hint, for an agent: a csv/excel file sent without mapping whose columns are not the fixed 7-column template gets the valid mapping form and an example there; its message is unchanged. | [optional] 
 **reconciliation** | [**PreviewImport200ResponseDataReconciliation**](PreviewImport200ResponseDataReconciliation.md) |  | [optional] 
 
 ## Example

@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **reconciled_up_to** | **str** | Datetime of the latest assertion note on this account whose difference is zero and that no earlier assertion note with a non-zero reconciliation adjustment precedes (derived; null when none, or when balances are hidden for the role) | [optional] 
 **hide_balances** | **int** | Whether balances are hidden (0 or 1) | [optional] 
 **api_id** | **str** | External API identifier | [optional] 
+**import_dust_threshold** | **str** | Dust threshold for blockchain imports into this account (a decimal string in the account currency); null when the token default applies | [optional] 
 **commission_enabled** | **int** | Commission enabled flag (0&#x3D;disabled, 1&#x3D;enabled) | [optional] 
 **commission_account_id** | **int** | Commission account ID (null when commission disabled) | [optional] 
 **commission_appliance** | **int** | Commission appliance (0 or 1) | [optional] 

@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+# live-check: SDK-62
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.52.0, as the lane published it to PyPI, supports API 0.227.1 (__api_supported__ == __api_version__ == "0.227.1"), keeps the default host https://orbuculum.app, and its Account (read by GET /api/account/get) and UpdateAccountRequest (the body of POST /api/account/update) carry the BE-506 field import_dust_threshold with its dust-threshold description; exit 75 while 0.52.0 is not on PyPI.
+# result: the published client is compared with the OpenAPI document the recipient (orbuculum-mcp, through the production backend) talks to, https://orbuculum.app/swagger/json: its info.version must be 0.227.1 or later and its components.schemas Account and UpdateAccountRequest must both declare import_dust_threshold (a superset check); any difference exits 1.
+# asserts:
+# live-check-broken: live-checks/SDK-62 - SDK62_CLIENT_TREE=%tree%
+# Read-only: HTTP GETs of PyPI's JSON for 0.52.0, of its wheel (read in memory, checked against PyPI's sha256, never installed or
+# written) and of the production backend's public OpenAPI document. Nothing is imported from the client; its sources are parsed.
+# SDK62_CLIENT_TREE (the broken target only) reads the client from a source tree instead of PyPI: the base tree's 0.51.0
+# client supports 0.226.0 and its Account and UpdateAccountRequest have no import_dust_threshold, so it exits 1 before any
+# network read. A model file the client lacks is a red finding naming the file, never a blind probe.
+# The client is held to the pinned 0.227.1 shape (MODELS, FIELD, CLAUSE); the live document only to info.version >= 0.227.1
+# and to declaring the field on both schemas (a superset check), so a later backend release inside the window does not read red.
+# `# asserts:` is empty: the live verdict reads the immutable PyPI release 0.52.0, never a file of this repository.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.52.0"
+API = "0.227.1"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK62_CLIENT_TREE"
+TIMEOUT = 40
+USER_AGENT = "orbuculum-live-check"
+DEFAULT_HOST = "https://orbuculum.app"
+CONFIG_FILE = "orbuculum_client/configuration.py"
+MODELS_DIR = "orbuculum_client/models/"
+# (model file, class, schema): the two models of the API 0.227.0 document that gain the field (BE-506).
+MODELS = (
+    ("account.py", "Account", "Account"),
+    ("update_account_request.py", "UpdateAccountRequest", "UpdateAccountRequest"),
+)
+FIELD = "import_dust_threshold"
+# The opening both descriptions of the field share in the API 0.227.0 document.
+CLAUSE = "Dust threshold for blockchain imports into this account"
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def model_class(read, name, class_name):
+    """Return (the class's ast node, None) or (None, the problem): a missing file or class is a problem, never blind."""
+    source = read(name)
+    if source is None:
+        return None, "%s is missing" % name
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return node, None
+    return None, "%s defines no class %s" % (name, class_name)
+
+
+def class_properties(node):
+    """Return the class's __properties as a set of names, or None when it has none."""
+    for item in node.body:
+        if (isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+                and item.target.id.endswith("__properties") and item.value is not None):
+            return {c.value for c in ast.walk(item.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+    return None
+
+
+def field_description(node, field):
+    """Return the string `description` keyword of the field's Field(...) call, or None."""
+    for item in node.body:
+        if not (isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.target.id == field):
+            continue
+        for part in (item.annotation, item.value):
+            for call in ast.walk(part) if part is not None else ():
+                if not (isinstance(call, ast.Call) and getattr(call.func, "id", getattr(call.func, "attr", None)) == "Field"):
+                    continue
+                for keyword in call.keywords:
+                    if (keyword.arg == "description" and isinstance(keyword.value, ast.Constant)
+                            and isinstance(keyword.value.value, str)):
+                        return keyword.value.value
+        return None
+    return None
+
+
+def judge_client(read):
+    """Return the problems of the client against the pinned 0.227.1 shape."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    config = read(CONFIG_FILE)
+    if config is None or DEFAULT_HOST not in config:
+        problems.append("%s does not carry the default host %s" % (CONFIG_FILE, DEFAULT_HOST))
+    for file_name, class_name, _ in MODELS:
+        node, problem = model_class(read, MODELS_DIR + file_name, class_name)
+        if problem:
+            problems.append(problem)
+            continue
+        if FIELD not in (class_properties(node) or ()):
+            problems.append("%s has no %s in __properties" % (class_name, FIELD))
+        description = field_description(node, FIELD)
+        if description is None or not description.startswith(CLAUSE):
+            problems.append("%s.%s's Field description does not open with the BE-506 clause" % (class_name, FIELD))
+    return problems
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document: info.version >= API, the field on both schemas."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    for _, _, schema in MODELS:
+        node = spec
+        for key in ("components", "schemas", schema, "properties"):
+            node = node.get(key) if isinstance(node, dict) else None
+        if not isinstance(node, dict):
+            problems.append("the recipient's document declares no components.schemas.%s properties" % schema)
+        elif FIELD not in node:
+            problems.append("the recipient's %s lacks %s" % (schema, FIELD))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, "the recipient's API %s >= %s and its %s declare %s" % (
+        live, API, " and ".join(schema for _, _, schema in MODELS), FIELD)
+
+
+def main():
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems = judge_client(read)
+        if problems:
+            print(("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))[:1900])
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        print(v.message[:1900])
+        return v.code
+    except (OSError, ValueError, KeyError, SyntaxError, zipfile.BadZipFile) as e:
+        print("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = "%s: __api_supported__ == __api_version__ == %s, default host %s, %s carry %s with the BE-506 description; %s" % (
+            source, API, DEFAULT_HOST, " and ".join(class_name for _, class_name, _ in MODELS), FIELD, evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    print(evidence[:1900])
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
