@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+# live-check: SDK-61
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.51.0, as the lane published it to PyPI, supports API 0.226.0 (__api_supported__ == __api_version__ == "0.226.0"), keeps the default host https://orbuculum.app, and its PreviewImportRequest1 (the JSON body of POST /api/import/preview) accepts the import_type values tronscan, etherscan, csv and excel (BE-502); exit 75 while 0.51.0 is not on PyPI.
+# result: the published client is compared with the OpenAPI document the recipient (orbuculum-mcp, through the production backend) talks to, https://orbuculum.app/swagger/json: its info.version must be 0.226.0 or later and the import_type enum of its JSON body of POST /api/import/preview must hold csv and excel (a superset check); any difference exits 1.
+# asserts:
+# live-check-broken: live-checks/SDK-61 - SDK61_CLIENT_TREE=%tree%
+# Read-only: HTTP GETs of PyPI's JSON for 0.51.0, of its wheel (read in memory, checked against PyPI's sha256, never installed or
+# written) and of the production backend's public OpenAPI document. Nothing is imported from the client; its sources are parsed.
+# SDK61_CLIENT_TREE (the broken target only) reads the client from a source tree instead of PyPI: the base tree's 0.50.0
+# client supports 0.225.0 and its PreviewImportRequest1 accepts only tronscan and etherscan, so it exits 1 before any network read.
+# A model file the client lacks is a red finding naming the file, never a blind probe.
+# The client is held to the pinned 0.226.0 shape (EXPECTED_ENUM); the live document only to info.version >= 0.226.0 and to an
+# import_type enum that holds csv and excel (a superset check), so a later backend release inside the window does not read red.
+# `# asserts:` is empty: the live verdict reads the immutable PyPI release 0.51.0, never a file of this repository.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.51.0"
+API = "0.226.0"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK61_CLIENT_TREE"
+TIMEOUT = 40
+USER_AGENT = "orbuculum-live-check"
+DEFAULT_HOST = "https://orbuculum.app"
+CONFIG_FILE = "orbuculum_client/configuration.py"
+MODEL = "PreviewImportRequest1"
+MODEL_FILE = "orbuculum_client/models/preview_import_request1.py"
+VALIDATOR = "import_type_validate_enum"
+# The import_type enum of the JSON body of POST /api/import/preview in the API 0.226.0 document (BE-502).
+EXPECTED_ENUM = {"tronscan", "etherscan", "csv", "excel"}
+NEW_VALUES = {"csv", "excel"}
+OPERATION = ("paths", "/api/import/preview", "post", "requestBody", "content", "application/json", "schema", "properties",
+             "import_type", "enum")
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def accepted_values(read):
+    """Return (the set of string values the model's import_type validator accepts, None) or (None, the problem)."""
+    source = read(MODEL_FILE)
+    if source is None:
+        return None, "%s is missing" % MODEL_FILE
+    for node in ast.parse(source).body:
+        if not (isinstance(node, ast.ClassDef) and node.name == MODEL):
+            continue
+        for item in node.body:
+            if isinstance(item, ast.FunctionDef) and item.name == VALIDATOR:
+                for compare in ast.walk(item):
+                    if (isinstance(compare, ast.Compare) and len(compare.ops) == 1
+                            and isinstance(compare.ops[0], ast.NotIn)):
+                        values = {c.value for c in ast.walk(compare.comparators[0])
+                                  if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+                        return values, None
+                return None, "%s.%s has no `not in` enum check" % (MODEL, VALIDATOR)
+        return None, "%s has no %s" % (MODEL, VALIDATOR)
+    return None, "%s defines no class %s" % (MODEL_FILE, MODEL)
+
+
+def judge_client(read):
+    """Return the problems of the client against the pinned 0.226.0 shape."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    config = read(CONFIG_FILE)
+    if config is None or DEFAULT_HOST not in config:
+        problems.append("%s does not carry the default host %s" % (CONFIG_FILE, DEFAULT_HOST))
+    values, problem = accepted_values(read)
+    if problem:
+        problems.append(problem)
+    elif values != EXPECTED_ENUM:
+        problems.append("%s.import_type accepts %s, not %s" % (MODEL, sorted(values), sorted(EXPECTED_ENUM)))
+    return problems
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document: info.version >= API, csv and excel in the enum."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    node = spec
+    for key in OPERATION:
+        node = node.get(key) if isinstance(node, dict) else None
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    if not isinstance(node, list):
+        problems.append("the recipient's document declares no import_type enum for the JSON body of POST /api/import/preview")
+    else:
+        declared = {v for v in node if isinstance(v, str)}
+        if not NEW_VALUES <= declared:
+            problems.append("the recipient's import_type enum lacks %s" % sorted(NEW_VALUES - declared))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, "the recipient's API %s >= %s and its import_type enum of the JSON body of POST /api/import/preview holds %s" % (
+        live, API, sorted(NEW_VALUES))
+
+
+def main():
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems = judge_client(read)
+        if problems:
+            print(("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))[:1900])
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        print(v.message[:1900])
+        return v.code
+    except (OSError, ValueError, KeyError, SyntaxError, zipfile.BadZipFile) as e:
+        print("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = "%s: __api_supported__ == __api_version__ == %s, default host %s, %s.import_type accepts %s; %s" % (
+            source, API, DEFAULT_HOST, MODEL, sorted(EXPECTED_ENUM), evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    print(evidence[:1900])
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

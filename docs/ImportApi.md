@@ -445,7 +445,7 @@ Name | Type | Description  | Notes
 
 Preview import data
 
-Accepts file upload (multipart/form-data) or JSON for API-based imports. Parses data and returns import_key, stats, and source_type.
+File sources (import_type csv or excel) send the file as import_file in multipart/form-data; API sources (tronscan, etherscan) send JSON. Parses data and returns import_key, stats, and source_type.
 
 ### Example
 
@@ -479,13 +479,13 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     api_instance = orbuculum_client.ImportApi(api_client)
     workspace_id = 56 # int | Workspace ID
     account_id = 56 # int | Target account ID
-    import_type = 'import_type_example' # str | Import source type
+    import_type = 'import_type_example' # str | Import source: csv or excel, with the file in import_file; csv also requires csv_separator. tronscan and etherscan take no file (see the application/json body).
     csv_separator = 'csv_separator_example' # str | CSV delimiter: coma = comma (,), semicolon = semicolon (;). Required when import_type=csv: missing or any other value returns 400. Ignored for other import types. (optional)
     timezone = 'timezone_example' # str | User timezone (optional)
     with_already_imported = True # bool | Ignored since 0.213.0: every row is staged; rows already imported carry is_imported=true and match_level=key. (optional)
     check_duplicated = True # bool | Match rows to the book at levels exact, fuzzy (date window) and group, and return the reverse list. (optional)
     import_file = None # bytearray | File to import (CSV, XLSX) (optional)
-    mapping = 'mapping_example' # str | Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative = withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Absent: the fixed 7-column template. (optional)
+    mapping = 'mapping_example' # str | Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative = withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Example: {\\\"when\\\":\\\"Date\\\",\\\"amount\\\":\\\"Amount\\\"}. Absent: the fixed 7-column template. (optional)
     closing_balance = 'closing_balance_example' # str | Optional statement closing balance; send with closing_balance_at. (optional)
     closing_balance_at = 'closing_balance_at_example' # str | Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. (optional)
 
@@ -507,13 +507,13 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **workspace_id** | **int**| Workspace ID | 
  **account_id** | **int**| Target account ID | 
- **import_type** | **str**| Import source type | 
+ **import_type** | **str**| Import source: csv or excel, with the file in import_file; csv also requires csv_separator. tronscan and etherscan take no file (see the application/json body). | 
  **csv_separator** | **str**| CSV delimiter: coma &#x3D; comma (,), semicolon &#x3D; semicolon (;). Required when import_type&#x3D;csv: missing or any other value returns 400. Ignored for other import types. | [optional] 
  **timezone** | **str**| User timezone | [optional] 
  **with_already_imported** | **bool**| Ignored since 0.213.0: every row is staged; rows already imported carry is_imported&#x3D;true and match_level&#x3D;key. | [optional] 
  **check_duplicated** | **bool**| Match rows to the book at levels exact, fuzzy (date window) and group, and return the reverse list. | [optional] 
  **import_file** | **bytearray**| File to import (CSV, XLSX) | [optional] 
- **mapping** | **str**| Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative &#x3D; withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Absent: the fixed 7-column template. | [optional] 
+ **mapping** | **str**| Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative &#x3D; withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Example: {\\\&quot;when\\\&quot;:\\\&quot;Date\\\&quot;,\\\&quot;amount\\\&quot;:\\\&quot;Amount\\\&quot;}. Absent: the fixed 7-column template. | [optional] 
  **closing_balance** | **str**| Optional statement closing balance; send with closing_balance_at. | [optional] 
  **closing_balance_at** | **str**| Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. | [optional] 
 
