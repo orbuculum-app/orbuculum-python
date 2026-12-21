@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **rounded_count** | **int** | Inserted rows whose written amount differs from the network amount because it was rounded to the precision of the account currency. 0 when there are none or nothing was inserted. | [optional] 
 **imported_count** | **int** |  | 
 **skipped_count** | **int** |  | 
+**refused_count** | **int** | Rows of this commit that were refused: the number of skipped_rows items whose reason is not already_existed. 0 when no row was refused. A refused row was not written; skipped_rows names each one and its reason. | 
 **transaction_ids** | **List[int]** |  | 
 **skipped_rows** | [**List[ImportCreateResponseDataSkippedRowsInner]**](ImportCreateResponseDataSkippedRowsInner.md) |  | 
 **rows_with_possible_duplicates** | [**List[ImportCreateResponseDataRowsWithPossibleDuplicatesInner]**](ImportCreateResponseDataRowsWithPossibleDuplicatesInner.md) | Inserted rows with a source id that may duplicate unkeyed transactions (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 

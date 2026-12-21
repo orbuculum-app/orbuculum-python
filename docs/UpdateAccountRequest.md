@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **type** | **int** | Account type | [optional] 
 **tags** | **List[int]** | Array of account group IDs. A list replaces the account&#39;s tags with exactly these IDs; [] removes all tags. Omit / null to leave tags unchanged. | [optional] 
 **initial_balance** | **str** | Account initial balance amount (positive or negative numeric string). Accepts &#39;&#39;, &#39;0&#39;, &#39;0.00&#39; to delete an existing initial balance transaction. Omit / null to leave initial balance unchanged. | [optional] 
+**import_dust_threshold** | **str** | Dust threshold for blockchain imports into this account, a non-negative decimal in the account currency. A blockchain import preview leaves rows whose amount before rounding is below it unselected. Omit or send null to keep it; send an empty string to return to the token default (ETH 0.0001, USD stablecoins 0.01); it never acts below one unit of the account precision. | [optional] 
 
 ## Example
 

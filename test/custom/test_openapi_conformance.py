@@ -100,6 +100,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.226.0: none new. Left out: previewImport, whose JSON body's `import_type` enum gains `csv` and `excel` (BE-502),
 # for the API 0.215.0 reason: its generated method takes the multipart form fields one by one, with no request model
 # for `_arguments`; its other changes are description-only.
+# API 0.227.0: updateAccount, whose body gains `import_dust_threshold` (BE-506); getAccount, listed above, gains it in
+# its answer's `Account` (BE-506). Left out: previewImport and updateImportTable, whose changes are description-only
+# (BE-506).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -129,6 +132,7 @@ CHANGED_OPERATIONS = (
     "getEtherscanKeyStatus",
     "setEtherscanKey",
     "deleteEtherscanKey",
+    "updateAccount",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -759,7 +763,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.226.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.227.1", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

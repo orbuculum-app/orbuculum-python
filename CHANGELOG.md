@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.52.0 — 2026-12-21 — Supports API 0.227.1
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only, wire compatibility is not maintained across versions).
+
+- **GET /api/account/get: `import_dust_threshold`** (BE-506): `Account` gains the optional, nullable `import_dust_threshold`, the account's dust threshold for blockchain imports (a decimal string in the account currency), null when the token default applies.
+- **POST /api/account/update: `import_dust_threshold`** (BE-506): `UpdateAccountRequest` gains the optional, nullable `import_dust_threshold`, a non-negative decimal in the account currency: null or omitted keeps the stored value, an empty string returns to the token default (ETH 0.0001, USD stablecoins 0.01), and it never acts below one unit of the account precision.
+- **POST /api/import/preview: dust and twin rows staged unselected** (BE-506), a behaviour change: in an Etherscan or Tronscan preview, a row whose network amount before rounding is below the account's dust threshold, and a row whose counterparty address is a possible twin of a known address (it shares the first four characters after the `0x` or `T` lead and the last four characters with it, but differs from it), are now staged unselected; before, such rows were staged selected. `stat.stat_list` gains a warning row counting each kind. In the client only the `stat` description of `PreviewImport200ResponseData` changes.
+- **POST /api/import/update-table: `is_dust` and `possible_twin` on staged rows** (BE-506), a behaviour change: each staged row of `transactions` now carries `is_dust` and `possible_twin`, set by Etherscan and Tronscan imports only; a row with either mark is staged with `is_deleted` true, and sending `is_deleted` `'false'` selects it. In the client only the `transactions` description of `UpdateImportTable200ResponseData` changes.
+- **POST /api/import/create: required `refused_count`, and no matching within one import** (BE-504): `ImportCreateResponseData` gains the required integer `refused_count`, the number of `skipped_rows` whose reason is not `already_existed`; `skipped_count` now counts refused and already_existed rows together. Constructing `ImportCreateResponseData` by hand now requires `refused_count`, and an answer from an API older than 0.227.1, which sends no `refused_count`, fails to parse (`pydantic.ValidationError`). A behaviour change: rows of the same import are no longer compared with each other, so a `duplicate_candidate` is only a transaction already in the book, never one written by an earlier commit of the same import, and `DuplicateCandidate.row_index` is always null on import/create. In the client the descriptions of `ImportCreateResponse.status`, `skipped_rows[].reason`, `DuplicateCandidate.id` and `DuplicateCandidate.row_index` change.
+- Regenerated from the API 0.227.1 OpenAPI specification.
+
 ## 0.51.0 — 2026-12-21 — Supports API 0.226.0
 
 **Behaviour change** (the client only widens a request enum; the server now answers a CSV or Excel preview whose file is not the fixed template with a mapping hint, and every 400 for an invalid `mapping` with the valid mapping form).
