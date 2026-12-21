@@ -92,6 +92,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # `dt` example is a date where the property is a `date-time`, so it goes out with a time.
 # API 0.223.2: the Etherscan key operations (BE-494). Left out, their changes being description-only: previewImport
 # (BE-494), createTransactionBatch (BE-495, BE-496), createTransaction and createImport (BE-495).
+# API 0.224.1: none new. Left out: createImport, whose answer alone gains `rounded_count` (BE-493); previewImport and
+# updateImportTable, whose changes are description-only (BE-493). BE-497 changes the document's version only.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -751,7 +753,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.223.2", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.224.1", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

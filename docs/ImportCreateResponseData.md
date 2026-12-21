@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **inserted_count** | **int** |  | 
+**rounded_count** | **int** | Inserted rows whose written amount differs from the network amount because it was rounded to the precision of the account currency. 0 when there are none or nothing was inserted. | [optional] 
 **imported_count** | **int** |  | 
 **skipped_count** | **int** |  | 
 **transaction_ids** | **List[int]** |  | 

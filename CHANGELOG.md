@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.49.0 — 2026-12-21 — Supports API 0.224.1
+
+**Behaviour change** (the client only gains an optional field; the server now rounds blockchain import amounts to the precision of the account currency instead of truncating them, and serializes parallel repeats of a transaction create without a key).
+
+- **POST /api/import/create: `rounded_count`** (BE-493): `ImportCreateResponseData` gains the optional `rounded_count`: the inserted rows whose written amount differs from the network amount because it was rounded to the precision of the account currency, 0 when there are none or nothing was inserted. Server behaviour, a behaviour change: a blockchain import (Etherscan, Tronscan and their CSV exports) now rounds a network amount half away from zero to the precision of the account currency; before, it was truncated silently. The `status` description of `ImportCreateResponse` changes with it.
+- POST /api/import/preview and POST /api/import/update-table: the same rounding (BE-493), a behaviour change. In the client only descriptions change: `stat` of `PreviewImport200ResponseData` (a warning row counting the rounded amounts) and `transactions` of `UpdateImportTable200ResponseData` (`network_amount` and `amount_warning` on staged rows).
+- **POST /api/transaction/create without `apikey`: parallel repeats are serialized** (BE-497), a behaviour change: the possible-duplicate check of a create without a key is now atomic, so of parallel repeats the first is written and each later one answers 409 with `duplicate_candidate`, as a sequential repeat does; before, several rows could be written. Nothing changes in the client.
+- Regenerated from the API 0.224.1 OpenAPI specification.
+
 ## 0.48.0 — 2026-12-20 — Supports API 0.223.2
 
 **Behaviour change** (the client only gains three methods and their models; the server now answers the loser of a create-batch race on one external key with `already_existed`, an Etherscan preview without `api_key` uses the key stored for the workspace, and possible-duplicate matching on transaction create, create-batch and import create compares amounts at the precision of each account's currency).
