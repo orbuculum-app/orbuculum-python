@@ -97,6 +97,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.225.0: none new. mutateTransactions, listed above, gains `warnings` (BE-499), and getAccount, listed above,
 # changes only the `reconciled_up_to` description (BE-500). Left out: createTransaction and createTransactionBatch,
 # which gain `warnings` too (BE-499), for the reasons above.
+# API 0.226.0: none new. Left out: previewImport, whose JSON body's `import_type` enum gains `csv` and `excel` (BE-502),
+# for the API 0.215.0 reason: its generated method takes the multipart form fields one by one, with no request model
+# for `_arguments`; its other changes are description-only.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -756,7 +759,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.225.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.226.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
@@ -880,10 +883,22 @@ class TestOpenApiConformance(unittest.TestCase):
     def test_documented_enum_values_are_accepted(self):
         # A body carrying any value the document declares parses: a model that
         # rejects one fails every response that carries it.
-        for name, schema in self.document["components"]["schemas"].items():
-            if name in self.shadowed:
+        found = [_enums(getattr(models, name), schema) for name, schema in self.document["components"]["schemas"].items() if name not in self.shadowed]
+        # An inline JSON request body is generated under a name the document does not give (the multipart body of
+        # previewImport took PreviewImportRequest, so its JSON body is PreviewImportRequest1): its models are found by field set.
+        directory = os.path.join(ROOT, "orbuculum_client", "models")
+        modules = [importlib.import_module("orbuculum_client.models." + name[:-3]) for name in sorted(os.listdir(directory)) if name.endswith(".py") and name != "__init__.py"]
+        generated = [item for module in modules for item in vars(module).values() if isinstance(item, type) and issubclass(item, BaseModel) and item.__module__ == module.__name__]
+        for _, _, operation in self.operations:
+            schema = operation.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
+            if "$ref" in schema or "properties" not in schema or '"enum"' not in json.dumps(schema):
                 continue
-            for model, field, values in _enums(getattr(models, name), schema):
+            matched = [model for model in generated if {field.alias or key for key, field in model.model_fields.items()} == set(schema["properties"])]
+            with self.subTest(operation=operation["operationId"]):
+                self.assertTrue(matched, "no generated model has the fields of the JSON body of %s" % operation["operationId"])
+            found += [_enums(model, schema) for model in matched]
+        for enums in found:
+            for model, field, values in enums:
                 with self.subTest(model=model.__name__, field=field):
                     self.assertIsNotNone(values, "no field %s on %s" % (field, model.__name__))
                 for value in values or ():

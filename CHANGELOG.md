@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.51.0 — 2026-12-21 — Supports API 0.226.0
+
+**Behaviour change** (the client only widens a request enum; the server now answers a CSV or Excel preview whose file is not the fixed template with a mapping hint, and every 400 for an invalid `mapping` with the valid mapping form).
+
+- **POST /api/import/preview: `import_type` `csv` and `excel` in the JSON body; a mapping hint** (BE-502): the `import_type` enum of `PreviewImportRequest1` (the JSON body) gains `csv` and `excel`, so it is now `tronscan`, `etherscan`, `csv`, `excel`; the JSON body still cannot carry the file, which goes as `import_file` in multipart/form-data (csv also requires `csv_separator`, and a file that is not the fixed 7-column template needs `mapping`). Server behaviour, a behaviour change: a `critical_error` item of `stat.stat_list` for a csv/excel file sent without `mapping` whose columns are not the template, or that has too few columns, now carries an optional `hint` with the valid mapping form and an example; its `message` is unchanged. Every 400 for an invalid `mapping` now ends with that form (example: `{"when":"Date","amount":"Amount"}`), and an empty object `{}` now answers `mapping is empty: …`; before, it answered `mapping must be a JSON object`. In the client only descriptions change besides the enum: the operation, `import_type` and `mapping` of both bodies, and `stat` of `PreviewImport200ResponseData`.
+- Regenerated from the API 0.226.0 OpenAPI specification.
+
 ## 0.50.0 — 2026-12-21 — Supports API 0.225.0
 
 **Behaviour change** (the client only gains a model and optional fields; the server now holds «Reconciled up to» at an assertion note that a live non-zero reconciliation adjustment precedes, and a transaction write answers with a warning when its income or expense posting closes the open difference of a balance assertion outside a reconciliation change set).
