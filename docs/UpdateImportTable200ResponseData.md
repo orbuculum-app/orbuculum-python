@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**transactions** | **List[object]** |  | [optional] 
+**transactions** | **List[object]** | Staged rows. network_amount: the amount the blockchain reports, a decimal string, set when rounding to the precision of the account currency changed it; null otherwise. amount_warning: a text naming the network amount, the written amount (the current target_amount) and the signed difference, written minus network; null when the two are equal, when network_amount is null and on a row imported before. | [optional] 
 **chunks** | **object** |  | [optional] 
 
 ## Example
