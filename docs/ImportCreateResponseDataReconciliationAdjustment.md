@@ -1,6 +1,6 @@
 # ImportCreateResponseDataReconciliationAdjustment
 
-The «Unreconciled difference» adjustment that carries this statement's closing-balance difference after the import, posted outside the caller's change set. Null when the statement asserts no closing balance, closes to the cent, the adjustment is withheld (unposted statement rows, an income or expense account), or the role may not see this account's balance.
+The «Unreconciled difference» adjustment that carries this statement's closing-balance difference after the import, posted outside the caller's change set. Null when the statement asserts no closing balance (a typed one sent without assert_closing_balance is only compared, see closing_balance_comparison), closes to the cent, the adjustment is withheld (unposted statement rows, an income or expense account), or the role may not see this account's balance.
 
 ## Properties
 

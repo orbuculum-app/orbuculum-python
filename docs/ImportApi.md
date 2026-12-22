@@ -177,8 +177,8 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | Import executed successfully. inserted_count 0 with empty skipped_rows: every statement row is already in the book, and the statement&#39;s closing balance (its rows&#39;, else the preview&#39;s closing_balance / closing_balance_at) is asserted by a note, written now or already holding that balance on the account at that moment. |  -  |
-**400** | Bad request - missing required parameters, or nothing to post and no closing balance to assert (No transactions to import), or data with a row id that is not a positive integer, a row that is not an object, or a column outside the accepted seven (the error names the key) |  -  |
+**200** | Import executed successfully. inserted_count 0 with empty skipped_rows: every statement row is already in the book, and the statement&#39;s closing balance is asserted by a note (its rows&#39; balance, or the preview&#39;s closing_balance / closing_balance_at sent with assert_closing_balance: true), written now or already holding that balance on the account at that moment; or the preview&#39;s typed balance is only compared (data.closing_balance_comparison). |  -  |
+**400** | Bad request - missing required parameters, or nothing to post and no closing balance to assert or compare (No transactions to import), including a repeat with assert_closing_balance: true when no earlier create of this import compared a typed balance; a typed balance an earlier create compared is asserted, not refused, whether or not that create posted rows, or data with a row id that is not a positive integer, a row that is not an object, or a column outside the accepted seven (the error names the key) |  -  |
 **401** | Unauthorized |  -  |
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |
@@ -487,7 +487,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     import_file = None # bytearray | File to import (CSV, XLSX) (optional)
     mapping = 'mapping_example' # str | Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative = withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Example: {\\\"when\\\":\\\"Date\\\",\\\"amount\\\":\\\"Amount\\\"}. Absent: the fixed 7-column template. (optional)
     closing_balance = 'closing_balance_example' # str | Optional statement closing balance; send with closing_balance_at. (optional)
-    closing_balance_at = 'closing_balance_at_example' # str | Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. (optional)
+    closing_balance_at = 'closing_balance_at_example' # str | Optional time of the closing balance, Y-m-d H:i:s or Y-m-d, in the request timezone; a date-only value means the end of that day in the request timezone, but never later than the moment of the preview. (optional)
 
     try:
         # Preview import data
@@ -515,7 +515,7 @@ Name | Type | Description  | Notes
  **import_file** | **bytearray**| File to import (CSV, XLSX) | [optional] 
  **mapping** | **str**| Optional, csv/excel only. JSON object. Field keys (when, counterparty, project, comment, counterparty amount, amount, deposits, withdrawals, balance) name a column header; the header row is the first row holding every mapped header, and rows above it are skipped. when is required, and either amount (signed: negative &#x3D; withdrawal) or both deposits and withdrawals. Option keys: date_format (dd/mm/yyyy, dd.mm.yyyy or dd-mm-yyyy: dates read day-first only) and decimal_separator (. or ,: the other one is the thousands separator). Example: {\\\&quot;when\\\&quot;:\\\&quot;Date\\\&quot;,\\\&quot;amount\\\&quot;:\\\&quot;Amount\\\&quot;}. Absent: the fixed 7-column template. | [optional] 
  **closing_balance** | **str**| Optional statement closing balance; send with closing_balance_at. | [optional] 
- **closing_balance_at** | **str**| Optional time of the closing balance, Y-m-d H:i:s or Y-m-d (end of day), in the request timezone. | [optional] 
+ **closing_balance_at** | **str**| Optional time of the closing balance, Y-m-d H:i:s or Y-m-d, in the request timezone; a date-only value means the end of that day in the request timezone, but never later than the moment of the preview. | [optional] 
 
 ### Return type
 

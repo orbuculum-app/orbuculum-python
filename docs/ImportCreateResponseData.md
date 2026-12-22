@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **date_from** | **str** |  | [optional] 
 **date_to** | **str** |  | [optional] 
 **reconciliation_adjustment** | [**ImportCreateResponseDataReconciliationAdjustment**](ImportCreateResponseDataReconciliationAdjustment.md) |  | 
+**closing_balance_comparison** | [**ImportCreateResponseDataClosingBalanceComparison**](ImportCreateResponseDataClosingBalanceComparison.md) |  | [optional] 
 **warnings** | [**List[ImportCreateResponseDataWarningsInner]**](ImportCreateResponseDataWarningsInner.md) | Non-blocking: names the adjustment posted for the statement&#39;s closing-balance difference. Absent when there are none. | [optional] 
 
 ## Example
