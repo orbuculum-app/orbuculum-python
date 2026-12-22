@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.56.1 — 2026-12-22 — Supports API 0.234.0
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **POST /api/import/preview: a stablecoin is admitted into an account of the currency it is pegged to, 1:1** (BE-522): an Etherscan or Tronscan import now also admits a token pegged to the account currency (USDT and USDC to USD) and posts its quantity 1:1, by the peg, never by a rate; before, such a token was refused with one `critical_error` row in `stat.stat_list` and nothing staged. The 200 preview then carries one warning row in `stat.stat_list` naming the token, the account currency and that a deviation of the token price from the peg is not reflected; its count is the rows ready for processing. The peg is one way (USD is never admitted into a USDT account), and any other token is refused as before. In the client only the `import_type` description of `PreviewImportRequest1` and the `stat` description of `PreviewImport200ResponseData` change.
+- Regenerated from the API 0.234.0 OpenAPI specification.
+
 ## 0.56.0 — 2026-12-22 — Supports API 0.233.0
 
 **Behaviour change** (POST /api/import/create no longer asserts a closing balance typed at preview unless the caller asks; the client gains the optional `assert_closing_balance` and `closing_balance_comparison`, nothing is removed or made required).
