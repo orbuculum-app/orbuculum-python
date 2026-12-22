@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.56.1
-- **Supported API Version**: 0.234.0
+- **Client Version**: 0.57.0
+- **Supported API Version**: 0.235.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -344,6 +344,7 @@ Class | Method | HTTP request | Description
 *TransactionApi* | [**delete_transaction_file**](docs/TransactionApi.md#delete_transaction_file) | **POST** /api/transaction/delete-file | Delete a transaction file
 *TransactionApi* | [**download_transaction_file**](docs/TransactionApi.md#download_transaction_file) | **GET** /api/transaction/download-file | Download a transaction file
 *TransactionApi* | [**export_account_transactions_pdf**](docs/TransactionApi.md#export_account_transactions_pdf) | **GET** /account/export-pdf | Export the transaction list of an account as PDF
+*TransactionApi* | [**export_transactions_pdf**](docs/TransactionApi.md#export_transactions_pdf) | **GET** /api/transaction/export-pdf | Export an account&#39;s transactions as PDF
 *TransactionApi* | [**get_recalculated_balances**](docs/TransactionApi.md#get_recalculated_balances) | **GET** /api/transaction/get-recalculated-balances | Poll for balance recalculation status
 *TransactionApi* | [**get_refund_candidates**](docs/TransactionApi.md#get_refund_candidates) | **GET** /api/transaction/refund-candidates | Rank earlier expense postings that a refund may return
 *TransactionApi* | [**get_selectable_accounts**](docs/TransactionApi.md#get_selectable_accounts) | **GET** /api/transaction/selectable-accounts | Accounts selectable in one transaction-modal slot
@@ -1023,16 +1024,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.56.1
-print(orbuculum_client.__api_version__)    # API version: 0.234.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.234.0
+print(orbuculum_client.__version__)        # Client version: 0.57.0
+print(orbuculum_client.__api_version__)    # API version: 0.235.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.235.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.56.1 → 0.56.2): Bug fixes, documentation updates
-- **MINOR** (0.56.2 → 0.57.0): New features, backward-compatible
-- **MAJOR** (0.57.0 → 1.0.0): Breaking changes
+- **PATCH** (0.57.0 → 0.57.1): Bug fixes, documentation updates
+- **MINOR** (0.57.1 → 0.58.0): New features, backward-compatible
+- **MAJOR** (0.58.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

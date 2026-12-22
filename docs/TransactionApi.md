@@ -12,6 +12,7 @@ Method | HTTP request | Description
 [**delete_transaction_file**](TransactionApi.md#delete_transaction_file) | **POST** /api/transaction/delete-file | Delete a transaction file
 [**download_transaction_file**](TransactionApi.md#download_transaction_file) | **GET** /api/transaction/download-file | Download a transaction file
 [**export_account_transactions_pdf**](TransactionApi.md#export_account_transactions_pdf) | **GET** /account/export-pdf | Export the transaction list of an account as PDF
+[**export_transactions_pdf**](TransactionApi.md#export_transactions_pdf) | **GET** /api/transaction/export-pdf | Export an account&#39;s transactions as PDF
 [**get_recalculated_balances**](TransactionApi.md#get_recalculated_balances) | **GET** /api/transaction/get-recalculated-balances | Poll for balance recalculation status
 [**get_refund_candidates**](TransactionApi.md#get_refund_candidates) | **GET** /api/transaction/refund-candidates | Rank earlier expense postings that a refund may return
 [**get_selectable_accounts**](TransactionApi.md#get_selectable_accounts) | **GET** /api/transaction/selectable-accounts | Accounts selectable in one transaction-modal slot
@@ -661,7 +662,7 @@ Name | Type | Description  | Notes
 
 Export the transaction list of an account as PDF
 
-Web route with session authentication; a JWT is not accepted here.
+Web route with session authentication; a JWT is not accepted here. Callers with a bearer token use GET /api/transaction/export-pdf (operationId exportTransactionsPdf), which returns the same file.
 
 ### Example
 
@@ -753,6 +754,117 @@ No authorization required
 **302** | No session: redirect to login |  -  |
 **400** | A parameter has an invalid value |  -  |
 **403** | No access to the account |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **export_transactions_pdf**
+> bytearray export_transactions_pdf(workspace_id, account_id, date_from=date_from, date_to=date_to, x_timezone=x_timezone, counterparty=counterparty, amount_from=amount_from, amount_to=amount_to, comment=comment, label_ids=label_ids, api=api, simplified=simplified, inverted=inverted, hide_future=hide_future, include_notes=include_notes)
+
+Export an account's transactions as PDF
+
+Returns the same PDF as the web route GET /account/export-pdf for one account. Rows are selected with the filters and access rules of GET /api/transaction/list; notes are left out unless include_notes is true. One file holds at most 1000 past and 1000 future transactions; when more match, the answer is 422 and no file — narrow the period.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.TransactionApi(api_client)
+    workspace_id = 1 # int | Workspace ID
+    account_id = 10 # int | The account whose transactions the file lists
+    date_from = 'Thu Jan 01 00:00:00 UTC 2026' # date | First day (YYYY-MM-DD), as in GET /api/transaction/list: a whole day in the X-Timezone zone; without date_to the period is open at its end. (optional)
+    date_to = 'Sat Jan 31 00:00:00 UTC 2026' # date | Last day (YYYY-MM-DD), inclusive, as in GET /api/transaction/list; without date_from the period is open at its start. (optional)
+    x_timezone = 'Europe/Kyiv' # str | IANA timezone name: the zone of the date_from/date_to days, of the row dates and of the generation time printed in the file. Absent or invalid: UTC. (optional)
+    counterparty = '101_205' # str | Counterparty account IDs separated by underscore, as in GET /api/transaction/list. (optional)
+    amount_from = '100.00' # str | Min amount on this account's side, inclusive, as in GET /api/transaction/list. (optional)
+    amount_to = '5000.00' # str | Max amount on this account's side, inclusive, as in GET /api/transaction/list. (optional)
+    comment = 'Supplies' # str | Case-insensitive substring of the comment, as in GET /api/transaction/list. (optional)
+    label_ids = '1_5' # str | Label IDs separated by underscore, as in GET /api/transaction/list. (optional)
+    api = 'api_example' # str | API-source filter, as in GET /api/transaction/list. (optional)
+    simplified = False # bool | The simplified layout, as the option of the same name of the web export. (optional) (default to False)
+    inverted = False # bool | The inverted view of amounts and balances, as the option of the same name of the web export. (optional) (default to False)
+    hide_future = False # bool | Leave out future-dated transactions; they then do not count against the row limit. (optional) (default to False)
+    include_notes = False # bool | Include notes. Default: notes are left out. (optional) (default to False)
+
+    try:
+        # Export an account's transactions as PDF
+        api_response = api_instance.export_transactions_pdf(workspace_id, account_id, date_from=date_from, date_to=date_to, x_timezone=x_timezone, counterparty=counterparty, amount_from=amount_from, amount_to=amount_to, comment=comment, label_ids=label_ids, api=api, simplified=simplified, inverted=inverted, hide_future=hide_future, include_notes=include_notes)
+        print("The response of TransactionApi->export_transactions_pdf:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling TransactionApi->export_transactions_pdf: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+ **account_id** | **int**| The account whose transactions the file lists | 
+ **date_from** | **date**| First day (YYYY-MM-DD), as in GET /api/transaction/list: a whole day in the X-Timezone zone; without date_to the period is open at its end. | [optional] 
+ **date_to** | **date**| Last day (YYYY-MM-DD), inclusive, as in GET /api/transaction/list; without date_from the period is open at its start. | [optional] 
+ **x_timezone** | **str**| IANA timezone name: the zone of the date_from/date_to days, of the row dates and of the generation time printed in the file. Absent or invalid: UTC. | [optional] 
+ **counterparty** | **str**| Counterparty account IDs separated by underscore, as in GET /api/transaction/list. | [optional] 
+ **amount_from** | **str**| Min amount on this account&#39;s side, inclusive, as in GET /api/transaction/list. | [optional] 
+ **amount_to** | **str**| Max amount on this account&#39;s side, inclusive, as in GET /api/transaction/list. | [optional] 
+ **comment** | **str**| Case-insensitive substring of the comment, as in GET /api/transaction/list. | [optional] 
+ **label_ids** | **str**| Label IDs separated by underscore, as in GET /api/transaction/list. | [optional] 
+ **api** | **str**| API-source filter, as in GET /api/transaction/list. | [optional] 
+ **simplified** | **bool**| The simplified layout, as the option of the same name of the web export. | [optional] [default to False]
+ **inverted** | **bool**| The inverted view of amounts and balances, as the option of the same name of the web export. | [optional] [default to False]
+ **hide_future** | **bool**| Leave out future-dated transactions; they then do not count against the row limit. | [optional] [default to False]
+ **include_notes** | **bool**| Include notes. Default: notes are left out. | [optional] [default to False]
+
+### Return type
+
+**bytearray**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/pdf, application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | The PDF, with its file name in Content-Disposition |  -  |
+**400** | Invalid parameter: a malformed date or amount, date_from after date_to, an unknown label or counterparty id, or a missing or malformed workspace_id, account_id or option. |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden — no access to the workspace (a connection token scoped to other workspaces included), or the role has no permission on account_id. |  -  |
+**404** | Workspace or account not found |  -  |
+**422** | More transactions match than one file may hold; narrow the period with date_from and date_to. No file is returned. |  -  |
+**500** | Server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
