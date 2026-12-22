@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.55.1 — 2026-12-22 — Supports API 0.232.1
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **POST /api/import/update-table: a wider search for a twin's original, and dust-only look-alikes name none** (BE-516, hand-shipped follow-up in API 0.232.1): an Etherscan or Tronscan import now looks for the known address a possible twin imitates in the period and in the wallet's transfers of the imported token and of ETH, USDT and USDC (on Tron: USDT and USDC) read from the explorer. When look-alike addresses moved dust only, all of them are marked `possible_twin`, and `twin_of` is null on them: a spoofed address is never named as an original. `twin_of` may therefore be null on a row whose `possible_twin` is true. In the client only the `possible_twin` and `twin_of` descriptions of `ImportStagedRow` change.
+- **POST /api/import/preview: known addresses read further back** (BE-516, hand-shipped follow-up in API 0.232.1): the known addresses a possible twin is checked against now include the counterparties of the wallet's transfers of the imported token before the period and of ETH, USDT and USDC (on Tron: USDT and USDC) up to the period's end, read from the explorer; before, only the counterparties of its transfers before the period. In the client only the `stat` description of `PreviewImport200ResponseData` changes.
+- Regenerated from the API 0.232.1 OpenAPI specification.
+
 ## 0.55.0 — 2026-12-22 — Supports API 0.232.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only; `ImportCreateResponseData` gains the required field `reconciliation_adjustment`).
