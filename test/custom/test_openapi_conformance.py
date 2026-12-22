@@ -112,6 +112,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # and the optional `warnings` (BE-518), for the API 0.217.0 reason. BE-517 changes the document's version only.
 # API 0.232.1: none new. updateImportTable, listed above, changes only descriptions of its `ImportStagedRow`. Left out:
 # previewImport, whose change is description-only (both BE-516, hand-shipped follow-up).
+# API 0.233.0: none new. Left out: createImport, whose body gains the optional, nullable `assert_closing_balance` and
+# whose answer gains the optional, nullable `closing_balance_comparison` (BE-519), for the API 0.217.0 reason; and
+# previewImport, whose change is description-only (BE-519).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -742,13 +745,14 @@ class TestOpenApiConformance(unittest.TestCase):
                 self.assertEqual([error["loc"] for error in refused.exception.errors()], [(field,)])
 
     def test_import_answer_reads_adjustment_and_warnings_as_models(self):
-        # API 0.232.0 (BE-518): createImport is left out of CHANGED_OPERATIONS, so its answer is read here.
+        # API 0.232.0 (BE-518), 0.233.0 (BE-519): createImport is left out of CHANGED_OPERATIONS, so its answer is read here.
         data = _example(self.document, self.document["components"]["schemas"]["ImportCreateResponse"]["properties"]["data"], 0, "examples")
         parsed = models.ImportCreateResponse.from_dict({"status": 200, "data": data}).data
         self.assertIsInstance(parsed.reconciliation_adjustment, models.ImportCreateResponseDataReconciliationAdjustment)
+        self.assertIsInstance(parsed.closing_balance_comparison, models.ImportCreateResponseDataClosingBalanceComparison)
         self.assertEqual([type(item) for item in parsed.warnings], [models.ImportCreateResponseDataWarningsInner])
-        sent = parsed.to_dict()
-        self.assertEqual((sent["reconciliation_adjustment"], sent["warnings"]), (data["reconciliation_adjustment"], data["warnings"]))
+        sent, read = parsed.to_dict(), ("reconciliation_adjustment", "warnings", "closing_balance_comparison")
+        self.assertEqual([sent[key] for key in read], [data[key] for key in read])
         none = models.ImportCreateResponse.from_dict({"status": 200, "data": dict(data, reconciliation_adjustment=None)}).data
         self.assertEqual(none.to_dict().get("reconciliation_adjustment", "dropped"), None)  # the null goes back out as null
 
@@ -835,7 +839,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.232.1", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.233.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

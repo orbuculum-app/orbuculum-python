@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.56.0 — 2026-12-22 — Supports API 0.233.0
+
+**Behaviour change** (POST /api/import/create no longer asserts a closing balance typed at preview unless the caller asks; the client gains the optional `assert_closing_balance` and `closing_balance_comparison`, nothing is removed or made required).
+
+- **POST /api/import/create: `assert_closing_balance` and `closing_balance_comparison`** (BE-519): `CreateImportRequest` gains the optional, nullable boolean `assert_closing_balance` (default false). Without it, a closing balance typed at preview (`closing_balance` / `closing_balance_at`) is only compared: no assertion note and no «Unreconciled difference» posting is written for it. `ImportCreateResponseData` gains the optional, nullable `closing_balance_comparison`, the new model `ImportCreateResponseDataClosingBalanceComparison` with `closing_balance`, `closing_balance_at`, `book_balance`, `difference` (the closing balance minus the book balance) and the nullable `currency_code`, all required; null when no typed balance was compared or the role may not see the account's balance. Send true only after the person has agreed to post the difference. Repeating the request with the same `import_key` and `assert_closing_balance: true` asserts, once, the typed balance an earlier create of the import compared; when no earlier create compared one, it answers 400 "No transactions to import". A closing balance read from the statement's balance column is asserted with or without the field. `reconciliation_adjustment` is null when the typed balance was only compared. The 200 and 400 descriptions and the `status` description of `ImportCreateResponse` change too.
+- **POST /api/import/preview: `closing_balance_at`** (BE-519), description only: a date-only value means the end of that day in the request timezone, but never later than the moment of the preview.
+- Regenerated from the API 0.233.0 OpenAPI specification.
+
 ## 0.55.1 — 2026-12-22 — Supports API 0.232.1
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).
