@@ -106,6 +106,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.229.0: none new. Left out: previewImport (BE-507) and updateImportTable (BE-514), whose changes are
 # description-only.
 # API 0.230.0: updateImportTable, whose answer's `transactions` items become `ImportStagedRow` (BE-511).
+# API 0.231.0: none new. updateImportTable, listed above, gains `twin_of` in its `ImportStagedRow` (BE-516). Left out:
+# previewImport, whose change is description-only (BE-516).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -718,6 +720,18 @@ class TestOpenApiConformance(unittest.TestCase):
                 found += loose(getattr(models, name), schema)
         self.assertEqual(found, [])
 
+    def test_staged_row_without_twin_of_reads_as_none(self):
+        # An update-table row from an API before 0.231.0 has no `twin_of` (BE-516): it parses, the field None.
+        # A row built by hand without it is refused for that field alone: the document requires it.
+        schema = self.document["components"]["schemas"]["ImportStagedRow"]
+        self.assertIn("twin_of", schema["required"])
+        row = _example(self.document, schema, 0, "examples")
+        del row["twin_of"]
+        self.assertIsNone(models.ImportStagedRow.from_dict(row).twin_of)
+        with self.assertRaises(ValidationError) as refused:
+            models.ImportStagedRow(**row)
+        self.assertEqual([error["loc"] for error in refused.exception.errors()], [("twin_of",)])
+
     def test_deprecated_properties_are_read_through_snake_case_twins(self):
         # BE-307: a camelCase read property is `deprecated` beside its snake_case twin of the same
         # value. Both take one Python name, so the generator reads the document without the
@@ -801,7 +815,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.230.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.231.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

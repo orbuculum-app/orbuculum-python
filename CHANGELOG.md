@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.54.0 — 2026-12-22 — Supports API 0.231.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only; `ImportStagedRow` gains the required field `twin_of`).
+
+- **POST /api/import/update-table: `twin_of` on staged rows, and a wider possible-twin rule** (BE-516): `ImportStagedRow` gains the required, nullable string `twin_of`, the known address a `possible_twin` row imitates, lower-case for 0x addresses, and null otherwise. Constructing `ImportStagedRow` by hand now requires `twin_of`; an answer from an older API whose staged row lacks the key still parses, with `twin_of` None. A behaviour change: `possible_twin` now marks a counterparty address that differs from a known address but shares at least its first three characters after the `0x` or `T` lead and at least its last four characters with it, one rule for Etherscan and Tronscan; before, it took the first four and the last four. The known addresses are an associated counterparty, the wallet itself, the counterparties of the wallet's earlier transfers read from the explorer, and the address that first sent or received a non-dust amount. In the client the `possible_twin` description of `ImportStagedRow` changes too.
+- **POST /api/import/preview: twin warnings follow the new rule** (BE-516), a behaviour change: the `stat.stat_list` warning row counting rows from a possible twin address uses the rule above, now also against the counterparties of the wallet's transfers before the period read from the explorer; when those earlier transfers could not be read, a new warning row says that the rows were checked against this period only. In the client only the `stat` description of `PreviewImport200ResponseData` changes.
+- Regenerated from the API 0.231.0 OpenAPI specification.
+
 ## 0.53.0 — 2026-12-21 — Supports API 0.230.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only; a staged row of POST /api/import/update-table is now a typed model, not a dict).
