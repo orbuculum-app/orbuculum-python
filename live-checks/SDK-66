@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+# live-check: SDK-66
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.55.0, as the lane published it to PyPI, supports API 0.232.0 (__api_supported__ == __api_version__ == "0.232.0"), keeps the default host https://orbuculum.app, and its ImportCreateResponseData carries BE-518's required, nullable reconciliation_adjustment (Optional[ImportCreateResponseDataReconciliationAdjustment], no default; transaction_id, amount, currency_code) and the optional warnings (a list of ImportCreateResponseDataWarningsInner: code, message); it judges the published client against the document, never live import answers; exit 75 while 0.55.0 is not on PyPI.
+# result: the published client is compared with the OpenAPI document the recipient (orbuculum-mcp, through the production backend) talks to, https://orbuculum.app/swagger/json: its info.version must be 0.232.0 or later, and the /api/import/create answer's data (components.schemas.ImportCreateResponse) must require reconciliation_adjustment, declare it a nullable object with at least transaction_id, amount and currency_code, and declare warnings an array of objects with at least code and message (a superset check); any difference exits 1.
+# asserts:
+# live-check-broken: live-checks/SDK-66 - SDK66_CLIENT_TREE=%tree%
+# Read-only: HTTP GETs of PyPI's JSON for 0.55.0, of its wheel (read in memory, checked against PyPI's sha256, never installed or
+# written) and of the production backend's public OpenAPI document. Nothing is imported from the client; its sources are parsed.
+# SDK66_CLIENT_TREE (the broken target only) reads the client from a source tree instead of PyPI: the base tree's 0.54.0
+# client supports 0.231.0 and its ImportCreateResponseData lacks reconciliation_adjustment, so it exits 1 before any network read.
+# A model file the client lacks is a red finding naming the file, never a blind probe.
+# A run with no verdict within DEADLINE (100 s) exits 75 with one `deadline:` line naming the URL in flight.
+# The client is held to the pinned 0.232.0 shape (the field names and annotations below); the live document only to
+# info.version >= 0.232.0 and to declaring at least these fields (a superset check), so a later backend release inside the
+# window does not read red. It never calls the API: a green says nothing about live import answers parsing.
+# `# asserts:` is empty: the live verdict reads the immutable PyPI release 0.55.0, never a file of this repository.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.55.0"
+API = "0.232.0"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK66_CLIENT_TREE"
+TIMEOUT = 40
+DEADLINE = 100  # the whole run's bound in seconds, under the header's timeout: 120; TIMEOUT bounds one socket operation
+USER_AGENT = "orbuculum-live-check"
+DEFAULT_HOST = "https://orbuculum.app"
+CONFIG_FILE = "orbuculum_client/configuration.py"
+MODELS_DIR = "orbuculum_client/models/"
+DATA_FILE = MODELS_DIR + "import_create_response_data.py"
+DATA_CLASS = "ImportCreateResponseData"
+ADJUSTMENT_FIELD = "reconciliation_adjustment"
+ADJUSTMENT_CLASS = "ImportCreateResponseDataReconciliationAdjustment"
+ADJUSTMENT_TYPE = "Optional[%s]" % ADJUSTMENT_CLASS
+ADJUSTMENT_FILE = MODELS_DIR + "import_create_response_data_reconciliation_adjustment.py"
+ADJUSTMENT_FIELDS = ("transaction_id", "amount", "currency_code")
+WARNINGS_FIELD = "warnings"
+WARNINGS_CLASS = "ImportCreateResponseDataWarningsInner"
+WARNINGS_TYPE = "Optional[List[%s]]" % WARNINGS_CLASS
+WARNINGS_FILE = MODELS_DIR + "import_create_response_data_warnings_inner.py"
+WARNINGS_FIELDS = ("code", "message")
+# JSON path in the live document.
+DATA_PATH = ("components", "schemas", "ImportCreateResponse", "properties", "data")
+# The URL being fetched (None until the first fetch), and the lock whose holder writes the run's one verdict line.
+in_flight = None
+verdict_lock = threading.Lock()
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    global in_flight
+    in_flight = url
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def model_class(read, name, class_name):
+    """Return (the class's ast node, None) or (None, the problem): a missing file or class is a problem, never blind."""
+    source = read(name)
+    if source is None:
+        return None, "%s is missing" % name
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return node, None
+    return None, "%s defines no class %s" % (name, class_name)
+
+
+def class_properties(node):
+    """Return the class's __properties as a set of names, or None when it has none."""
+    for item in node.body:
+        if (isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+                and item.target.id.endswith("__properties") and item.value is not None):
+            return {c.value for c in ast.walk(item.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+    return None
+
+
+def field(node, name):
+    """Return (the unparsed annotation, whether the field has a default) of the class's field, or (None, None)."""
+    for item in node.body:
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.target.id == name:
+            value = item.value
+            if value is None:
+                return ast.unparse(item.annotation), False
+            if isinstance(value, ast.Call) and ast.unparse(value.func) == "Field":
+                has_default = any(k.arg in ("default", "default_factory") for k in value.keywords) or bool(value.args)
+                return ast.unparse(item.annotation), has_default
+            return ast.unparse(item.annotation), True
+    return None, None
+
+
+def judge_model(read, problems, name, class_name, fields):
+    """Append the problems of a model whose __properties must equal `fields`; return its ast node or None."""
+    node, problem = model_class(read, name, class_name)
+    if problem:
+        problems.append(problem)
+        return None
+    properties = class_properties(node)
+    if properties is None:
+        problems.append("%s.%s has no __properties" % (name, class_name))
+    elif properties != set(fields):
+        problems.append("%s.__properties are %s, not %s" % (class_name, sorted(properties), sorted(fields)))
+    return node
+
+
+def judge_client(read):
+    """Return the problems of the client against the pinned 0.232.0 shape."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    config = read(CONFIG_FILE)
+    if config is None or DEFAULT_HOST not in config:
+        problems.append("%s does not carry the default host %s" % (CONFIG_FILE, DEFAULT_HOST))
+    node, problem = model_class(read, DATA_FILE, DATA_CLASS)
+    if problem:
+        problems.append(problem)
+    else:
+        properties = class_properties(node) or set()
+        for name, expected, required in ((ADJUSTMENT_FIELD, ADJUSTMENT_TYPE, True), (WARNINGS_FIELD, WARNINGS_TYPE, False)):
+            annotation, has_default = field(node, name)
+            if annotation is None or name not in properties:
+                problems.append("%s has no field %s" % (DATA_CLASS, name))
+                continue
+            if annotation != expected:
+                problems.append("%s.%s is %s, not %s" % (DATA_CLASS, name, annotation, expected))
+            if required and has_default:
+                problems.append("%s.%s has a default: the document requires it" % (DATA_CLASS, name))
+            if not required and not has_default:
+                problems.append("%s.%s has no default: the document leaves it optional" % (DATA_CLASS, name))
+    judge_model(read, problems, ADJUSTMENT_FILE, ADJUSTMENT_CLASS, ADJUSTMENT_FIELDS)
+    judge_model(read, problems, WARNINGS_FILE, WARNINGS_CLASS, WARNINGS_FIELDS)
+    return problems
+
+
+def pointer(spec, path):
+    node = spec
+    for key in path:
+        node = node.get(key) if isinstance(node, dict) else None
+    return node
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document: info.version >= API and BE-518's two fields (a superset check)."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    data = pointer(spec, DATA_PATH)
+    properties = data.get("properties") if isinstance(data, dict) else None
+    if not isinstance(properties, dict):
+        problems.append("the recipient's document has no %s/properties" % "/".join(DATA_PATH))
+    else:
+        if ADJUSTMENT_FIELD not in (data.get("required") or ()):
+            problems.append("the recipient's ImportCreateResponse.data does not require %s" % ADJUSTMENT_FIELD)
+        adjustment = properties.get(ADJUSTMENT_FIELD)
+        if not isinstance(adjustment, dict) or adjustment.get("nullable") is not True or adjustment.get("type") != "object":
+            problems.append("the recipient's %s is %s, not a nullable object" % (ADJUSTMENT_FIELD, json.dumps(adjustment)[:200]))
+        else:
+            missing = [n for n in ADJUSTMENT_FIELDS if n not in (adjustment.get("properties") or {})]
+            if missing:
+                problems.append("the recipient's %s lacks %s" % (ADJUSTMENT_FIELD, ", ".join(missing)))
+        warnings = properties.get(WARNINGS_FIELD)
+        items = warnings.get("items") if isinstance(warnings, dict) and warnings.get("type") == "array" else None
+        if not isinstance(items, dict):
+            problems.append("the recipient's %s is %s, not an array of objects" % (WARNINGS_FIELD, json.dumps(warnings)[:200]))
+        else:
+            missing = [n for n in WARNINGS_FIELDS if n not in (items.get("properties") or {})]
+            if missing:
+                problems.append("the recipient's %s items lack %s" % (WARNINGS_FIELD, ", ".join(missing)))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, ("the recipient's API %s >= %s, its import/create data requires the nullable object %s (%s) and declares "
+               "%s, an array of {%s}") % (live, API, ADJUSTMENT_FIELD, ", ".join(ADJUSTMENT_FIELDS), WARNINGS_FIELD,
+                                         ", ".join(WARNINGS_FIELDS))
+
+
+def deadline():
+    """Write the deadline's one line and end the run with 75, unless main() already holds the verdict."""
+    if not verdict_lock.acquire(blocking=False):
+        return
+    what = "fetching %s" % in_flight if in_flight else "no fetch started"
+    sys.stdout.write(("deadline: no verdict within %s s (%s)" % (DEADLINE, what))[:1900] + "\n")
+    sys.stdout.flush()
+    os._exit(75)
+
+
+def say(line):
+    """Print main()'s one verdict line; the lock is never released, so the watchdog cannot add a second one."""
+    verdict_lock.acquire()
+    print(line[:1900])
+
+
+def main():
+    watchdog = threading.Timer(DEADLINE, deadline)
+    watchdog.daemon = True
+    watchdog.start()
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems = judge_client(read)
+        if problems:
+            say("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        say(v.message)
+        return v.code
+    except (OSError, ValueError, KeyError, SyntaxError, zipfile.BadZipFile) as e:
+        say("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = ("%s: __version__ %s, __api_supported__ == __api_version__ == %s, default host %s, %s.%s is %s with no "
+                    "default (%s: %s), %s.%s is %s (%s: %s); %s") % (
+            source, VERSION, API, DEFAULT_HOST, DATA_CLASS, ADJUSTMENT_FIELD, ADJUSTMENT_TYPE, ADJUSTMENT_CLASS,
+            ", ".join(ADJUSTMENT_FIELDS), DATA_CLASS, WARNINGS_FIELD, WARNINGS_TYPE, WARNINGS_CLASS, ", ".join(WARNINGS_FIELDS),
+            evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    say(evidence)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

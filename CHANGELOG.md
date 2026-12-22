@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.55.0 — 2026-12-22 — Supports API 0.232.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only; `ImportCreateResponseData` gains the required field `reconciliation_adjustment`).
+
+- **POST /api/import/create: `reconciliation_adjustment` and `warnings`** (BE-518): `ImportCreateResponseData` gains the required, nullable `reconciliation_adjustment`, the new model `ImportCreateResponseDataReconciliationAdjustment` with `transaction_id`, `amount` (a decimal string at the account currency's precision: the closing balance minus the book balance, positive posted into the account) and the nullable `currency_code`, all required: the «Unreconciled difference» adjustment that carries the statement's closing-balance difference after the import; null when the statement asserts no closing balance, closes to the cent, the adjustment is withheld, or the role may not see the account's balance. It also gains the optional `warnings`, a list of the new model `ImportCreateResponseDataWarningsInner` (`code`, the enum `reconciliation_adjustment_posted`, and `message`, which names the adjustment in words), absent when there are none. Constructing `ImportCreateResponseData` by hand now requires `reconciliation_adjustment`; an answer from an older API that lacks the key still parses, with `reconciliation_adjustment` None. The `status` description of `ImportCreateResponse` changes too. No posting changes: the adjustment was posted before, and is now named in the answer.
+- Regenerated from the API 0.232.0 OpenAPI specification.
+
 ## 0.54.0 — 2026-12-22 — Supports API 0.231.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only; `ImportStagedRow` gains the required field `twin_of`).

@@ -108,6 +108,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.230.0: updateImportTable, whose answer's `transactions` items become `ImportStagedRow` (BE-511).
 # API 0.231.0: none new. updateImportTable, listed above, gains `twin_of` in its `ImportStagedRow` (BE-516). Left out:
 # previewImport, whose change is description-only (BE-516).
+# API 0.232.0: none new. Left out: createImport, whose answer gains the required, nullable `reconciliation_adjustment`
+# and the optional `warnings` (BE-518), for the API 0.217.0 reason. BE-517 changes the document's version only.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -720,17 +722,33 @@ class TestOpenApiConformance(unittest.TestCase):
                 found += loose(getattr(models, name), schema)
         self.assertEqual(found, [])
 
-    def test_staged_row_without_twin_of_reads_as_none(self):
-        # An update-table row from an API before 0.231.0 has no `twin_of` (BE-516): it parses, the field None.
-        # A row built by hand without it is refused for that field alone: the document requires it.
-        schema = self.document["components"]["schemas"]["ImportStagedRow"]
-        self.assertIn("twin_of", schema["required"])
-        row = _example(self.document, schema, 0, "examples")
-        del row["twin_of"]
-        self.assertIsNone(models.ImportStagedRow.from_dict(row).twin_of)
-        with self.assertRaises(ValidationError) as refused:
-            models.ImportStagedRow(**row)
-        self.assertEqual([error["loc"] for error in refused.exception.errors()], [("twin_of",)])
+    def test_body_without_new_required_nullable_field_reads_as_none(self):
+        # A body from an API before the field's release lacks it: it parses, the field None.
+        # A body built by hand without it is refused for that field alone: the document requires it.
+        schemas = self.document["components"]["schemas"]
+        for model, schema, field in (
+            (models.ImportStagedRow, schemas["ImportStagedRow"], "twin_of"),  # API 0.231.0, update-table row (BE-516)
+            (models.ImportCreateResponseData, schemas["ImportCreateResponse"]["properties"]["data"], "reconciliation_adjustment"),  # API 0.232.0, import/create (BE-518)
+        ):
+            with self.subTest(model=model.__name__, field=field):
+                self.assertIn(field, schema["required"])
+                row = _example(self.document, schema, 0, "examples")
+                del row[field]
+                self.assertIsNone(getattr(model.from_dict(row), field))
+                with self.assertRaises(ValidationError) as refused:
+                    model(**row)
+                self.assertEqual([error["loc"] for error in refused.exception.errors()], [(field,)])
+
+    def test_import_answer_reads_adjustment_and_warnings_as_models(self):
+        # API 0.232.0 (BE-518): createImport is left out of CHANGED_OPERATIONS, so its answer is read here.
+        data = _example(self.document, self.document["components"]["schemas"]["ImportCreateResponse"]["properties"]["data"], 0, "examples")
+        parsed = models.ImportCreateResponse.from_dict({"status": 200, "data": data}).data
+        self.assertIsInstance(parsed.reconciliation_adjustment, models.ImportCreateResponseDataReconciliationAdjustment)
+        self.assertEqual([type(item) for item in parsed.warnings], [models.ImportCreateResponseDataWarningsInner])
+        sent = parsed.to_dict()
+        self.assertEqual((sent["reconciliation_adjustment"], sent["warnings"]), (data["reconciliation_adjustment"], data["warnings"]))
+        none = models.ImportCreateResponse.from_dict({"status": 200, "data": dict(data, reconciliation_adjustment=None)}).data
+        self.assertEqual(none.to_dict().get("reconciliation_adjustment", "dropped"), None)  # the null goes back out as null
 
     def test_deprecated_properties_are_read_through_snake_case_twins(self):
         # BE-307: a camelCase read property is `deprecated` beside its snake_case twin of the same
@@ -815,7 +833,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.231.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.232.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

@@ -15,6 +15,8 @@ Name | Type | Description | Notes
 **rows_with_possible_duplicates** | [**List[ImportCreateResponseDataRowsWithPossibleDuplicatesInner]**](ImportCreateResponseDataRowsWithPossibleDuplicatesInner.md) | Inserted rows with a source id that may duplicate unkeyed transactions (same money account, side and amount, dates within 1 day). Absent when there are none. | [optional] 
 **date_from** | **str** |  | [optional] 
 **date_to** | **str** |  | [optional] 
+**reconciliation_adjustment** | [**ImportCreateResponseDataReconciliationAdjustment**](ImportCreateResponseDataReconciliationAdjustment.md) |  | 
+**warnings** | [**List[ImportCreateResponseDataWarningsInner]**](ImportCreateResponseDataWarningsInner.md) | Non-blocking: names the adjustment posted for the statement&#39;s closing-balance difference. Absent when there are none. | [optional] 
 
 ## Example
 
