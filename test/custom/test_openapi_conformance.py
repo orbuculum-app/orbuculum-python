@@ -110,6 +110,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # previewImport, whose change is description-only (BE-516).
 # API 0.232.0: none new. Left out: createImport, whose answer gains the required, nullable `reconciliation_adjustment`
 # and the optional `warnings` (BE-518), for the API 0.217.0 reason. BE-517 changes the document's version only.
+# API 0.232.1: none new. updateImportTable, listed above, changes only descriptions of its `ImportStagedRow`. Left out:
+# previewImport, whose change is description-only (both BE-516, hand-shipped follow-up).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -833,7 +835,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.232.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.232.1", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
