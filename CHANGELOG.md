@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.57.0 — 2026-12-22 — Supports API 0.235.0
+
+**Additive** (no breaking changes).
+
+- **GET /api/transaction/export-pdf: `TransactionApi.export_transactions_pdf`** (BE-524): new method, with its `_with_http_info` and `_without_preload_content` variants, authorised with the bearer token (`bearerAuth`). It returns the bytes of the same per-account transaction PDF that the web route GET /account/export-pdf produces. `workspace_id` and `account_id` are required. The optional filters work as in GET /api/transaction/list: `date_from` and `date_to` (whole days in the `X-Timezone` zone), `counterparty` and `label_ids` (ids separated by underscore), `amount_from`, `amount_to`, `comment` and `api` (`only` / `hide`). The other optional parameters are `x_timezone` (header `X-Timezone`, an IANA zone name, UTC when absent or invalid) and the flags `simplified`, `inverted`, `hide_future` and `include_notes` (notes are left out unless it is true). One file holds at most 1000 past and 1000 future transactions; when more match, the answer is 422 `ErrorResponse422` and no file.
+- **GET /account/export-pdf** (BE-524), description only: the `TransactionApi.export_account_transactions_pdf` docstring now points bearer-token callers to GET /api/transaction/export-pdf (`export_transactions_pdf`), which returns the same file.
+- Regenerated from the API 0.235.0 OpenAPI specification.
+
 ## 0.56.1 — 2026-12-22 — Supports API 0.234.0
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).

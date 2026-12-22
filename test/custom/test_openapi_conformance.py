@@ -116,6 +116,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # whose answer gains the optional, nullable `closing_balance_comparison` (BE-519), for the API 0.217.0 reason; and
 # previewImport, whose change is description-only (BE-519).
 # API 0.234.0: none new. Left out: previewImport, whose change is description-only (BE-522).
+# API 0.235.0: none new. Left out: exportTransactionsPdf, new (BE-524), which has no JSON request body and whose 2xx
+# answer is application/pdf, not a JSON body to round-trip; and exportAccountTransactionsPdf, whose change is
+# description-only (BE-524).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -840,7 +843,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.234.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.235.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
