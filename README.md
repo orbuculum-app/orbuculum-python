@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.58.0
-- **Supported API Version**: 0.236.0
+- **Client Version**: 0.59.0
+- **Supported API Version**: 0.238.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -232,6 +232,10 @@ Class | Method | HTTP request | Description
 *AuthenticationApi* | [**reset_password**](docs/AuthenticationApi.md#reset_password) | **POST** /api/auth/reset-password | Reset password using token from email
 *AuthenticationApi* | [**session_refresh**](docs/AuthenticationApi.md#session_refresh) | **POST** /api/auth/session/refresh | Renew a long session
 *AuthenticationApi* | [**session_revoke**](docs/AuthenticationApi.md#session_revoke) | **POST** /api/auth/session/revoke | Revoke a long session
+*BotConversationApi* | [**append_bot_turn**](docs/BotConversationApi.md#append_bot_turn) | **POST** /api/bot-conversation/append | Append a turn to a bot conversation
+*BotConversationApi* | [**delete_bot_conversation**](docs/BotConversationApi.md#delete_bot_conversation) | **POST** /api/bot-conversation/delete | Delete a bot conversation
+*BotConversationApi* | [**get_bot_conversation**](docs/BotConversationApi.md#get_bot_conversation) | **GET** /api/bot-conversation/get | Read a bot conversation
+*BotConversationApi* | [**get_bot_usage**](docs/BotConversationApi.md#get_bot_usage) | **GET** /api/bot-conversation/usage | The user&#39;s bot usage totals per UTC day and model
 *ChangeSetApi* | [**commit_change_set**](docs/ChangeSetApi.md#commit_change_set) | **POST** /api/change-set/commit | Commit an open change set
 *ChangeSetApi* | [**get_change_set**](docs/ChangeSetApi.md#get_change_set) | **GET** /api/change-set/get | Read a change set with its items
 *ChangeSetApi* | [**open_change_set**](docs/ChangeSetApi.md#open_change_set) | **POST** /api/change-set/open | Open an explicit change set
@@ -440,6 +444,7 @@ Class | Method | HTTP request | Description
  - [AppContextResponseDataWorkspace](docs/AppContextResponseDataWorkspace.md)
  - [AppContextResponseDataWorkspaceLinksInner](docs/AppContextResponseDataWorkspaceLinksInner.md)
  - [AppContextResponseDataWorkspaceProjectsInner](docs/AppContextResponseDataWorkspaceProjectsInner.md)
+ - [AppendBotTurn201Response](docs/AppendBotTurn201Response.md)
  - [BalanceUpdate](docs/BalanceUpdate.md)
  - [BalancesReportResponse](docs/BalancesReportResponse.md)
  - [BalancesReportResponseData](docs/BalancesReportResponseData.md)
@@ -455,6 +460,13 @@ Class | Method | HTTP request | Description
  - [BalancesReportResponseDataPeriodsInnerDebitCategoriesInnerAccountsInnerAccount](docs/BalancesReportResponseDataPeriodsInnerDebitCategoriesInnerAccountsInnerAccount.md)
  - [BalancesReportResponseDataPeriodsInnerDebitFinancialActivity](docs/BalancesReportResponseDataPeriodsInnerDebitFinancialActivity.md)
  - [BalancesReportResponseDataPeriodsInnerPeriod](docs/BalancesReportResponseDataPeriodsInnerPeriod.md)
+ - [BotTurn](docs/BotTurn.md)
+ - [BotTurnAppendRequest](docs/BotTurnAppendRequest.md)
+ - [BotTurnAppendRequestToolCallsInner](docs/BotTurnAppendRequestToolCallsInner.md)
+ - [BotTurnAppendRequestUsage](docs/BotTurnAppendRequestUsage.md)
+ - [BotTurnToolCallsInner](docs/BotTurnToolCallsInner.md)
+ - [BotTurnUsage](docs/BotTurnUsage.md)
+ - [BotUsageDay](docs/BotUsageDay.md)
  - [CancelImport200Response](docs/CancelImport200Response.md)
  - [CancelImport200ResponseData](docs/CancelImport200ResponseData.md)
  - [CancelImportRequest](docs/CancelImportRequest.md)
@@ -564,6 +576,9 @@ Class | Method | HTTP request | Description
  - [CustomTableOrderBy](docs/CustomTableOrderBy.md)
  - [CustomValue](docs/CustomValue.md)
  - [DeleteAccountRequest](docs/DeleteAccountRequest.md)
+ - [DeleteBotConversation200Response](docs/DeleteBotConversation200Response.md)
+ - [DeleteBotConversation200ResponseData](docs/DeleteBotConversation200ResponseData.md)
+ - [DeleteBotConversationRequest](docs/DeleteBotConversationRequest.md)
  - [DeleteConnection200Response](docs/DeleteConnection200Response.md)
  - [DeleteConnection200ResponseData](docs/DeleteConnection200ResponseData.md)
  - [DeleteConnectionRequest](docs/DeleteConnectionRequest.md)
@@ -628,6 +643,10 @@ Class | Method | HTTP request | Description
  - [GetAccountResponseData](docs/GetAccountResponseData.md)
  - [GetAppContext401Response](docs/GetAppContext401Response.md)
  - [GetAppContext403Response](docs/GetAppContext403Response.md)
+ - [GetBotConversation200Response](docs/GetBotConversation200Response.md)
+ - [GetBotConversation200ResponseData](docs/GetBotConversation200ResponseData.md)
+ - [GetBotUsage200Response](docs/GetBotUsage200Response.md)
+ - [GetBotUsage200ResponseData](docs/GetBotUsage200ResponseData.md)
  - [GetCustomTablesResponse](docs/GetCustomTablesResponse.md)
  - [GetEntities200Response](docs/GetEntities200Response.md)
  - [GetEntities200ResponseData](docs/GetEntities200ResponseData.md)
@@ -1024,16 +1043,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.58.0
-print(orbuculum_client.__api_version__)    # API version: 0.236.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.236.0
+print(orbuculum_client.__version__)        # Client version: 0.59.0
+print(orbuculum_client.__api_version__)    # API version: 0.238.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.238.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.58.0 → 0.58.1): Bug fixes, documentation updates
-- **MINOR** (0.58.1 → 0.59.0): New features, backward-compatible
-- **MAJOR** (0.59.0 → 1.0.0): Breaking changes
+- **PATCH** (0.59.0 → 0.59.1): Bug fixes, documentation updates
+- **MINOR** (0.59.1 → 0.60.0): New features, backward-compatible
+- **MAJOR** (0.60.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

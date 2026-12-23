@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+# live-check: SDK-72
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.59.0, as the lane published it to PyPI, supports API 0.238.0 (__api_supported__ == __api_version__ == "0.238.0"), keeps the default host https://orbuculum.app, carries BotConversationApi with append_bot_turn, get_bot_conversation, delete_bot_conversation and get_bot_usage, the models BotTurn, BotTurnAppendRequest and BotUsageDay with their pinned fields and the botServerKey auth setting (BE-525), and gives create_open_question, close_open_question and set_transaction_needs_review the optional x_orbuculum_change_set (BE-526); exit 75 while 0.59.0 is not on PyPI.
+# result: the published client is compared with the OpenAPI document the recipient (orbuculum-mcp, through the production backend) talks to, https://orbuculum.app/swagger/json: its info.version must be 0.238.0 or later, it must declare the four /api/bot-conversation operations under their operationIds, the three Bot schemas with at least the pinned properties, the apiKey scheme botServerKey on header X-Orbuculum-Bot-Key, and the ChangeSetHeader parameter on the three BE-526 operations (a superset check); any difference exits 1.
+# asserts:
+# live-check-broken: live-checks/SDK-72 - SDK72_CLIENT_TREE=%tree%
+# Read-only: HTTP GETs of PyPI's JSON for 0.59.0, of its wheel (read in memory, checked against PyPI's sha256, never installed or
+# written) and of the production backend's public OpenAPI document. Nothing is imported from the client; its sources are parsed.
+# SDK72_CLIENT_TREE (the broken target only) reads the client from a source tree instead of PyPI: the base tree's 0.58.0
+# client supports 0.236.0 and has no BotConversationApi, so it exits 1 before any network read.
+# A file the client lacks is a red finding naming the file, never a blind probe.
+# A run with no verdict within DEADLINE (100 s) exits 75 with one `deadline:` line naming the URL in flight.
+# The client is held to the pinned 0.238.0 text (the fields, methods and parameters below); the live document only to
+# info.version >= 0.238.0 and to declaring at least what the client is held to (a superset check), so a later backend release
+# inside the window does not read red. It never calls the API: a green says nothing about live answers parsing.
+# `# asserts:` is empty: the live verdict reads the immutable PyPI release 0.59.0, never a file of this repository.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.59.0"
+API = "0.238.0"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK72_CLIENT_TREE"
+TIMEOUT = 40
+DEADLINE = 100  # the whole run's bound in seconds, under the header's timeout: 120; TIMEOUT bounds one socket operation
+USER_AGENT = "orbuculum-live-check"
+DEFAULT_HOST = "https://orbuculum.app"
+CONFIG_FILE = "orbuculum_client/configuration.py"
+BOT_SCHEME = "botServerKey"
+BOT_HEADER = "X-Orbuculum-Bot-Key"
+CHANGE_SET_PARAMETER = "x_orbuculum_change_set"
+CHANGE_SET_REF = {"$ref": "#/components/parameters/ChangeSetHeader"}
+# BE-525: the new API class, its methods and the operations they call.
+BOT_API_FILE = "orbuculum_client/api/bot_conversation_api.py"
+BOT_API_CLASS = "BotConversationApi"
+BOT_OPERATIONS = (
+    ("append_bot_turn", "/api/bot-conversation/append", "post", "appendBotTurn"),
+    ("get_bot_conversation", "/api/bot-conversation/get", "get", "getBotConversation"),
+    ("delete_bot_conversation", "/api/bot-conversation/delete", "post", "deleteBotConversation"),
+    ("get_bot_usage", "/api/bot-conversation/usage", "get", "getBotUsage"),
+)
+# BE-525: the new component models and their properties in the API 0.238.0 document.
+BOT_MODELS = (
+    ("BotTurn", "orbuculum_client/models/bot_turn.py", (
+        "id", "conversation_id", "user_id", "channel", "message_id", "role", "text", "tool_calls", "change_set_id", "model",
+        "effort", "usage", "latency_ms", "outcome", "error", "policy_version", "created_at")),
+    ("BotTurnAppendRequest", "orbuculum_client/models/bot_turn_append_request.py", (
+        "workspace_id", "conversation_id", "channel", "role", "message_id", "text", "tool_calls", "change_set_id", "model",
+        "effort", "usage", "latency_ms", "outcome", "error", "policy_version")),
+    ("BotUsageDay", "orbuculum_client/models/bot_usage_day.py", (
+        "day", "model", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")),
+)
+# BE-526: the methods that gain the optional change-set header, and their operations.
+CHANGE_SET_METHODS = (
+    ("orbuculum_client/api/open_question_api.py", "OpenQuestionApi", "create_open_question", "/api/open-question/create"),
+    ("orbuculum_client/api/open_question_api.py", "OpenQuestionApi", "close_open_question", "/api/open-question/close"),
+    ("orbuculum_client/api/transaction_api.py", "TransactionApi", "set_transaction_needs_review", "/api/transaction/set-needs-review"),
+)
+# The URL being fetched (None until the first fetch), and the lock whose holder writes the run's one verdict line.
+in_flight = None
+verdict_lock = threading.Lock()
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    global in_flight
+    in_flight = url
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def find_class(read, name, class_name):
+    """Return (the class's ast node, None) or (None, the problem): a missing file or class is a problem, never blind."""
+    source = read(name)
+    if source is None:
+        return None, "%s is missing" % name
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return node, None
+    return None, "%s defines no class %s" % (name, class_name)
+
+
+def class_properties(node):
+    """Return the class's __properties as a set of names, or None when it has none."""
+    for item in node.body:
+        if (isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+                and item.target.id.endswith("__properties") and item.value is not None):
+            return {c.value for c in ast.walk(item.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+    return None
+
+
+def method_arguments(node, method):
+    """Return {argument name: has a default} of the class's method, or None when the class has no such method."""
+    for item in node.body:
+        if isinstance(item, ast.FunctionDef) and item.name == method:
+            arguments = item.args.args + item.args.kwonlyargs
+            positional = item.args.args
+            defaulted = {a.arg for a in positional[len(positional) - len(item.args.defaults):]} if item.args.defaults else set()
+            defaulted |= {a.arg for a, d in zip(item.args.kwonlyargs, item.args.kw_defaults) if d is not None}
+            return {a.arg: a.arg in defaulted for a in arguments}
+    return None
+
+
+def judge_client(read):
+    """Return the problems of the client against the pinned 0.238.0 shape."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    config = read(CONFIG_FILE)
+    if config is None or DEFAULT_HOST not in config:
+        problems.append("%s does not carry the default host %s" % (CONFIG_FILE, DEFAULT_HOST))
+    if config is not None and ("'%s' in self.api_key" % BOT_SCHEME not in config or "'%s'" % BOT_HEADER not in config):
+        problems.append("%s has no %s auth setting on header %s" % (CONFIG_FILE, BOT_SCHEME, BOT_HEADER))
+    node, problem = find_class(read, BOT_API_FILE, BOT_API_CLASS)
+    if problem:
+        problems.append(problem)
+    else:
+        missing = [method for method, _, _, _ in BOT_OPERATIONS if method_arguments(node, method) is None]
+        if missing:
+            problems.append("%s lacks %s" % (BOT_API_CLASS, ", ".join(missing)))
+    for model, path, fields in BOT_MODELS:
+        node, problem = find_class(read, path, model)
+        if problem:
+            problems.append(problem)
+            continue
+        properties = class_properties(node)
+        if properties is None:
+            problems.append("%s.%s has no __properties" % (path, model))
+        elif properties != set(fields):
+            problems.append("%s.__properties differ from the %d fields (missing %s; extra %s)" % (
+                model, len(fields), ", ".join(sorted(set(fields) - properties)) or "none",
+                ", ".join(sorted(properties - set(fields))) or "none"))
+    for path, class_name, method, _ in CHANGE_SET_METHODS:
+        node, problem = find_class(read, path, class_name)
+        if problem:
+            problems.append(problem)
+            continue
+        arguments = method_arguments(node, method)
+        if arguments is None:
+            problems.append("%s has no %s" % (class_name, method))
+        elif arguments.get(CHANGE_SET_PARAMETER) is not True:
+            problems.append("%s.%s has no optional %s" % (class_name, method, CHANGE_SET_PARAMETER))
+    return problems
+
+
+def pointer(spec, path):
+    node = spec
+    for key in path:
+        node = node.get(key) if isinstance(node, dict) else None
+    return node
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document, a superset check of what the client is held to."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    for _, path, method, operation_id in BOT_OPERATIONS:
+        found = pointer(spec, ("paths", path, method, "operationId"))
+        if found != operation_id:
+            problems.append("the recipient's %s %s is %r, not %s" % (method.upper(), path, found, operation_id))
+    for model, _, fields in BOT_MODELS:
+        properties = pointer(spec, ("components", "schemas", model, "properties"))
+        if not isinstance(properties, dict):
+            problems.append("the recipient's document has no components/schemas/%s/properties" % model)
+            continue
+        missing = [name for name in fields if name not in properties]
+        if missing:
+            problems.append("the recipient's %s lacks %s" % (model, ", ".join(missing)))
+    scheme = pointer(spec, ("components", "securitySchemes", BOT_SCHEME))
+    if not isinstance(scheme, dict) or (scheme.get("type"), scheme.get("in"), scheme.get("name")) != ("apiKey", "header", BOT_HEADER):
+        problems.append("the recipient's %s is %s, not an apiKey on header %s" % (BOT_SCHEME, json.dumps(scheme)[:200], BOT_HEADER))
+    for _, _, _, path in CHANGE_SET_METHODS:
+        parameters = pointer(spec, ("paths", path, "post", "parameters"))
+        if not isinstance(parameters, list) or CHANGE_SET_REF not in parameters:
+            problems.append("the recipient's POST %s does not take %s" % (path, CHANGE_SET_REF["$ref"]))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, ("the recipient's API %s >= %s declares the 4 bot-conversation operations, BotTurn, BotTurnAppendRequest and "
+               "BotUsageDay with the pinned fields, %s on header %s, and ChangeSetHeader on the 3 BE-526 operations") % (
+        live, API, BOT_SCHEME, BOT_HEADER)
+
+
+def deadline():
+    """Write the deadline's one line and end the run with 75, unless main() already holds the verdict."""
+    if not verdict_lock.acquire(blocking=False):
+        return
+    what = "fetching %s" % in_flight if in_flight else "no fetch started"
+    sys.stdout.write(("deadline: no verdict within %s s (%s)" % (DEADLINE, what))[:1900] + "\n")
+    sys.stdout.flush()
+    os._exit(75)
+
+
+def say(line):
+    """Print main()'s one verdict line; the lock is never released, so the watchdog cannot add a second one."""
+    verdict_lock.acquire()
+    print(line[:1900])
+
+
+def main():
+    watchdog = threading.Timer(DEADLINE, deadline)
+    watchdog.daemon = True
+    watchdog.start()
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems = judge_client(read)
+        if problems:
+            say("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        say(v.message)
+        return v.code
+    except (OSError, ValueError, KeyError, SyntaxError, zipfile.BadZipFile) as e:
+        say("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = ("%s: __version__ %s, __api_supported__ == __api_version__ == %s, default host %s, %s with its 4 methods, "
+                    "the 3 Bot models with their fields, the %s auth setting (BE-525), and an optional %s on the 3 BE-526 "
+                    "methods; %s") % (source, VERSION, API, DEFAULT_HOST, BOT_API_CLASS, BOT_SCHEME, CHANGE_SET_PARAMETER, evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    say(evidence)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
