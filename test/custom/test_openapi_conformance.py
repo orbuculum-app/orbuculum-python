@@ -121,6 +121,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # description-only (BE-524).
 # API 0.236.0: none new. updateImportTable, listed above, gains `possible_duplicate_of` in its `ImportStagedRow` (BE-523).
 # Left out: previewImport, whose change is description-only (BE-523).
+# API 0.237.0: none new. Left out: createOpenQuestion, closeOpenQuestion and setTransactionNeedsReview, which gain the
+# optional `X-Orbuculum-Change-Set` header and 409/422 answers, their bodies unchanged (BE-526).
+# API 0.238.0: the bot conversation operations (BE-525).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -152,6 +155,10 @@ CHANGED_OPERATIONS = (
     "deleteEtherscanKey",
     "updateAccount",
     "updateImportTable",
+    "appendBotTurn",
+    "getBotConversation",
+    "deleteBotConversation",
+    "getBotUsage",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -846,7 +853,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.236.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.238.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
@@ -1016,6 +1023,53 @@ class TestOpenApiConformance(unittest.TestCase):
                 api, _ = self._api(documented[name])
                 self.assertTrue(hasattr(api, _snake(name)), "no %s.%s" % (api.__name__, _snake(name)))
                 self.assertTrue(any(code.startswith("2") for code in documented[name]["responses"]))
+
+    def test_change_set_header_is_sent_only_when_given(self):
+        # BE-526 (API 0.237.0): the three review-mark operations take the documented header as an optional
+        # argument after their body, so existing calls keep working, and send it only when given.
+        client = orbuculum_client.ApiClient(orbuculum_client.Configuration(host="https://api.example.com"))
+        header = "X-Orbuculum-Change-Set"
+        documented = {op["operationId"]: op for _, _, op in self.operations}
+        for name in ("createOpenQuestion", "closeOpenQuestion", "setTransactionNeedsReview"):
+            operation = documented[name]
+            self.assertIn(header, [p["name"] for p in operation.get("parameters", [])])
+            api, _ = self._api(operation)
+            arguments, _ = self._arguments(operation, "examples")
+            call = getattr(api(client), _snake(operation["operationId"]) + "_without_preload_content")
+            signature = list(inspect.signature(call).parameters)
+            bodies = [name for name, value in arguments.items() if isinstance(value, BaseModel)]
+            for given in (7, None):
+                with self.subTest(operation=operation["operationId"], given=given), mock.patch.object(client, "call_api") as call_api:
+                    self.assertIsNone(inspect.signature(call).parameters["x_orbuculum_change_set"].default)
+                    self.assertTrue(all(signature.index(body) < signature.index("x_orbuculum_change_set") for body in bodies))
+                    call(**arguments, **({} if given is None else {"x_orbuculum_change_set": given}))
+                    sent = call_api.call_args.args[2]
+                    if given is None:
+                        self.assertNotIn(header, sent)
+                    else:
+                        self.assertEqual(str(sent.get(header)), "7")
+
+    def test_bot_server_key_is_sent_where_the_document_asks_for_it(self):
+        # BE-525 (API 0.238.0): botServerKey goes out under its documented header beside the bearer
+        # token, and only on the operations whose security names it.
+        scheme = self.document["components"]["securitySchemes"]["botServerKey"]
+        configuration = orbuculum_client.Configuration(
+            host="https://api.example.com", access_token="synthetic-access-token", api_key={"botServerKey": "synthetic-bot-key"},
+        )
+        expected = {"type": "api_key", "in": scheme["in"], "key": scheme["name"], "value": "synthetic-bot-key"}
+        self.assertEqual(configuration.auth_settings().get("botServerKey"), expected)
+        client = orbuculum_client.ApiClient(configuration)
+        bot = [op for _, _, op in self.operations if op["tags"][0] == "BotConversation"]
+        wants = {op["operationId"]: any("botServerKey" in r for r in op.get("security", [])) for op in bot}
+        self.assertTrue(wants.get("appendBotTurn"), "appendBotTurn's security does not name botServerKey")
+        for operation in bot:
+            api, _ = self._api(operation)
+            arguments, _ = self._arguments(operation, "examples")
+            with self.subTest(operation=operation["operationId"]), mock.patch.object(client, "call_api") as call_api:
+                getattr(api(client), _snake(operation["operationId"]) + "_without_preload_content")(**arguments)
+                sent = call_api.call_args.args[2]
+                self.assertEqual(sent.get("Authorization"), "Bearer synthetic-access-token")
+                self.assertEqual(sent.get(scheme["name"]), "synthetic-bot-key" if wants[operation["operationId"]] else None)
 
     def test_recorded_auth_bodies_come_back_whole(self):
         operations = {operation["operationId"]: operation for _, _, operation in self.operations}

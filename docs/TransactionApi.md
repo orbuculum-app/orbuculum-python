@@ -1628,11 +1628,11 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **set_transaction_needs_review**
-> SetTransactionNeedsReview200Response set_transaction_needs_review(set_transaction_needs_review_request)
+> SetTransactionNeedsReview200Response set_transaction_needs_review(set_transaction_needs_review_request, x_orbuculum_change_set=x_orbuculum_change_set)
 
 Set or clear the needs_review mark of a transaction
 
-True marks the transaction by hand (the mark survives closing its questions); false clears it (linked questions stay open). Requires edit permission on the transaction.
+True marks the transaction by hand (the mark survives closing its questions); false clears it (linked questions stay open). Requires edit permission on the transaction. With X-Orbuculum-Change-Set the mark is recorded in that change set, and undoing the set returns it to its value before the set; open questions are not changed by the undo. In a proposed set the mark is not stored. Without the header the mark is recorded in another change set, and an undo of a set that wrote this transaction is then refused with 409.
 
 ### Example
 
@@ -1666,10 +1666,11 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = orbuculum_client.TransactionApi(api_client)
     set_transaction_needs_review_request = orbuculum_client.SetTransactionNeedsReviewRequest() # SetTransactionNeedsReviewRequest | 
+    x_orbuculum_change_set = 56 # int | Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. A write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with `verification` (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as `data.verification`. I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit's verdict without committing. I3 (in a reconciliation set, one that contains or references an assertion note or an import session, an income or expense posting not sourced by an import is refused). (optional)
 
     try:
         # Set or clear the needs_review mark of a transaction
-        api_response = api_instance.set_transaction_needs_review(set_transaction_needs_review_request)
+        api_response = api_instance.set_transaction_needs_review(set_transaction_needs_review_request, x_orbuculum_change_set=x_orbuculum_change_set)
         print("The response of TransactionApi->set_transaction_needs_review:\n")
         pprint(api_response)
     except Exception as e:
@@ -1684,6 +1685,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **set_transaction_needs_review_request** | [**SetTransactionNeedsReviewRequest**](SetTransactionNeedsReviewRequest.md)|  | 
+ **x_orbuculum_change_set** | **int**| Id of an explicit change set opened with POST /api/change-set/open. The request&#39;s writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode&#x3D;propose, every write of the request is rolled back and the response is 200 with data &#x3D; the ChangeSet (items with before/after) instead of the endpoint&#39;s usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. A write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with &#x60;verification&#x60; (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as &#x60;data.verification&#x60;. I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit&#39;s verdict without committing. I3 (in a reconciliation set, one that contains or references an assertion note or an import session, an income or expense posting not sourced by an import is refused). | [optional] 
 
 ### Return type
 
@@ -1703,11 +1705,13 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | The mark as stored after the write |  -  |
-**400** | Malformed JSON; transaction_id not a positive integer; needs_review missing or not a boolean |  -  |
+**400** | Malformed JSON; transaction_id not a positive integer; needs_review missing or not a boolean; X-Orbuculum-Change-Set not a positive integer |  -  |
 **401** | Unauthorized |  -  |
 **403** | No access to this workspace, or no permission to edit the transaction |  -  |
-**404** | Transaction not found |  -  |
+**404** | Transaction or the change set named in X-Orbuculum-Change-Set not found |  -  |
 **405** | Method not allowed |  -  |
+**409** | The change set named in X-Orbuculum-Change-Set does not accept writes or is not open; the mark is unchanged |  -  |
+**422** | Rejected by the ledger verifier: the request wrote into the open change set named in X-Orbuculum-Change-Set and an invariant failed over the transaction it marked or cleared (I7: a set opened outside the web interface may not change a transaction last written in it); the mark is unchanged. The body carries verification, as X-Orbuculum-Change-Set describes |  -  |
 **500** | Server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
