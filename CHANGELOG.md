@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.58.0 — 2026-12-23 — Supports API 0.236.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only; `ImportStagedRow` gains the required field `possible_duplicate_of`).
+
+- **POST /api/import/update-table: `possible_duplicate_of` on staged rows** (BE-523): `ImportStagedRow` gains the required, nullable integer `possible_duplicate_of`, the id of the book posting the row nearly matches (same side of the account, date up to 3 days and amount up to two units of the account currency's last decimal away). It is set at preview only, under `check_duplicated`, and kept through edits; such a row is staged with `is_deleted` true (send `is_deleted` `'false'` to select it again), and the value can also be the `matched_transaction_id` of another row. It is null on every other row. Constructing `ImportStagedRow` by hand now requires `possible_duplicate_of`; an answer from an older API whose staged row lacks the key still parses, with `possible_duplicate_of` None.
+- **POST /api/import/preview: a near-duplicate step under `check_duplicated`** (BE-523), a behaviour change: after the exact, fuzzy and group matching, every row still selected that nearly matches a book posting is left unselected (`is_deleted` true) and names that posting in `possible_duplicate_of`; one posting serves at most one row, and exact and fuzzy results are never changed. `stat.stat_list` gains a warning row counting those rows; when a posting it names is also the match of another row, its message adds a sentence with the number of such rows. The peg warning's count is now the rows selected for import (it was the rows ready for processing). In the client only the `check_duplicated` descriptions (the `preview_import` parameter and `PreviewImportRequest1`) and the `stat` description of `PreviewImport200ResponseData` change.
+- Regenerated from the API 0.236.0 OpenAPI specification.
+
 ## 0.57.0 — 2026-12-22 — Supports API 0.235.0
 
 **Additive** (no breaking changes).

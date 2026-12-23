@@ -119,6 +119,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.235.0: none new. Left out: exportTransactionsPdf, new (BE-524), which has no JSON request body and whose 2xx
 # answer is application/pdf, not a JSON body to round-trip; and exportAccountTransactionsPdf, whose change is
 # description-only (BE-524).
+# API 0.236.0: none new. updateImportTable, listed above, gains `possible_duplicate_of` in its `ImportStagedRow` (BE-523).
+# Left out: previewImport, whose change is description-only (BE-523).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -737,6 +739,7 @@ class TestOpenApiConformance(unittest.TestCase):
         schemas = self.document["components"]["schemas"]
         for model, schema, field in (
             (models.ImportStagedRow, schemas["ImportStagedRow"], "twin_of"),  # API 0.231.0, update-table row (BE-516)
+            (models.ImportStagedRow, schemas["ImportStagedRow"], "possible_duplicate_of"),  # API 0.236.0, update-table row (BE-523)
             (models.ImportCreateResponseData, schemas["ImportCreateResponse"]["properties"]["data"], "reconciliation_adjustment"),  # API 0.232.0, import/create (BE-518)
         ):
             with self.subTest(model=model.__name__, field=field):
@@ -843,7 +846,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.235.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.236.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

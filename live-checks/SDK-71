@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+# live-check: SDK-71
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.58.0, as the lane published it to PyPI, supports API 0.236.0 (__api_supported__ == __api_version__ == "0.236.0"), keeps the default host https://orbuculum.app, carries ImportStagedRow with its 33 fields, BE-523's possible_duplicate_of among them typed Optional[StrictInt], and types UpdateImportTable200ResponseData.transactions as a list of it; it judges the published client against the document, never live update-table rows; exit 75 while 0.58.0 is not on PyPI.
+# result: the published client is compared with the OpenAPI document the recipient (orbuculum-mcp, through the production backend) talks to, https://orbuculum.app/swagger/json: its info.version must be 0.236.0 or later, components.schemas.ImportStagedRow must declare at least the 33 fields, possible_duplicate_of among them a nullable integer listed in its required, and the /api/import/update-table 200 answer's data.transactions items must be {"$ref": "#/components/schemas/ImportStagedRow"} (a superset check); any difference exits 1.
+# asserts:
+# live-check-broken: live-checks/SDK-71 - SDK71_CLIENT_TREE=%tree%
+# Read-only: HTTP GETs of PyPI's JSON for 0.58.0, of its wheel (read in memory, checked against PyPI's sha256, never installed or
+# written) and of the production backend's public OpenAPI document. Nothing is imported from the client; its sources are parsed.
+# SDK71_CLIENT_TREE (the broken target only) reads the client from a source tree instead of PyPI: the base tree's 0.57.0
+# client supports 0.235.0 and its ImportStagedRow lacks possible_duplicate_of, so it exits 1 before any network read.
+# A model file the client lacks is a red finding naming the file, never a blind probe.
+# A run with no verdict within DEADLINE (100 s) exits 75 with one `deadline:` line naming the URL in flight.
+# The client is held to the pinned 0.236.0 text (STAGED_FIELDS, the possible_duplicate_of and transactions annotations); the
+# live document only to info.version >= 0.236.0, to declaring at least the 33 fields, possible_duplicate_of a required, nullable
+# integer, and to the $ref of the items (a superset check), so a later backend release inside the window does not read red.
+# It never calls the API: a green says nothing about live rows parsing.
+# `# asserts:` is empty: the live verdict reads the immutable PyPI release 0.58.0, never a file of this repository.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.58.0"
+API = "0.236.0"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK71_CLIENT_TREE"
+TIMEOUT = 40
+DEADLINE = 100  # the whole run's bound in seconds, under the header's timeout: 120; TIMEOUT bounds one socket operation
+USER_AGENT = "orbuculum-live-check"
+DEFAULT_HOST = "https://orbuculum.app"
+CONFIG_FILE = "orbuculum_client/configuration.py"
+MODELS_DIR = "orbuculum_client/models/"
+STAGED_FILE = MODELS_DIR + "import_staged_row.py"
+STAGED_CLASS = "ImportStagedRow"
+ROWS_FILE = MODELS_DIR + "update_import_table200_response_data.py"
+ROWS_CLASS = "UpdateImportTable200ResponseData"
+ROWS_TYPE = "List[ImportStagedRow]"
+ITEMS_REF = {"$ref": "#/components/schemas/ImportStagedRow"}
+# The 33 keys of a staged row in the API 0.236.0 document (BE-511, BE-516, BE-523), all required.
+STAGED_FIELDS = (
+    "id", "date", "comment", "counterparty_id", "label_id", "target_amount", "counterparty_amount", "balance_before", "hash",
+    "initial_data", "import_key", "is_imported", "is_deleted", "chunk_number", "role", "counterparty_hash", "is_duplicated",
+    "account_id", "key_ordinal", "source_row", "statement_balance", "chain_break", "matched_transaction_id", "match_level",
+    "matched_group_ids", "is_refund", "network_amount", "is_dust", "possible_twin", "twin_of", "possible_duplicate_of",
+    "amount_warning", "same_in_file_as",
+)
+# BE-523: the required, nullable integer possible_duplicate_of.
+NEAR_FIELD = "possible_duplicate_of"
+NEAR_TYPE = "Optional[StrictInt]"
+NEAR_SCHEMA = {"type": "integer", "nullable": True}
+# JSON paths in the live document.
+STAGED_PATH = ("components", "schemas", "ImportStagedRow")
+ITEMS_PATH = ("paths", "/api/import/update-table", "post", "responses", "200", "content", "application/json", "schema",
+              "properties", "data", "properties", "transactions", "items")
+# The URL being fetched (None until the first fetch), and the lock whose holder writes the run's one verdict line.
+in_flight = None
+verdict_lock = threading.Lock()
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    global in_flight
+    in_flight = url
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def model_class(read, name, class_name):
+    """Return (the class's ast node, None) or (None, the problem): a missing file or class is a problem, never blind."""
+    source = read(name)
+    if source is None:
+        return None, "%s is missing" % name
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return node, None
+    return None, "%s defines no class %s" % (name, class_name)
+
+
+def class_properties(node):
+    """Return the class's __properties as a set of names, or None when it has none."""
+    for item in node.body:
+        if (isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name)
+                and item.target.id.endswith("__properties") and item.value is not None):
+            return {c.value for c in ast.walk(item.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+    return None
+
+
+def field_annotation(node, field):
+    """Return the unparsed annotation of the class's field, or None when the class has no such field."""
+    for item in node.body:
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.target.id == field:
+            return ast.unparse(item.annotation)
+    return None
+
+
+def judge_client(read):
+    """Return (the problems of the client against the pinned 0.236.0 shape, the transactions annotation)."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"], None
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    config = read(CONFIG_FILE)
+    if config is None or DEFAULT_HOST not in config:
+        problems.append("%s does not carry the default host %s" % (CONFIG_FILE, DEFAULT_HOST))
+    node, problem = model_class(read, STAGED_FILE, STAGED_CLASS)
+    if problem:
+        problems.append(problem)
+    else:
+        properties = class_properties(node)
+        if properties is None:
+            problems.append("%s.%s has no __properties" % (STAGED_FILE, STAGED_CLASS))
+        elif properties != set(STAGED_FIELDS):
+            missing = sorted(set(STAGED_FIELDS) - properties)
+            extra = sorted(properties - set(STAGED_FIELDS))
+            problems.append("%s.__properties differ from the %d fields (missing %s; extra %s)" % (
+                STAGED_CLASS, len(STAGED_FIELDS), ", ".join(missing) or "none", ", ".join(extra) or "none"))
+        near = field_annotation(node, NEAR_FIELD)
+        if near is None:
+            problems.append("%s has no field %s" % (STAGED_CLASS, NEAR_FIELD))
+        elif near != NEAR_TYPE:
+            problems.append("%s.%s is %s, not %s" % (STAGED_CLASS, NEAR_FIELD, near, NEAR_TYPE))
+    annotation = None
+    node, problem = model_class(read, ROWS_FILE, ROWS_CLASS)
+    if problem:
+        problems.append(problem)
+    else:
+        annotation = field_annotation(node, "transactions")
+        if annotation is None:
+            problems.append("%s has no field transactions" % ROWS_CLASS)
+        elif ROWS_TYPE not in annotation:
+            problems.append("%s.transactions is %s, not a %s" % (ROWS_CLASS, annotation, ROWS_TYPE))
+    return problems, annotation
+
+
+def pointer(spec, path):
+    node = spec
+    for key in path:
+        node = node.get(key) if isinstance(node, dict) else None
+    return node
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document: info.version >= API, the 33 fields, possible_duplicate_of, the items' $ref."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    staged = pointer(spec, STAGED_PATH)
+    properties = staged.get("properties") if isinstance(staged, dict) else None
+    if not isinstance(properties, dict):
+        problems.append("the recipient's document has no %s/properties" % "/".join(STAGED_PATH))
+    else:
+        missing = [name for name in STAGED_FIELDS if name not in properties]
+        if missing:
+            problems.append("the recipient's ImportStagedRow lacks %s" % ", ".join(missing))
+        near = properties.get(NEAR_FIELD)
+        if NEAR_FIELD in properties and (not isinstance(near, dict) or any(near.get(k) != v for k, v in NEAR_SCHEMA.items())):
+            problems.append("the recipient's ImportStagedRow.%s is %s, not a nullable integer" % (NEAR_FIELD, json.dumps(near)[:200]))
+        required = staged.get("required")
+        if NEAR_FIELD in properties and (not isinstance(required, list) or NEAR_FIELD not in required):
+            problems.append("the recipient's ImportStagedRow does not list %s in its required" % NEAR_FIELD)
+    items = pointer(spec, ITEMS_PATH)
+    if items is None:
+        problems.append("the recipient's document has no %s" % "/".join(ITEMS_PATH))
+    elif items != ITEMS_REF:
+        problems.append("the recipient's update-table transactions items are %s, not %s" % (
+            json.dumps(items)[:200], json.dumps(ITEMS_REF)))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, ("the recipient's API %s >= %s, its ImportStagedRow declares the %d fields (%s a required, nullable integer) and its "
+               "update-table transactions items are %s") % (live, API, len(STAGED_FIELDS), NEAR_FIELD, json.dumps(ITEMS_REF))
+
+
+def deadline():
+    """Write the deadline's one line and end the run with 75, unless main() already holds the verdict."""
+    if not verdict_lock.acquire(blocking=False):
+        return
+    what = "fetching %s" % in_flight if in_flight else "no fetch started"
+    sys.stdout.write(("deadline: no verdict within %s s (%s)" % (DEADLINE, what))[:1900] + "\n")
+    sys.stdout.flush()
+    os._exit(75)
+
+
+def say(line):
+    """Print main()'s one verdict line; the lock is never released, so the watchdog cannot add a second one."""
+    verdict_lock.acquire()
+    print(line[:1900])
+
+
+def main():
+    watchdog = threading.Timer(DEADLINE, deadline)
+    watchdog.daemon = True
+    watchdog.start()
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems, annotation = judge_client(read)
+        if problems:
+            say("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        say(v.message)
+        return v.code
+    except (OSError, ValueError, KeyError, SyntaxError, zipfile.BadZipFile) as e:
+        say("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = ("%s: __version__ %s, __api_supported__ == __api_version__ == %s, default host %s, ImportStagedRow carries "
+                    "the %d fields, %s %s (BE-523), and %s.transactions is %s; %s") % (
+            source, VERSION, API, DEFAULT_HOST, len(STAGED_FIELDS), NEAR_FIELD, NEAR_TYPE, ROWS_CLASS, annotation, evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    say(evidence)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
