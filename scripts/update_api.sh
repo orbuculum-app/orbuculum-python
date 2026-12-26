@@ -161,8 +161,11 @@ echo -e "  Generating to temporary directory: ${TEMP_GEN_DIR}"
 # 7.15.0's python/model_generic.mustache (sha256 6c037c88...99ac) with its {{#isMap}} enum
 # validator extended: for a map whose values are arrays of an enum, the embedded template
 # tests each whole list against the enum set (TypeError: unhashable type: 'list'), while the
-# override tests every list item. Re-derive it from the embedded template whenever the
-# generator version changes.
+# override tests every list item. A second deviation (SDK-73): to_dict() keeps OpenAPI
+# `readOnly` properties, which the embedded template leaves out of to_dict(), to_json() and so
+# ApiClient.sanitize_for_serialization(); every property the document declares in an answer
+# reaches the caller whole (Account.is_system, BE-527, is the document's first `readOnly` one).
+# Re-derive it from the embedded template whenever the generator version changes.
 openapi-generator-cli generate \
     -i "${SPEC_FILE}" \
     -g python \

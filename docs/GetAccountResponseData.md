@@ -27,6 +27,7 @@ Name | Type | Description | Notes
 **has_transactions** | **bool** | Whether account has any transactions (single mode only) | [optional] 
 **initial_balance** | **str** | Initial balance amount (single mode only) | [optional] 
 **limited** | **bool** | Account limitation flag | [optional] 
+**is_system** | **bool** | True for a system account (the account or its entity is marked system): it is kept by the program, is not money the user holds and cannot be changed or deleted. | [optional] [readonly] 
 **tags** | **List[int]** | Array of account_group_id values | [optional] 
 
 ## Example

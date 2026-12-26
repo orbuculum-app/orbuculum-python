@@ -124,6 +124,7 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.237.0: none new. Left out: createOpenQuestion, closeOpenQuestion and setTransactionNeedsReview, which gain the
 # optional `X-Orbuculum-Change-Set` header and 409/422 answers, their bodies unchanged (BE-526).
 # API 0.238.0: the bot conversation operations (BE-525).
+# API 0.239.0: none new. getAccount, listed above, gains the read-only `is_system` in its answer's `Account` (BE-527).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -853,7 +854,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.238.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.239.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

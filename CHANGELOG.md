@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.60.0 — 2026-12-26 — Supports API 0.239.0
+
+**Additive** (no breaking changes).
+
+- **GET /api/account/get: `is_system` on `Account`** (BE-527): `AccountApi.get_account` answers, in both the single account and the list of accounts, the optional, read-only boolean `is_system`, true for a system account (the account or its entity is marked system): it is kept by the program, is not money the user holds and cannot be changed or deleted. It is the document's first `readOnly` property; the client's model template now keeps `readOnly` properties in `to_dict()` and `to_json()` (the generator's own template leaves them out), so `Account.to_dict()` and `ApiClient.sanitize_for_serialization()` carry `is_system` too.
+- Regenerated from the API 0.239.0 OpenAPI specification.
+
 ## 0.59.0 — 2026-12-23 — Supports API 0.238.0
 
 **Additive** (no breaking changes).
