@@ -30,6 +30,9 @@ setup.py
 # Custom tests - never overwrite
 test/custom/**
 
+# GitHub workflow - maintained by hand (fixed runner image)
+.github/workflows/python.yml
+
 # Obsolete CI files - GitHub project uses GitHub Actions only
 .gitlab-ci.yml
 .travis.yml
