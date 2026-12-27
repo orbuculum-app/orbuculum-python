@@ -125,6 +125,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # optional `X-Orbuculum-Change-Set` header and 409/422 answers, their bodies unchanged (BE-526).
 # API 0.238.0: the bot conversation operations (BE-525).
 # API 0.239.0: none new. getAccount, listed above, gains the read-only `is_system` in its answer's `Account` (BE-527).
+# API 0.240.0: the rule repeat and offer-count reads (BE-528). Left out: ruleOfferOutcome, new (BE-528): its body's
+# `value` is a oneOf of integer and boolean, a wrapper model that `_arguments` cannot build from a bare value in the
+# `required` case. Its answer's `RuleOffer` carries the same `value` as `RuleRepeat`. BE-529 changes no part of the document.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -160,6 +163,8 @@ CHANGED_OPERATIONS = (
     "getBotConversation",
     "deleteBotConversation",
     "getBotUsage",
+    "ruleRepeats",
+    "ruleOfferCounts",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -854,7 +859,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.239.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.240.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
@@ -1024,6 +1029,40 @@ class TestOpenApiConformance(unittest.TestCase):
                 api, _ = self._api(documented[name])
                 self.assertTrue(hasattr(api, _snake(name)), "no %s.%s" % (api.__name__, _snake(name)))
                 self.assertTrue(any(code.startswith("2") for code in documented[name]["responses"]))
+
+    def test_changed_operations_go_to_their_documented_path_and_verb(self):
+        # The round trips read the body sent and the answer parsed; this reads where the call went.
+        client = orbuculum_client.ApiClient(orbuculum_client.Configuration(host="https://api.example.com"))
+        for path, method, operation in self.operations:
+            if operation["operationId"] not in CHANGED_OPERATIONS:
+                continue
+            api, _ = self._api(operation)
+            arguments, _ = self._arguments(operation, "examples")
+            with self.subTest(operation=operation["operationId"]), mock.patch.object(client, "call_api") as call_api:
+                getattr(api(client), _snake(operation["operationId"]) + "_without_preload_content")(**arguments)
+                self.assertEqual((call_api.call_args.args[0], urlsplit(call_api.call_args.args[1]).path), (method.upper(), path))
+
+    def test_rule_values_travel_in_each_documented_form(self):
+        # BE-528 (API 0.240.0): `value` is an integer, a boolean (field done) or null (label_id). `_example` takes only
+        # the first member of a oneOf, so the round trips above carry the integer alone; JSON text tells true from 1.
+        documented = {op["operationId"]: op for _, _, op in self.operations}
+        for name, code, where in (("ruleRepeats", "200", ("repeats", 0)), ("ruleOfferOutcome", "201", ("offer",))):
+            operation = documented[name]
+            schema = operation["responses"][code]["content"]["application/json"]["schema"]
+            for value in (45, True, False, None):
+                arguments, body = self._arguments(operation, "examples")
+                answer = _example(self.document, schema, 0, "examples")
+                item = answer["data"]
+                for step in where:
+                    item = item[step]
+                item["value"] = value
+                for key in [key for key, given in arguments.items() if isinstance(given, BaseModel)]:
+                    body["value"] = value
+                    arguments[key] = type(arguments[key]).from_dict(body)
+                with self.subTest(operation=name, value=value):
+                    sent, returned = self._call(operation, int(code), answer, **arguments)
+                    self.assertEqual(json.dumps(returned, sort_keys=True), json.dumps(_utc_as_offset(answer), sort_keys=True))
+                    self.assertEqual(json.dumps(sent, sort_keys=True), json.dumps(body, sort_keys=True))
 
     def test_change_set_header_is_sent_only_when_given(self):
         # BE-526 (API 0.237.0): the three review-mark operations take the documented header as an optional
