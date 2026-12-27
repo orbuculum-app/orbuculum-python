@@ -128,6 +128,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.240.0: the rule repeat and offer-count reads (BE-528). Left out: ruleOfferOutcome, new (BE-528): its body's
 # `value` is a oneOf of integer and boolean, a wrapper model that `_arguments` cannot build from a bare value in the
 # `required` case. Its answer's `RuleOffer` carries the same `value` as `RuleRepeat`. BE-529 changes no part of the document.
+# API 0.240.1: none new. ruleRepeats, listed above: its `RuleRepeat` loses the field `done`, and its `value` is a nullable
+# integer, no longer a oneOf wrapper; `RuleOffer` and the ruleOfferOutcome body keep the oneOf (BE-528).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -859,7 +861,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.240.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.240.1", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
@@ -1043,13 +1045,15 @@ class TestOpenApiConformance(unittest.TestCase):
                 self.assertEqual((call_api.call_args.args[0], urlsplit(call_api.call_args.args[1]).path), (method.upper(), path))
 
     def test_rule_values_travel_in_each_documented_form(self):
-        # BE-528 (API 0.240.0): `value` is an integer, a boolean (field done) or null (label_id). `_example` takes only
-        # the first member of a oneOf, so the round trips above carry the integer alone; JSON text tells true from 1.
+        # BE-528: an offer's `value` is an integer, a boolean (field done) or null (label_id); a repeat's, since API
+        # 0.240.1, an integer or null. `_example` takes only the first member of a oneOf, so the round trips above carry
+        # the integer alone; JSON text tells true from 1.
         documented = {op["operationId"]: op for _, _, op in self.operations}
-        for name, code, where in (("ruleRepeats", "200", ("repeats", 0)), ("ruleOfferOutcome", "201", ("offer",))):
+        for name, code, where, values in (("ruleRepeats", "200", ("repeats", 0), (45, None)),
+                                          ("ruleOfferOutcome", "201", ("offer",), (45, True, False, None))):
             operation = documented[name]
             schema = operation["responses"][code]["content"]["application/json"]["schema"]
-            for value in (45, True, False, None):
+            for value in values:
                 arguments, body = self._arguments(operation, "examples")
                 answer = _example(self.document, schema, 0, "examples")
                 item = answer["data"]

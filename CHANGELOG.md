@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.62.0 — 2026-12-27 — Supports API 0.240.1
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only; `RuleRepeat.value` is a plain nullable integer, the model `RuleRepeatValue` is removed, and `RuleRepeat.field` no longer accepts `done`).
+
+- **GET /api/rule/repeats: a repeat is never a change of done, and only a person's own edits count** (BE-528): `RuleRepeat.field` loses the enum value `done` (it is now `sender_account_id`, `receiver_account_id` or `label_id`), and `RuleRepeat.value` is a nullable integer (`Optional[int]`): build it with a bare int or None, and read it as an int, no longer through `.actual_instance`. The wrapper model `RuleRepeatValue` (`orbuculum_client.models.rule_repeat_value`) is removed. `RuleOffer` and the POST /api/rule/offer-outcome request keep `done` and their oneOf wrapper (`RuleOfferValue`, `RuleOfferOutcomeRequestValue`). A behaviour change too: only the caller's own edits made in the web interface or through the bot count as corrections; edits by any other client (API, MCP, chatbot, import) do not, and a change of done is never a correction, because a planned record becoming completed is the payment itself. The descriptions of the operation and of `RuleRepeat` change with it.
+- Regenerated from the API 0.240.1 OpenAPI specification.
+
 ## 0.61.0 — 2026-12-27 — Supports API 0.240.0
 
 **Additive** (no breaking changes).

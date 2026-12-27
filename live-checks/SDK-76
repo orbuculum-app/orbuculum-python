@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+# live-check: SDK-76
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.62.0 as published on PyPI supports API 0.240.1 with BE-528's RuleRepeat (`value` Optional[StrictInt], RuleRepeatValue in neither __init__.py nor its own module, `field` without done while RuleOffer keeps it), and the live document is at 0.240.1 or later with that RuleRepeat shape.
+# asserts:
+# live-check-broken: live-checks/SDK-76 - SDK76_CLIENT_TREE=%tree%
+# `# asserts:` is empty: the verdict reads the immutable PyPI release 0.62.0 (its wheel, checked against PyPI's sha256),
+# never a file of this repository.
+# Read-only: HTTP GETs of PyPI's JSON for 0.62.0, of its wheel (read in memory, never installed, imported or written) and of
+# the production backend's public OpenAPI document. It never calls the API.
+# SDK76_CLIENT_TREE (the broken target) reads the client's files from a source tree instead of the wheel, before any network
+# read: the base tree's 0.61.0 client supports 0.240.0 and keeps RuleRepeatValue, so it exits 1 with no network read.
+# Exits: 0 the claim holds; 1 refuted (or a value missing: no wheel, no sha256, no numeric info.version, no RuleRepeat);
+# 75 not yet (PyPI 404 for 0.62.0, any HTTP, URL or timeout error, no verdict within DEADLINE); 2 blind (unexpected error).
+# The live document is held only to info.version >= 0.240.1 (integer tuples) and to the two RuleRepeat properties the client
+# relies on, never to an exact schema, so a later additive API reads green.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.62.0"
+API = "0.240.1"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK76_CLIENT_TREE"
+TIMEOUT = 40
+DEADLINE = 100  # the whole run's bound in seconds, under the header's timeout: 120; TIMEOUT bounds one socket operation
+USER_AGENT = "orbuculum-live-check"
+REPEAT_FILE = "orbuculum_client/models/rule_repeat.py"
+OFFER_FILE = "orbuculum_client/models/rule_offer.py"
+GONE_FILE = "orbuculum_client/models/rule_repeat_value.py"
+INIT_FILES = ("orbuculum_client/__init__.py", "orbuculum_client/models/__init__.py")
+GONE_NAMES = ("rule_repeat_value", "RuleRepeatValue")
+VALUE_TYPE = "Optional[StrictInt]"
+REPEAT_FIELDS = {"sender_account_id", "receiver_account_id", "label_id"}
+# The URL being fetched (None until the first fetch), and the lock whose holder writes the run's one verdict line.
+in_flight = None
+verdict_lock = threading.Lock()
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    global in_flight
+    in_flight = url
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def find_class(read, name, class_name):
+    """Return (the class's ast node, None) or (None, the problem): a missing file or class is a problem, never blind."""
+    source = read(name)
+    if source is None:
+        return None, "%s is missing" % name
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return node, None
+    return None, "%s defines no class %s" % (name, class_name)
+
+
+def enum_values(node, field):
+    """Return the string set of the enum validator `<field>_validate_enum` of a model class, or None without one."""
+    for item in node.body:
+        if isinstance(item, ast.FunctionDef) and item.name == "%s_validate_enum" % field:
+            for call in ast.walk(item):
+                if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "set" and call.args:
+                    return {c.value for c in ast.walk(call.args[0]) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
+    return None
+
+
+def render(node):
+    """Spell a type annotation as source text without spaces (ast.unparse is missing before Python 3.9)."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return "%s.%s" % (render(node.value), node.attr)
+    if isinstance(node, ast.Subscript):
+        inner = node.slice.value if type(node.slice).__name__ == "Index" else node.slice
+        return "%s[%s]" % (render(node.value), render(inner))
+    if isinstance(node, ast.Tuple):
+        return ",".join(render(e) for e in node.elts)
+    if isinstance(node, ast.Constant):
+        return repr(node.value)
+    return "<%s>" % type(node).__name__
+
+
+def annotation(node, field):
+    for item in node.body:
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.target.id == field:
+            return render(item.annotation)
+    return None
+
+
+def judge_client(read):
+    """Return the problems of the client against the pinned 0.240.1 shape."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    for name in INIT_FILES:
+        source = init if name == INIT_FILES[0] else read(name)
+        if source is None:
+            problems.append("%s is missing" % name)
+            continue
+        named = [gone for gone in GONE_NAMES if gone in source]
+        if named:
+            problems.append("%s still names %s" % (name, " and ".join(named)))
+    if read(GONE_FILE) is not None:
+        problems.append("%s is still in the client" % GONE_FILE)
+    node, problem = find_class(read, REPEAT_FILE, "RuleRepeat")
+    if problem:
+        problems.append(problem)
+    else:
+        value = annotation(node, "value")
+        if value != VALUE_TYPE:
+            problems.append("RuleRepeat.value is annotated %s, not %s" % (value, VALUE_TYPE))
+        fields = enum_values(node, "var_field")
+        if fields != REPEAT_FIELDS:
+            problems.append("RuleRepeat.field takes %s, not %s" % (sorted(fields or []), sorted(REPEAT_FIELDS)))
+    node, problem = find_class(read, OFFER_FILE, "RuleOffer")
+    if problem:
+        problems.append(problem)
+    elif "done" not in (enum_values(node, "var_field") or set()):
+        problems.append("RuleOffer.field no longer takes done")
+    return problems
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document: the RuleRepeat shape the client holds."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    schemas = (spec.get("components") or {}).get("schemas") if isinstance(spec.get("components"), dict) else None
+    schema = schemas.get("RuleRepeat") if isinstance(schemas, dict) else None
+    props = schema.get("properties") if isinstance(schema, dict) else None
+    if not isinstance(schema, dict):
+        problems.append("the recipient declares no RuleRepeat schema")
+    elif not isinstance(props, dict):
+        problems.append("the recipient's RuleRepeat has no properties")
+    else:
+        value = props.get("value") if isinstance(props.get("value"), dict) else {}
+        if value.get("type") != "integer" or "oneOf" in value:
+            problems.append("the recipient's RuleRepeat.value is %s, not an integer" % json.dumps(value)[:200])
+        enum = (props.get("field") or {}).get("enum") if isinstance(props.get("field"), dict) else None
+        if not isinstance(enum, list) or "done" in enum:
+            problems.append("the recipient's RuleRepeat.field enum is %r" % (enum,))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, "the recipient's API %s >= %s declares RuleRepeat.value an integer and no field done" % (live, API)
+
+
+def deadline():
+    """Write the deadline's one line and end the run with 75, unless main() already holds the verdict."""
+    if not verdict_lock.acquire(blocking=False):
+        return
+    what = "fetching %s" % in_flight if in_flight else "no fetch started"
+    sys.stdout.write(" ".join(("deadline: no verdict within %s s (%s)" % (DEADLINE, what)).split())[:1900] + "\n")
+    sys.stdout.flush()
+    os._exit(75)
+
+
+def say(line):
+    """Print main()'s one verdict line; the lock is never released, so the watchdog cannot add a second one."""
+    verdict_lock.acquire()
+    print(" ".join(line.split())[:1900])
+    sys.stdout.flush()
+
+
+def main():
+    watchdog = threading.Timer(DEADLINE, deadline)
+    watchdog.daemon = True
+    watchdog.start()
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems = judge_client(read)
+        if problems:
+            say("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        say(v.message)
+        return v.code
+    except Exception as e:  # anything unexpected is blind, never a refutation
+        say("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = ("%s: __version__ %s, __api_supported__ == __api_version__ == %s, RuleRepeat.value %s, "
+                    "RuleRepeatValue in neither __init__.py nor its own module, RuleRepeat.field without done, RuleOffer.field "
+                    "with it (BE-528); %s") % (source, VERSION, API, VALUE_TYPE, evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    say(evidence)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

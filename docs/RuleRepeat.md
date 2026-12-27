@@ -1,6 +1,6 @@
 # RuleRepeat
 
-The caller set the same field to the same value on two or more records that share an attribute: an account on the side the edits left unchanged, or the record's comment (compared without case and outer or repeated spaces). Only the caller's own edits count, from any channel; created records, edits in an undone change set and undo edits do not. Not returned when a later edit of the same attribute and field set another value, when the caller accepted or declined this attribute, field and value, when fewer than two records the caller may view still hold the value, or when one active rule visible to the caller already sets it on all of them.
+The caller set the same field to the same value on two or more records that share an attribute: an account on the side the edits left unchanged, or the record's comment (compared without case and outer or repeated spaces). Only the caller's own edits made in the web interface or through the bot count; edits by any other client, changes of done, created records, edits in an undone change set and undo edits do not. Not returned when a later edit of the same attribute and field set another value, when the caller accepted or declined this attribute, field and value, when fewer than two records the caller may view still hold the value, or when one active rule visible to the caller already sets it on all of them.
 
 ## Properties
 
@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **account_id** | **int** | The shared account when attribute_kind is account; null otherwise | 
 **comment** | **str** | The shared comment, normalised (lower case, outer spaces trimmed, inner runs of white space as one space), when attribute_kind is comment; null otherwise | 
 **var_field** | **str** | The corrected field, named as a rule action key | 
-**value** | [**RuleRepeatValue**](RuleRepeatValue.md) |  | 
+**value** | **int** | The common value after the edits: an account id for the account fields, a label id or null for label_id | 
 **transaction_ids** | **List[int]** | The records that still hold the value and that the caller may view, ascending; at least two | 
 
 ## Example
