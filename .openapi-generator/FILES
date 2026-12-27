@@ -495,7 +495,6 @@ docs/RuleOfferOutcomeRequest.md
 docs/RuleOfferOutcomeRequestValue.md
 docs/RuleOfferValue.md
 docs/RuleRepeat.md
-docs/RuleRepeatValue.md
 docs/RuleRepeats200Response.md
 docs/RuleRepeats200ResponseData.md
 docs/RuleStructured.md
@@ -1180,7 +1179,6 @@ orbuculum_client/models/rule_offer_outcome_request.py
 orbuculum_client/models/rule_offer_outcome_request_value.py
 orbuculum_client/models/rule_offer_value.py
 orbuculum_client/models/rule_repeat.py
-orbuculum_client/models/rule_repeat_value.py
 orbuculum_client/models/rule_repeats200_response.py
 orbuculum_client/models/rule_repeats200_response_data.py
 orbuculum_client/models/rule_structured.py
@@ -1849,7 +1847,6 @@ test/test_rule_offer_outcome_request.py
 test/test_rule_offer_outcome_request_value.py
 test/test_rule_offer_value.py
 test/test_rule_repeat.py
-test/test_rule_repeat_value.py
 test/test_rule_repeats200_response.py
 test/test_rule_repeats200_response_data.py
 test/test_rule_structured.py
