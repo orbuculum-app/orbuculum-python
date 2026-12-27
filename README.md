@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.60.0
-- **Supported API Version**: 0.239.0
+- **Client Version**: 0.61.0
+- **Supported API Version**: 0.240.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -323,6 +323,9 @@ Class | Method | HTTP request | Description
 *RuleApi* | [**list_rules**](docs/RuleApi.md#list_rules) | **GET** /api/rule/list | List the rules of the workspace
 *RuleApi* | [**remember_rule**](docs/RuleApi.md#remember_rule) | **POST** /api/rule/remember | Remember a rule as a draft
 *RuleApi* | [**retire_rule**](docs/RuleApi.md#retire_rule) | **POST** /api/rule/retire | Retire a rule
+*RuleApi* | [**rule_offer_counts**](docs/RuleApi.md#rule_offer_counts) | **GET** /api/rule/offer-counts | Counts of rule-offer outcomes
+*RuleApi* | [**rule_offer_outcome**](docs/RuleApi.md#rule_offer_outcome) | **POST** /api/rule/offer-outcome | Store the outcome of a rule offer
+*RuleApi* | [**rule_repeats**](docs/RuleApi.md#rule_repeats) | **GET** /api/rule/repeats | The caller&#39;s repeated corrections
 *RuleApi* | [**select_rules**](docs/RuleApi.md#select_rules) | **POST** /api/rule/select | Select the rules that apply to a turn
 *RuleApi* | [**update_rule**](docs/RuleApi.md#update_rule) | **POST** /api/rule/update | Edit a rule: add a new version
 *ScheduledTransactionApi* | [**create_scheduled_transaction**](docs/ScheduledTransactionApi.md#create_scheduled_transaction) | **POST** /api/scheduled-transaction/create | Create a new scheduled transaction
@@ -848,6 +851,18 @@ Class | Method | HTTP request | Description
  - [RetireRule200ResponseData](docs/RetireRule200ResponseData.md)
  - [RetireRuleRequest](docs/RetireRuleRequest.md)
  - [Rule](docs/Rule.md)
+ - [RuleOffer](docs/RuleOffer.md)
+ - [RuleOfferCounts200Response](docs/RuleOfferCounts200Response.md)
+ - [RuleOfferCounts200ResponseData](docs/RuleOfferCounts200ResponseData.md)
+ - [RuleOfferOutcome201Response](docs/RuleOfferOutcome201Response.md)
+ - [RuleOfferOutcome201ResponseData](docs/RuleOfferOutcome201ResponseData.md)
+ - [RuleOfferOutcomeRequest](docs/RuleOfferOutcomeRequest.md)
+ - [RuleOfferOutcomeRequestValue](docs/RuleOfferOutcomeRequestValue.md)
+ - [RuleOfferValue](docs/RuleOfferValue.md)
+ - [RuleRepeat](docs/RuleRepeat.md)
+ - [RuleRepeatValue](docs/RuleRepeatValue.md)
+ - [RuleRepeats200Response](docs/RuleRepeats200Response.md)
+ - [RuleRepeats200ResponseData](docs/RuleRepeats200ResponseData.md)
  - [RuleStructured](docs/RuleStructured.md)
  - [RuleStructuredScope](docs/RuleStructuredScope.md)
  - [RuleVersion](docs/RuleVersion.md)
@@ -1043,16 +1058,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.60.0
-print(orbuculum_client.__api_version__)    # API version: 0.239.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.239.0
+print(orbuculum_client.__version__)        # Client version: 0.61.0
+print(orbuculum_client.__api_version__)    # API version: 0.240.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.240.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.60.0 → 0.60.1): Bug fixes, documentation updates
-- **MINOR** (0.60.1 → 0.61.0): New features, backward-compatible
-- **MAJOR** (0.61.0 → 1.0.0): Breaking changes
+- **PATCH** (0.61.0 → 0.61.1): Bug fixes, documentation updates
+- **MINOR** (0.61.1 → 0.62.0): New features, backward-compatible
+- **MAJOR** (0.62.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.61.0 — 2026-12-27 — Supports API 0.240.0
+
+**Additive** (no breaking changes).
+
+- **GET /api/rule/repeats: new `RuleApi.rule_repeats`** (BE-528): `workspace_id` required; answers `repeats`, a list of the new model `RuleRepeat`, newest first: the corrections the caller made twice or more, the same `field` (`sender_account_id`, `receiver_account_id`, `label_id` or `done`) set to the same `value` on two or more records that share an attribute (`attribute_kind` `account`, with `account_id`, or `comment`, with the normalised `comment`), with the `transaction_ids` that still hold it. Only the caller's own edits count, from the change sets of any channel; a repeat is left out when a later edit set another value, when the caller accepted or declined it, when fewer than two records the caller may view still hold the value, or when an active rule visible to the caller already sets it on all of them. Authorised with the bearer token; only a member of the workspace reads it.
+- **POST /api/rule/offer-outcome: new `RuleApi.rule_offer_outcome`** (BE-528): appends one outcome (`offered`, `accepted` or `declined`) of an offer made to the caller from a repeat, with `workspace_id`, `attribute_kind`, `account_id` or `comment`, `field` and `value` in its inline request model; it answers 201 with the stored outcome, the new model `RuleOffer` (with its `id` and `created_at`). An accepted or declined outcome keeps that attribute, field and value out of the caller's repeats; `offered` excludes nothing. It answers 422 when a field is invalid, and nothing is stored. `value` is nullable and either an integer or a boolean, so in `RuleRepeat`, `RuleOffer` and the request it is a oneOf wrapper model: build it with the wrapper class or `from_dict`, never as a bare value in the constructor. Authorised with the bearer token; only a member of the workspace writes it.
+- **GET /api/rule/offer-counts: new `RuleApi.rule_offer_counts`** (BE-528): the numbers of `offered`, `accepted` and `declined` outcomes stored by POST /api/rule/offer-outcome, of one workspace with the optional `workspace_id`, else the total over all workspaces (`workspace_id` null). Authorised with the bearer token; system administrator only, with or without `workspace_id`, and 403 with a client connection token.
+- Regenerated from the API 0.240.0 OpenAPI specification.
+
 ## 0.60.0 — 2026-12-26 — Supports API 0.239.0
 
 **Additive** (no breaking changes).

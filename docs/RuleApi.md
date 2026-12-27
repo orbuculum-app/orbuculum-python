@@ -9,6 +9,9 @@ Method | HTTP request | Description
 [**list_rules**](RuleApi.md#list_rules) | **GET** /api/rule/list | List the rules of the workspace
 [**remember_rule**](RuleApi.md#remember_rule) | **POST** /api/rule/remember | Remember a rule as a draft
 [**retire_rule**](RuleApi.md#retire_rule) | **POST** /api/rule/retire | Retire a rule
+[**rule_offer_counts**](RuleApi.md#rule_offer_counts) | **GET** /api/rule/offer-counts | Counts of rule-offer outcomes
+[**rule_offer_outcome**](RuleApi.md#rule_offer_outcome) | **POST** /api/rule/offer-outcome | Store the outcome of a rule offer
+[**rule_repeats**](RuleApi.md#rule_repeats) | **GET** /api/rule/repeats | The caller&#39;s repeated corrections
 [**select_rules**](RuleApi.md#select_rules) | **POST** /api/rule/select | Select the rules that apply to a turn
 [**update_rule**](RuleApi.md#update_rule) | **POST** /api/rule/update | Edit a rule: add a new version
 
@@ -441,6 +444,260 @@ Name | Type | Description  | Notes
 **405** | Method not allowed |  -  |
 **409** | Rule is already retired |  -  |
 **500** | Internal server error; nothing changes |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **rule_offer_counts**
+> RuleOfferCounts200Response rule_offer_counts(workspace_id=workspace_id)
+
+Counts of rule-offer outcomes
+
+System administrator only (manageProjectsAndUsers), with or without workspace_id; membership of the workspace is not required. The numbers of offered, accepted and declined outcomes stored by POST /api/rule/offer-outcome: of one workspace with workspace_id (zeros when it has none), else the total over all workspaces. The share of accepted offers is accepted / offered.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.rule_offer_counts200_response import RuleOfferCounts200Response
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.RuleApi(api_client)
+    workspace_id = 7 # int | The workspace whose counts to read; without it, the total over all workspaces. System administrator only; membership is not required. (optional)
+
+    try:
+        # Counts of rule-offer outcomes
+        api_response = api_instance.rule_offer_counts(workspace_id=workspace_id)
+        print("The response of RuleApi->rule_offer_counts:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling RuleApi->rule_offer_counts: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| The workspace whose counts to read; without it, the total over all workspaces. System administrator only; membership is not required. | [optional] 
+
+### Return type
+
+[**RuleOfferCounts200Response**](RuleOfferCounts200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | The counts |  -  |
+**400** | workspace_id present but not a positive integer |  -  |
+**401** | Unauthorized |  -  |
+**403** | The caller is not the system administrator, with or without workspace_id; or: Not allowed with a client connection token |  -  |
+**404** | Workspace not found |  -  |
+**405** | Method not allowed |  -  |
+**500** | Database error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **rule_offer_outcome**
+> RuleOfferOutcome201Response rule_offer_outcome(rule_offer_outcome_request)
+
+Store the outcome of a rule offer
+
+Appends one outcome (offered, accepted, declined) of an offer made to the caller from a repeat, with its time, and counts it for the workspace. An accepted or declined outcome keeps that exact attribute, field and value out of the caller's repeats in every later conversation; another value for the same attribute stays offerable, and offered excludes nothing. A comment is stored normalised (lower case, outer spaces trimmed, inner runs of white space as one space).
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.rule_offer_outcome201_response import RuleOfferOutcome201Response
+from orbuculum_client.models.rule_offer_outcome_request import RuleOfferOutcomeRequest
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.RuleApi(api_client)
+    rule_offer_outcome_request = orbuculum_client.RuleOfferOutcomeRequest() # RuleOfferOutcomeRequest | 
+
+    try:
+        # Store the outcome of a rule offer
+        api_response = api_instance.rule_offer_outcome(rule_offer_outcome_request)
+        print("The response of RuleApi->rule_offer_outcome:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling RuleApi->rule_offer_outcome: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **rule_offer_outcome_request** | [**RuleOfferOutcomeRequest**](RuleOfferOutcomeRequest.md)|  | 
+
+### Return type
+
+[**RuleOfferOutcome201Response**](RuleOfferOutcome201Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**201** | The stored outcome |  -  |
+**400** | Malformed JSON, or workspace_id missing |  -  |
+**401** | Unauthorized |  -  |
+**403** | The caller is not a member of this workspace |  -  |
+**404** | Workspace not found |  -  |
+**405** | Method not allowed |  -  |
+**422** | attribute_kind, account_id, comment, field, value or outcome invalid; nothing is stored |  -  |
+**500** | Database error; nothing is stored |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **rule_repeats**
+> RuleRepeats200Response rule_repeats(workspace_id)
+
+The caller's repeated corrections
+
+The corrections the caller made twice or more: the same field set to the same value on two or more records that share an attribute (an account on the side the edits left unchanged, or the normalised comment). Read from the change sets of the caller's own edits, from any channel; created records, edits in an undone change set and undo edits are not corrections. A repeat is left out when a later edit of the same attribute and field set another value, when the caller accepted or declined it (POST /api/rule/offer-outcome), when fewer than two records the caller may view still hold the value, or when one active rule visible to the caller already sets it on all of them. Newest first: by the latest edit of the repeat, then attribute kind, then attribute.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.rule_repeats200_response import RuleRepeats200Response
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.RuleApi(api_client)
+    workspace_id = 7 # int | Workspace ID
+
+    try:
+        # The caller's repeated corrections
+        api_response = api_instance.rule_repeats(workspace_id)
+        print("The response of RuleApi->rule_repeats:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling RuleApi->rule_repeats: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+
+### Return type
+
+[**RuleRepeats200Response**](RuleRepeats200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | The caller&#39;s repeats; an empty list when there is none |  -  |
+**400** | workspace_id missing |  -  |
+**401** | Unauthorized |  -  |
+**403** | The caller is not a member of this workspace |  -  |
+**404** | Workspace not found |  -  |
+**405** | Method not allowed |  -  |
+**500** | Database error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
