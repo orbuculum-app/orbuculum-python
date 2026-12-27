@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+# live-check: SDK-75
+# target: hive:backend/worker
+# window: 15m
+# timeout: 120
+# says: the GitHub workflow "orbuculum Python package" ran for the merge commit of SDK-75 on main with runs-on pinned to a fixed Ubuntu version, and all five Python jobs (3.9, 3.10, 3.11, 3.12, 3.13) finished with success; exit 75 while the merge is not on GitHub's main yet or its run has not finished.
+# asserts: .github/workflows/python.yml
+# live-check-broken: live-checks/SDK-75 - SDK75_WORKFLOW_TREE=%tree%
+# Read-only: unauthenticated HTTP GETs of GitHub's public REST API (commits of main, workflow runs, their jobs) and of the
+# workflow file at the merge commit from raw.githubusercontent.com. Nothing is written anywhere.
+# The merge commit is the newest commit of main whose first line is "Merge agent/SDK-75 into main". GitHub starts a push run
+# only for the head of a push: when the merge commit has none, the run of the oldest later commit of main that has one
+# (at most FALLBACKS of them) is judged, and the evidence names that commit.
+# SDK75_WORKFLOW_TREE (the broken target) reads the workflow file from a source tree before any network read: the base
+# tree's workflow has runs-on: ubuntu-latest, so it exits 1 there.
+# A red job is named by its Python version, its conclusion and its failed steps; the test's own name is in the job's log,
+# which GitHub serves only with a key, so the evidence gives the job's URL for it.
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+
+sys.dont_write_bytecode = True
+
+REPO = "orbuculum-app/orbuculum-python"
+API = "https://api.github.com/repos/" + REPO
+WORKFLOW = ".github/workflows/python.yml"
+MERGE_SUBJECT = "Merge agent/SDK-75 into main"
+VERSIONS = ("3.9", "3.10", "3.11", "3.12", "3.13")
+TREE_ENV = "SDK75_WORKFLOW_TREE"
+TIMEOUT = 12  # one socket operation; at most 4 + FALLBACKS requests stay under the header's timeout: 120
+FALLBACKS = 3
+USER_AGENT = "orbuculum-live-check"
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; a network error, a rate limit or another HTTP error means no answer yet (75)."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def get_json(url):
+    try:
+        return json.loads(get(url).decode("utf-8"))
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (url, str(e)[:200]))
+
+
+def check_workflow(text, where):
+    """A workflow whose runs-on is not a fixed ubuntu-<major>.<minor>, or whose matrix lacks a version, refutes the card."""
+    images = re.findall(r"^\s*runs-on:\s*(\S+)\s*$", text, re.MULTILINE)
+    if not images:
+        raise Verdict(1, "%s names no runs-on" % where)
+    loose = [image for image in images if not re.match(r"^ubuntu-\d+\.\d+$", image)]
+    if loose:
+        raise Verdict(1, "%s runs on %s, not a fixed Ubuntu version" % (where, ", ".join(loose)))
+    missing = [v for v in VERSIONS if '"%s"' % v not in text]
+    if missing:
+        raise Verdict(1, "%s has no Python %s in its matrix" % (where, ", ".join(missing)))
+    return images[0]
+
+
+def push_run(sha):
+    """Return the newest push run of the workflow for `sha`, or None."""
+    data = get_json("%s/actions/workflows/python.yml/runs?head_sha=%s&event=push&per_page=20" % (API, sha))
+    runs = [r for r in (data.get("workflow_runs") or []) if isinstance(r, dict) and r.get("head_sha") == sha]
+    return max(runs, key=lambda r: r.get("id") or 0) if runs else None
+
+
+def main():
+    tree = os.environ.get(TREE_ENV)
+    if tree:
+        path = os.path.join(tree, WORKFLOW)
+        if not os.path.isfile(path):
+            raise Verdict(1, "%s is missing" % path)
+        with open(path, encoding="utf-8") as f:
+            check_workflow(f.read(), path)
+
+    commits = get_json("%s/commits?sha=main&per_page=100" % API)
+    if not isinstance(commits, list):
+        raise Verdict(2, "%s/commits did not answer a list" % API)
+    shas = [c.get("sha") for c in commits]
+    index = next((i for i, c in enumerate(commits)
+                  if ((c.get("commit") or {}).get("message") or "").splitlines()[:1] == [MERGE_SUBJECT]), None)
+    if index is None:
+        raise Verdict(75, "no commit '%s' among the newest 100 of GitHub's main yet" % MERGE_SUBJECT)
+    merge = shas[index]
+
+    raw = "https://raw.githubusercontent.com/%s/%s/%s" % (REPO, merge, WORKFLOW)
+    try:
+        image = check_workflow(get(raw).decode("utf-8"), "%s at %s" % (WORKFLOW, merge[:12]))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(1, "%s is missing at the merge commit %s" % (WORKFLOW, merge[:12]))
+        raise
+
+    judged, run = merge, push_run(merge)
+    later = list(reversed(shas[:index]))[:FALLBACKS]  # the oldest later commits first
+    for sha in later:
+        if run is not None:
+            break
+        judged, run = sha, push_run(sha)
+    if run is None:
+        raise Verdict(75, "no push run of python.yml yet for the merge %s (nor for %d later commits)" % (merge[:12], len(later)))
+    note = "" if judged == merge else " (the merge %s has no run of its own; judged the later %s)" % (merge[:12], judged[:12])
+    if run.get("status") != "completed":
+        raise Verdict(75, "run %s for %s is %s%s" % (run.get("id"), judged[:12], run.get("status"), note))
+
+    data = get_json("%s/actions/runs/%s/jobs?per_page=100" % (API, run.get("id")))
+    jobs = {}
+    for job in data.get("jobs") or []:
+        match = re.search(r"\((3\.\d+)\)", str(job.get("name")))
+        if match:
+            jobs[match.group(1)] = job
+    red = []
+    for version in VERSIONS:
+        job = jobs.get(version)
+        if job is None:
+            red.append("Python %s: no job" % version)
+        elif job.get("conclusion") != "success":
+            steps = [s.get("name") for s in job.get("steps") or [] if s.get("conclusion") not in ("success", "skipped")]
+            red.append("Python %s: %s at %s, %s" % (version, job.get("conclusion"), ", ".join(map(str, steps)) or "no step",
+                                                    job.get("html_url")))
+    if red or run.get("conclusion") != "success":
+        raise Verdict(1, "run %s for %s on %s concluded %s%s; %s" % (
+            run.get("id"), judged[:12], image, run.get("conclusion"), note, "; ".join(red) or "every job succeeded"))
+    raise Verdict(0, "run %s for %s on %s: all five Python jobs (%s) succeeded%s; %s" % (
+        run.get("id"), judged[:12], image, ", ".join(VERSIONS), note, run.get("html_url")))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+        verdict = Verdict(2, "no verdict reached")
+    except Verdict as v:
+        verdict = v
+    except Exception as e:  # anything unforeseen is blind, never a refutation
+        verdict = Verdict(2, "blind: %s: %s" % (type(e).__name__, str(e)[:300]))
+    print(verdict.message[:2000])
+    sys.exit(verdict.code)
