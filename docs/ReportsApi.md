@@ -252,7 +252,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
     range = month # str | Period granularity, the same vocabulary as periods[].period.kind. Omitted: the remembered value when remember=1, else month. (optional) (default to month)
     project_id = 56 # int |  (optional)
     date_from = '2013-10-20' # date |  (optional)
-    date_to = '2013-10-20' # date |  (optional)
+    date_to = '2013-10-20' # date | Last day of the report (YYYY-MM-DD): the whole day in the working timezone (the timezone parameter, else the request timezone). (optional)
     full_period = True # bool | Boolean (true/false; 1/0 also accepted). 1 = full-period mode: the report runs on the whole period (the window end snaps to a period end); date_from / date_to are then ignored for the calculation but still echoed in effective_filters. 0 = the sent date_from / date_to, else the default window. An explicitly sent value always decides, dates or not; if omitted and a date range is given, the request is computed for the date range only - this request runs and echoes full_period=0, and the remembered view keeps its saved value. Omitted without dates: the saved value with remember=1, else 1. With current_only=1 the run uses the current month window (sent dates are replaced, so the omitted rule does not apply) without changing what is echoed or remembered. (optional) (default to True)
     include_future_periods = False # bool | Boolean (true/false; 1/0 also accepted). (optional) (default to False)
     timezone = 'timezone_example' # str |  (optional)
@@ -279,7 +279,7 @@ Name | Type | Description  | Notes
  **range** | **str**| Period granularity, the same vocabulary as periods[].period.kind. Omitted: the remembered value when remember&#x3D;1, else month. | [optional] [default to month]
  **project_id** | **int**|  | [optional] 
  **date_from** | **date**|  | [optional] 
- **date_to** | **date**|  | [optional] 
+ **date_to** | **date**| Last day of the report (YYYY-MM-DD): the whole day in the working timezone (the timezone parameter, else the request timezone). | [optional] 
  **full_period** | **bool**| Boolean (true/false; 1/0 also accepted). 1 &#x3D; full-period mode: the report runs on the whole period (the window end snaps to a period end); date_from / date_to are then ignored for the calculation but still echoed in effective_filters. 0 &#x3D; the sent date_from / date_to, else the default window. An explicitly sent value always decides, dates or not; if omitted and a date range is given, the request is computed for the date range only - this request runs and echoes full_period&#x3D;0, and the remembered view keeps its saved value. Omitted without dates: the saved value with remember&#x3D;1, else 1. With current_only&#x3D;1 the run uses the current month window (sent dates are replaced, so the omitted rule does not apply) without changing what is echoed or remembered. | [optional] [default to True]
  **include_future_periods** | **bool**| Boolean (true/false; 1/0 also accepted). | [optional] [default to False]
  **timezone** | **str**|  | [optional] 

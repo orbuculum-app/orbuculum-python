@@ -140,6 +140,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # emailLinkRequest's description changes (BE-531, hand-shipped follow-up).
 # API 0.244.0: none new. emailLinkRequest and registerByEmailLink, listed above, change only the `locale` description
 # of their bodies (BE-534).
+# API 0.246.0 and 0.247.0: none new. Left out, their document changes being descriptions only (hand-shipped, no
+# backend card): getBalancesReport, its `date_to` parameter (0.246.0), and getCashflowReport, its answer's `periods`
+# (0.247.0). The document never declared 0.245.0.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -886,7 +889,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.244.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.247.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
