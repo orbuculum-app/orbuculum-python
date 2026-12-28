@@ -647,6 +647,7 @@ docs/UserAdminSaveOwnershipRequest.md
 docs/UserAdminSaveOwnershipRequestOwnershipInner.md
 docs/UserAdminUpdateRequest.md
 docs/UserApi.md
+docs/UserLocaleOption.md
 docs/WorkspaceApi.md
 docs/WorkspaceContextAccountType.md
 docs/WorkspaceContextCommissionLeg.md
@@ -1324,6 +1325,7 @@ orbuculum_client/models/user_admin_create_request.py
 orbuculum_client/models/user_admin_save_ownership_request.py
 orbuculum_client/models/user_admin_save_ownership_request_ownership_inner.py
 orbuculum_client/models/user_admin_update_request.py
+orbuculum_client/models/user_locale_option.py
 orbuculum_client/models/workspace_context_account_type.py
 orbuculum_client/models/workspace_context_commission_leg.py
 orbuculum_client/models/workspace_context_currency.py
@@ -1999,6 +2001,7 @@ test/test_user_admin_save_ownership_request.py
 test/test_user_admin_save_ownership_request_ownership_inner.py
 test/test_user_admin_update_request.py
 test/test_user_api.py
+test/test_user_locale_option.py
 test/test_workspace_api.py
 test/test_workspace_context_account_type.py
 test/test_workspace_context_commission_leg.py

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.63.0 — 2026-12-28 — Supports API 0.242.0
+
+**Additive** (no breaking changes).
+
+- **GET /api/activity-journal/list: the nightly series run keeps the amounts a person or an agent corrected, and its writes are journalled as `system`** (BE-530): the automatic recalculation of a recurring series' latest occurrence (nightly, or after a rate change) now leaves an occurrence alone when any of its rows carries a person's or an agent's edit; before, it overwrote the corrected amounts. The writes that run makes are journalled with the new author type `system`, a write no request made: such an event names no person (`author_id` null) and has no channel (`channel` null). `type_author` is a plain string and `author_id`, `channel`, `ip` and `device` are already nullable, so the client accepts these events unchanged. In the client only the `type_author` and `channel` descriptions of `ActivityJournalListResponseDataItemsInner` and the `channel` description of `ActivityJournalCursorListResponseDataChunkInnerData` change.
+- **GET /api/app-context/index: the person's `locale` and `available_locales`** (BE-531): `AppContextApi.get_app_context` answers, on `AppContextResponseDataUser`, the optional `locale` (the person's interface language, always one of `available_locales`) and the optional `available_locales`, a list of the new model `UserLocaleOption` (required `code` and `name`, the language's own name) in the declared order.
+- **GET /api/user/get-profile: `available_locales`** (BE-531): `UserApi.get_user_profile` answers the optional `available_locales`, a list of `UserLocaleOption`, beside `locale` on `GetUserProfile200ResponseData`.
+- **POST /api/user/set-locale: only a code of the caller's `available_locales` is accepted** (BE-531): `UserApi.set_locale` stores a code from the caller's `available_locales`, and any other value answers 422 `Invalid locale`; the method's and `SetLocaleRequest.locale`'s descriptions say so, and the request's shape is unchanged. Its answer, `GetUserProfile200Response`, carries `available_locales` as the profile does.
+- **POST /api/user/update-username: `locale` and `available_locales`** (BE-531): `UserApi.update_username` answers, on `UpdateUsername200ResponseData`, the optional `locale` and `available_locales` (a list of `UserLocaleOption`), as the profile does.
+- Regenerated from the API 0.242.0 OpenAPI specification.
+
 ## 0.62.0 — 2026-12-27 — Supports API 0.240.1
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only; `RuleRepeat.value` is a plain nullable integer, the model `RuleRepeatValue` is removed, and `RuleRepeat.field` no longer accepts `done`).

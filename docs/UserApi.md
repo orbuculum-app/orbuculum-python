@@ -657,7 +657,7 @@ This endpoint does not need any parameter.
 
 Set user locale (BCP 47)
 
-Sets the user's UI locale preference (account-wide). Value must be one of User::ALLOWED_LOCALES. Returns the updated profile.
+Sets the user's UI locale preference (account-wide). The value must be one of the codes in the caller's available_locales; any other value answers 422 Invalid locale. Returns the updated profile.
 
 ### Example
 

@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **photo_url** | **str** |  | [optional] 
 **has_local_auth** | **bool** |  | [optional] 
 **locale** | **str** |  | [optional] 
+**available_locales** | [**List[UserLocaleOption]**](UserLocaleOption.md) | Languages open to this person, in the declared order. The interface builds its language menu from this list. | [optional] 
 
 ## Example
 
