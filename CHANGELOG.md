@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.64.0 — 2026-12-28 — Supports API 0.243.0
+
+**Breaking changes** (no deprecation window: this client serves internal consumers only; `AuthenticationApi.register_by_email_link` takes the new model `RegisterByEmailLinkRequest`, as `register_by_email_link_request`, in place of `RegisterRequest`).
+
+- **POST /api/auth/register: `locale`** (BE-531, hand-shipped follow-up in API 0.243.0): `RegisterRequest` gains the optional, nullable `locale`, the language the new account starts with: `en-US`, `uk` or `es`. Any other value, or none, means `en-US`, and the request is never refused for it. `AuthenticationApi.register` keeps its `register_request` parameter.
+- **POST /api/auth/register-by-email-link: a body model of its own, with `locale`** (BE-531, hand-shipped follow-up in API 0.243.0): the operation's body was equal to `register`'s, so the generator gave both methods `RegisterRequest`; it now differs from it by the description of `locale`, so `AuthenticationApi.register_by_email_link` takes the new model `RegisterByEmailLinkRequest` (required `email` and `password`, optional `username`, optional nullable `locale`) as `register_by_email_link_request`. A call that passes `register_request=` or a `RegisterRequest` is refused before any request; build the body with `RegisterByEmailLinkRequest`. Here `locale` is the language of the mail only, and only to an address with no account: `en-US`, `uk` or `es`, any other value, or none, meaning `en-US`, never a refusal.
+- **POST /api/auth/email-link/request: `locale`** (BE-531, hand-shipped follow-up in API 0.243.0): `EmailLinkRequest` gains the optional, nullable `locale`, the language of the mail to an address with no account, with the same values and fallback. The description of `AuthenticationApi.email_link_request` says the mail is in the person's own language when the address has an account, else in `locale`, and no longer says the account is never looked up; it still answers the same for a registered and an unregistered address.
+- Regenerated from the API 0.243.0 OpenAPI specification.
+
 ## 0.63.0 — 2026-12-28 — Supports API 0.242.0
 
 **Additive** (no breaking changes).

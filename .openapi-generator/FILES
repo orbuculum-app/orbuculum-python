@@ -464,6 +464,7 @@ docs/Register201Response.md
 docs/Register201ResponseData.md
 docs/Register201ResponseDataUser.md
 docs/Register409Response.md
+docs/RegisterByEmailLinkRequest.md
 docs/RegisterRequest.md
 docs/RememberRule201Response.md
 docs/RememberRule201ResponseData.md
@@ -1151,6 +1152,7 @@ orbuculum_client/models/register201_response.py
 orbuculum_client/models/register201_response_data.py
 orbuculum_client/models/register201_response_data_user.py
 orbuculum_client/models/register409_response.py
+orbuculum_client/models/register_by_email_link_request.py
 orbuculum_client/models/register_request.py
 orbuculum_client/models/remember_rule201_response.py
 orbuculum_client/models/remember_rule201_response_data.py
@@ -1818,6 +1820,7 @@ test/test_register201_response.py
 test/test_register201_response_data.py
 test/test_register201_response_data_user.py
 test/test_register409_response.py
+test/test_register_by_email_link_request.py
 test/test_register_request.py
 test/test_remember_rule201_response.py
 test/test_remember_rule201_response_data.py

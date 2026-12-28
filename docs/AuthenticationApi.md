@@ -110,7 +110,7 @@ Name | Type | Description  | Notes
 
 Mail a single-use sign-in link
 
-Mails a sign-in link that works once and expires in 15 minutes. Using the link signs the person in; for an address with no account it creates one. Answers the same for a registered and an unregistered address: the account is never looked up here. JSON or form body.
+Mails a sign-in link that works once and expires in 15 minutes. Using the link signs the person in; for an address with no account it creates one. The mail is in the person's own language when the address has an account, else in locale. Answers the same for a registered and an unregistered address. JSON or form body.
 
 ### Example
 
@@ -690,7 +690,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **register_by_email_link**
-> SignInLinkSentResponse register_by_email_link(register_request)
+> SignInLinkSentResponse register_by_email_link(register_by_email_link_request)
 
 Register by email link: mail a sign-in link that creates the account
 
@@ -701,7 +701,7 @@ Takes the same body as /api/auth/register. Mails a single-use sign-in link and c
 
 ```python
 import orbuculum_client
-from orbuculum_client.models.register_request import RegisterRequest
+from orbuculum_client.models.register_by_email_link_request import RegisterByEmailLinkRequest
 from orbuculum_client.models.sign_in_link_sent_response import SignInLinkSentResponse
 from orbuculum_client.rest import ApiException
 from pprint import pprint
@@ -717,11 +717,11 @@ configuration = orbuculum_client.Configuration(
 with orbuculum_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = orbuculum_client.AuthenticationApi(api_client)
-    register_request = orbuculum_client.RegisterRequest() # RegisterRequest | 
+    register_by_email_link_request = orbuculum_client.RegisterByEmailLinkRequest() # RegisterByEmailLinkRequest | 
 
     try:
         # Register by email link: mail a sign-in link that creates the account
-        api_response = api_instance.register_by_email_link(register_request)
+        api_response = api_instance.register_by_email_link(register_by_email_link_request)
         print("The response of AuthenticationApi->register_by_email_link:\n")
         pprint(api_response)
     except Exception as e:
@@ -735,7 +735,7 @@ with orbuculum_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **register_request** | [**RegisterRequest**](RegisterRequest.md)|  | 
+ **register_by_email_link_request** | [**RegisterByEmailLinkRequest**](RegisterByEmailLinkRequest.md)|  | 
 
 ### Return type
 
