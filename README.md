@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.63.0
-- **Supported API Version**: 0.242.0
+- **Client Version**: 0.64.0
+- **Supported API Version**: 0.243.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -831,6 +831,7 @@ Class | Method | HTTP request | Description
  - [Register201ResponseData](docs/Register201ResponseData.md)
  - [Register201ResponseDataUser](docs/Register201ResponseDataUser.md)
  - [Register409Response](docs/Register409Response.md)
+ - [RegisterByEmailLinkRequest](docs/RegisterByEmailLinkRequest.md)
  - [RegisterRequest](docs/RegisterRequest.md)
  - [RememberRule201Response](docs/RememberRule201Response.md)
  - [RememberRule201ResponseData](docs/RememberRule201ResponseData.md)
@@ -1058,16 +1059,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.63.0
-print(orbuculum_client.__api_version__)    # API version: 0.242.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.242.0
+print(orbuculum_client.__version__)        # Client version: 0.64.0
+print(orbuculum_client.__api_version__)    # API version: 0.243.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.243.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.63.0 → 0.63.1): Bug fixes, documentation updates
-- **MINOR** (0.63.1 → 0.64.0): New features, backward-compatible
-- **MAJOR** (0.64.0 → 1.0.0): Breaking changes
+- **PATCH** (0.64.0 → 0.64.1): Bug fixes, documentation updates
+- **MINOR** (0.64.1 → 0.65.0): New features, backward-compatible
+- **MAJOR** (0.65.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

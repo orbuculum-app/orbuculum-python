@@ -135,6 +135,9 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.242.0: getAppContext, whose answer's `user` gains `locale` and `available_locales`; getUserProfile and setLocale,
 # whose answers gain `available_locales`; updateUsername, whose answer gains `locale` and `available_locales`, all of
 # the new model `UserLocaleOption` (BE-531). setLocale's other changes are description-only.
+# API 0.243.0: register, whose body gains `locale`. registerByEmailLink and emailLinkRequest, listed above, gain `locale`
+# too, and registerByEmailLink's body, no longer equal to register's, gets its own `RegisterByEmailLinkRequest`;
+# emailLinkRequest's description changes (BE-531, hand-shipped follow-up).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -176,6 +179,7 @@ CHANGED_OPERATIONS = (
     "getUserProfile",
     "setLocale",
     "updateUsername",
+    "register",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -210,8 +214,18 @@ def _base_type(annotation):
 
 def _section(markdown, method):
     """Return the part of docs/<Tag>Api.md under `# **<method>**`, up to the next method heading."""
-    match = re.search(r"^# \*\*%s\*\*$(.*?)(?=^# \*\*|\Z)" % re.escape(method), markdown, re.MULTILINE | re.DOTALL)
-    return match.group(1) if match else None
+    # String search, not a lazy DOTALL regex whose lookahead is tried at every character of the file.
+    heading = "# **%s**" % method
+    end = 0
+    while True:
+        at = markdown.find(heading, end)
+        if at < 0:
+            return None
+        end = at + len(heading)
+        if (at == 0 or markdown[at - 1] == "\n") and (end == len(markdown) or markdown[end] == "\n"):
+            break
+    following = markdown.find("\n# **", end)
+    return markdown[end:following + 1 if following >= 0 else len(markdown)]
 
 
 def _resolved(document, schema):
@@ -648,8 +662,8 @@ class TestOpenApiConformance(unittest.TestCase):
         api, _ = self._api(operation)
         signature = inspect.signature(getattr(api, _snake(operation["operationId"]))).parameters
         for content in operation.get("requestBody", {}).get("content", {}).values():
-            # The method names the body's model: the generator may reuse another operation's
-            # inline body for an equal one (registerByEmailLink takes RegisterRequest).
+            # The method names the body's model: the generator reuses another operation's inline
+            # body for an equal one, so an operation's model may carry another operation's name.
             name, model = next((name, _model_of(p.annotation)) for name, p in signature.items() if _model_of(p.annotation))
             body = _example(self.document, content["schema"], 0, case)
             # A caller that leaves a property out builds the model without it.
@@ -870,7 +884,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.242.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.243.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
@@ -1040,6 +1054,13 @@ class TestOpenApiConformance(unittest.TestCase):
                 api, _ = self._api(documented[name])
                 self.assertTrue(hasattr(api, _snake(name)), "no %s.%s" % (api.__name__, _snake(name)))
                 self.assertTrue(any(code.startswith("2") for code in documented[name]["responses"]))
+                # An inline JSON body reaches the method as its own <OperationId>Request, or as the model of the
+                # operation whose equal inline body the generator reused (undoChangeSet takes CommitChangeSetRequest).
+                body = documented[name].get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
+                if "properties" in body:
+                    model = next(_model_of(p.annotation) for p in inspect.signature(getattr(api, _snake(name))).parameters.values() if _model_of(p.annotation)).__name__
+                    owner = next((o for o in documented.values() if _request_model(o["operationId"]) == model), {})
+                    self.assertEqual(owner.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema"), body, "%s takes %s" % (_snake(name), model))
 
     def test_changed_operations_go_to_their_documented_path_and_verb(self):
         # The round trips read the body sent and the answer parsed; this reads where the call went.
