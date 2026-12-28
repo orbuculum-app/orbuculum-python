@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.64.2 — 2026-12-28 — Supports API 0.247.0
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **GET /api/reports/get-balances: a plain `date_to` is the whole last day** (hand-shipped in API 0.246.0, no backend card): a `date_to` sent as a plain date (`YYYY-MM-DD`) now gives the balance as of the end of that day (23:59:59) in the working timezone, which is the `timezone` parameter, else the request timezone. Before, it gave the balance as of 00:00:00 of that day. With `current_only=1` the report still closes at today's 00:00:00. In the client only the `date_to` description of `ReportsApi.get_balances_report` changes.
+- **GET /api/reports/get-pnl and GET /api/reports/get-cashflow: the report ends with the end's own day** (hand-shipped in API 0.246.0, no backend card): an end sent as `D 23:59:59` now answers the same as the plain `D`, and a column cut by the end no longer holds a row at exactly 00:00:00 of the next day. `ReportsApi.get_pnl_report` and `ReportsApi.get_cashflow_report` do not change.
+- **GET /api/reports/export-pdf and GET /api/reports/export-xlsx: the P&L and cash-flow period ends with its last day** (hand-shipped in API 0.246.0, no backend card): the file names and the printed period now carry the last day the report holds, not the next day. The P&L period is printed as d-m-Y, and the Balances stamp stays above the period header. Beyond the file names and the printed period, the files follow the same end-of-period rules as the API: a Balances file with a plain end date holds the whole last day, and P&L and Cash flow files do not take in the next day. `ReportsApi.export_pnl_pdf` and `ReportsApi.export_xlsx` do not change.
+- **GET /api/reports/get-cashflow, GET /api/reports/export-pdf and GET /api/reports/export-xlsx: the cash-flow quarter and year totals are the sums of the shown periods** (hand-shipped in API 0.247.0, no backend card): the quarter and year totals of the cash-flow flow rows now equal the sum of exactly the shown periods. These are the rollups the GET answer carries with `extended=1`, `show_totals` on and range quarter, month, week or day, as the `periods` description says. Before, a total whose quarter or year covered the hidden period before the report's start also included that period. This holds for the GET /api/reports/get-cashflow answer and for the Cash flow files of export-pdf and export-xlsx. End-of-period balances and base-period values do not change. No field, type or method signature changes: in the client only the `periods` description of `CashflowReportResponseData` changes, and `ReportsApi.get_cashflow_report`, `ReportsApi.export_pnl_pdf` and `ReportsApi.export_xlsx` keep their signatures.
+- Regenerated from the API 0.247.0 OpenAPI specification.
+
 ## 0.64.1 — 2026-12-28 — Supports API 0.244.0
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).
