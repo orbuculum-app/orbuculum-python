@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **email** | **str** |  | 
 **remember** | **bool** | Keep the browser session for 30 days instead of 2 hours | [optional] 
 **return_to** | **str** | Same-origin relative path to open after sign-in; any other value is dropped silently | [optional] 
-**locale** | **str** | Language of the mail to an address with no account: en-US, uk or es. Any other value, or none, means en-US and never refuses the request. | [optional] 
+**locale** | **str** | Language of the mail to an address with no account, and of the account the link creates: en-US, uk or es. Any other value, or none, means en-US and never refuses the request. | [optional] 
 
 ## Example
 
