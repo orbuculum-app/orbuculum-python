@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.64.1 — 2026-12-28 — Supports API 0.244.0
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **POST /api/auth/email-link/request: the account the link creates starts in `locale`** (BE-534): a sign-in link mailed to an address with no account keeps the `locale` it was requested in, and the account `POST /api/auth/email-link/verify` creates from it starts in that language (`en-US`, `uk` or `es`; any other value, none, or a link mailed before API 0.244.0 means `en-US`). Before, that account started in `en-US`. In the client only the `locale` description of `EmailLinkRequest` changes.
+- **POST /api/auth/register-by-email-link: the account the link creates starts in `locale`** (BE-534): the same for the account the registration link creates, which before started in `en-US`. In the client only the `locale` description of `RegisterByEmailLinkRequest` changes.
+- Regenerated from the API 0.244.0 OpenAPI specification.
+
 ## 0.64.0 — 2026-12-28 — Supports API 0.243.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only; `AuthenticationApi.register_by_email_link` takes the new model `RegisterByEmailLinkRequest`, as `register_by_email_link_request`, in place of `RegisterRequest`).

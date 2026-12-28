@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **email** | **str** |  | 
 **password** | **str** |  | 
 **username** | **str** |  | [optional] 
-**locale** | **str** | Language of the mail to an address with no account: en-US, uk or es. Any other value, or none, means en-US and never refuses the request. | [optional] 
+**locale** | **str** | Language of the mail to an address with no account, and of the account the link creates: en-US, uk or es. Any other value, or none, means en-US and never refuses the request. | [optional] 
 
 ## Example
 

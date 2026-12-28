@@ -138,6 +138,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.243.0: register, whose body gains `locale`. registerByEmailLink and emailLinkRequest, listed above, gain `locale`
 # too, and registerByEmailLink's body, no longer equal to register's, gets its own `RegisterByEmailLinkRequest`;
 # emailLinkRequest's description changes (BE-531, hand-shipped follow-up).
+# API 0.244.0: none new. emailLinkRequest and registerByEmailLink, listed above, change only the `locale` description
+# of their bodies (BE-534).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -884,7 +886,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.243.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.244.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
