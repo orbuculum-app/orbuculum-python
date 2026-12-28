@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **links** | [**List[AppContextResponseDataUserLinksInner]**](AppContextResponseDataUserLinksInner.md) |  | [optional] 
 **auth_providers** | **List[str]** | Connected social login providers; empty when none. | [optional] 
 **has_password** | **bool** | True when the user has a local password set. | [optional] 
+**locale** | **str** | The person&#39;s interface language; always one of available_locales. | [optional] 
+**available_locales** | [**List[UserLocaleOption]**](UserLocaleOption.md) | Languages open to this person, in the declared order. | [optional] 
 
 ## Example
 

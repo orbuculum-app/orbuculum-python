@@ -130,6 +130,11 @@ DATE_FORMAT = "%d.%m.%Y"
 # `required` case. Its answer's `RuleOffer` carries the same `value` as `RuleRepeat`. BE-529 changes no part of the document.
 # API 0.240.1: none new. ruleRepeats, listed above: its `RuleRepeat` loses the field `done`, and its `value` is a nullable
 # integer, no longer a oneOf wrapper; `RuleOffer` and the ruleOfferOutcome body keep the oneOf (BE-528).
+# API 0.241.0: none new. activityJournalList, listed above, changes only the `type_author` and `channel` descriptions of
+# its answers (BE-530).
+# API 0.242.0: getAppContext, whose answer's `user` gains `locale` and `available_locales`; getUserProfile and setLocale,
+# whose answers gain `available_locales`; updateUsername, whose answer gains `locale` and `available_locales`, all of
+# the new model `UserLocaleOption` (BE-531). setLocale's other changes are description-only.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -167,6 +172,10 @@ CHANGED_OPERATIONS = (
     "getBotUsage",
     "ruleRepeats",
     "ruleOfferCounts",
+    "getAppContext",
+    "getUserProfile",
+    "setLocale",
+    "updateUsername",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -861,7 +870,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.240.1", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.242.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):

@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**locale** | **str** |  | 
+**locale** | **str** | A code from the caller&#39;s available_locales. | 
 
 ## Example
 
