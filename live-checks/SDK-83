@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+# live-check: SDK-83
+# target: hive:backend/worker
+# window: 30d
+# timeout: 120
+# says: orbuculum-client 0.66.0 as published on PyPI supports API 0.250.0: `ReportsApi.get_account_flows_report` (BE-537) and `ScheduledTransactionApi.get_scheduled_transaction_occurrences` (BE-536) exist, `TransactionCanonicalRow` and `EnrichedTransactionItem` carry the optional integer `scheduled_transaction_id` (BE-536), and the live document is at 0.250.0 or later and still declares both reads and that integer.
+# asserts:
+# live-check-broken: live-checks/SDK-83 - SDK83_CLIENT_TREE=%tree%
+# `# asserts:` is empty: the verdict reads the immutable PyPI release 0.66.0 (its wheel, checked against PyPI's sha256),
+# never a file of this repository.
+# Read-only: HTTP GETs of PyPI's JSON for 0.66.0, of its wheel (read in memory, never installed, imported or written) and of
+# the production backend's public OpenAPI document. It never calls the API.
+# SDK83_CLIENT_TREE (the broken target) reads the client's files from a source tree instead of the wheel, before any network
+# read: the base tree's 0.65.0 client supports 0.248.0 and has neither new method nor `scheduled_transaction_id`, so it
+# exits 1 with no network read.
+# Exits: 0 the claim holds; 1 refuted (or a value missing: no wheel, no sha256, no numeric info.version, no method, no
+# property); 75 not yet (PyPI 404 for 0.66.0, any HTTP, URL or timeout error, no verdict within DEADLINE); 2 blind
+# (unexpected error).
+# The live document is held only to info.version >= 0.250.0 (integer tuples), to the two GET operations by operationId and
+# to an integer `scheduled_transaction_id` on both row schemas, never to an exact schema, so a later additive API reads green.
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+import zipfile
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.66.0"
+API = "0.250.0"
+PYPI_JSON = "https://pypi.org/pypi/orbuculum-client/%s/json" % VERSION
+RECIPIENT_SPEC = "https://orbuculum.app/swagger/json"
+TREE_ENV = "SDK83_CLIENT_TREE"
+TIMEOUT = 40
+DEADLINE = 100  # the whole run's bound in seconds, under the header's timeout: 120; TIMEOUT bounds one socket operation
+USER_AGENT = "orbuculum-live-check"
+FIELD = "scheduled_transaction_id"
+# (file, class, the annotation the generator writes for an optional, nullable integer)
+MODELS = (
+    ("orbuculum_client/models/transaction_canonical_row.py", "TransactionCanonicalRow", "Optional[StrictInt]"),
+    ("orbuculum_client/models/enriched_transaction_item.py", "EnrichedTransactionItem", "Optional[StrictInt]"),
+)
+# (file, class, method) of the new reads
+METHODS = (
+    ("orbuculum_client/api/reports_api.py", "ReportsApi", "get_account_flows_report"),
+    ("orbuculum_client/api/scheduled_transaction_api.py", "ScheduledTransactionApi", "get_scheduled_transaction_occurrences"),
+)
+# (path, operationId) of the new reads in the live document
+OPERATIONS = (
+    ("/api/reports/get-account-flows", "getAccountFlowsReport"),
+    ("/api/scheduled-transaction/occurrences", "getScheduledTransactionOccurrences"),
+)
+SCHEMAS = ("TransactionCanonicalRow", "EnrichedTransactionItem")
+# The URL being fetched (None until the first fetch), and the lock whose holder writes the run's one verdict line.
+in_flight = None
+verdict_lock = threading.Lock()
+
+
+class Verdict(Exception):
+    """Ends the probe with an exit code and its evidence."""
+
+    def __init__(self, code, message):
+        Exception.__init__(self, message)
+        self.code = code
+        self.message = message
+
+
+def get(url):
+    """Return the body of `url`; an HTTP error or a timeout means no value yet (75), naming the URL."""
+    global in_flight
+    in_flight = url
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise Verdict(75, "%s answered HTTP %s" % (url, e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise Verdict(75, "%s did not answer: %s: %s" % (url, type(e).__name__, str(e)[:200]))
+
+
+def version_key(text):
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def published_client():
+    """Return (source, a reader of the wheel's files that answers None for a file the wheel lacks)."""
+    try:
+        meta = json.loads(get(PYPI_JSON).decode("utf-8"))
+    except Verdict as v:
+        if "HTTP 404" in v.message:
+            raise Verdict(75, "orbuculum-client %s is not on PyPI yet (%s)" % (VERSION, PYPI_JSON))
+        raise
+    except ValueError as e:
+        raise Verdict(2, "%s is not JSON: %s" % (PYPI_JSON, str(e)[:200]))
+    urls = meta.get("urls") if isinstance(meta, dict) else None
+    wheels = [u for u in urls or [] if isinstance(u, dict) and u.get("packagetype") == "bdist_wheel"]
+    if not wheels:
+        raise Verdict(1, "PyPI lists orbuculum-client %s with no wheel" % VERSION)
+    wheel = wheels[0]
+    digest = (wheel.get("digests") or {}).get("sha256")
+    if not digest or not wheel.get("url"):
+        raise Verdict(1, "PyPI lists the wheel %s with no sha256 digest or no url" % wheel.get("filename"))
+    data = get(wheel["url"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise Verdict(1, "the downloaded wheel %s does not match PyPI's sha256 %s" % (wheel.get("filename"), digest))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    names = set(archive.namelist())
+
+    def read(name):
+        return archive.read(name).decode("utf-8") if name in names else None
+    return "PyPI %s sha256 %s" % (wheel.get("filename"), digest), read
+
+
+def tree_client(root):
+    def read(name):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return "tree %s" % root, read
+
+
+def find_class(read, name, class_name):
+    """Return (the class's ast node, None) or (None, the problem): a missing file or class is a problem, never blind."""
+    source = read(name)
+    if source is None:
+        return None, "%s is missing" % name
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return node, None
+    return None, "%s defines no class %s" % (name, class_name)
+
+
+def field_type(class_node, field):
+    """Return ast.unparse of the annotation of the class field `field`, or None."""
+    for item in class_node.body:
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.target.id == field:
+            return ast.unparse(item.annotation)
+    return None
+
+
+def properties_list(class_node):
+    """Return the literal list of the class's `__properties`, or None."""
+    for item in class_node.body:
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.target.id == "__properties":
+            try:
+                return ast.literal_eval(item.value)
+            except ValueError:
+                return None
+    return None
+
+
+def judge_client(read):
+    """Return the problems of the client against the pinned 0.250.0 shape."""
+    init = read("orbuculum_client/__init__.py")
+    if init is None:
+        return ["orbuculum_client/__init__.py is missing"]
+    problems = []
+    found = {}
+    for name in ("version", "api_version", "api_supported"):
+        match = re.search(r'^__%s__ = "([^"]*)"$' % name, init, re.M)
+        found[name] = match.group(1) if match else None
+    for name in ("api_supported", "api_version"):
+        if found[name] is None:
+            problems.append("the client has no __%s__" % name)
+        elif found[name] != API:
+            problems.append("__%s__ is %s, not %s" % (name, found[name], API))
+    if found["version"] != VERSION:
+        problems.append("__version__ is %s, not %s" % (found["version"], VERSION))
+    for name, class_name, method in METHODS:
+        node, problem = find_class(read, name, class_name)
+        if problem:
+            problems.append(problem)
+        elif not any(isinstance(item, ast.FunctionDef) and item.name == method for item in node.body):
+            problems.append("%s has no method %s" % (class_name, method))
+    for name, class_name, expected in MODELS:
+        node, problem = find_class(read, name, class_name)
+        if problem:
+            problems.append(problem)
+            continue
+        annotation = field_type(node, FIELD)
+        if annotation != expected:
+            problems.append("%s.%s is %s, not %s" % (class_name, FIELD, annotation or "missing", expected))
+        properties = properties_list(node)
+        if not isinstance(properties, list) or FIELD not in properties:
+            problems.append("%s's __properties does not list %s" % (class_name, FIELD))
+    return problems
+
+
+def judge_document():
+    """Return (exit code, evidence) for the live document: 0.250.0 or later, both GET reads, the integer on both rows."""
+    body = get(RECIPIENT_SPEC)
+    try:
+        spec = json.loads(body.decode("utf-8", "replace"))
+    except ValueError as e:
+        return 2, "%s is not JSON: %s" % (RECIPIENT_SPEC, str(e)[:200])
+    info = spec.get("info") if isinstance(spec, dict) else None
+    live = info.get("version") if isinstance(info, dict) else None
+    if live is None or version_key(live) is None:
+        return 1, "%s has no numeric info.version (%r)" % (RECIPIENT_SPEC, live)
+    problems = []
+    if version_key(live) < version_key(API):
+        problems.append("the recipient's API %s is below %s" % (live, API))
+    paths = spec.get("paths") if isinstance(spec.get("paths"), dict) else {}
+    for path, operation_id in OPERATIONS:
+        item = paths.get(path)
+        get_op = item.get("get") if isinstance(item, dict) else None
+        if not isinstance(get_op, dict) or get_op.get("operationId") != operation_id:
+            problems.append("the recipient declares no GET %s as %s" % (path, operation_id))
+    for schema in SCHEMAS:
+        node = spec
+        for key in ("components", "schemas", schema, "properties", FIELD):
+            node = node.get(key) if isinstance(node, dict) else None
+        if not isinstance(node, dict):
+            problems.append("the recipient's %s declares no %s" % (schema, FIELD))
+        elif node.get("type") != "integer":
+            problems.append("the recipient's %s.%s is of type %r, not integer" % (schema, FIELD, node.get("type")))
+    if problems:
+        return 1, "; ".join(problems)
+    return 0, "the recipient's API %s >= %s declares GET %s and the integer %s on %s" % (
+        live, API, " and GET ".join(path for path, _ in OPERATIONS), FIELD, " and ".join(SCHEMAS))
+
+
+def deadline():
+    """Write the deadline's one line and end the run with 75, unless main() already holds the verdict."""
+    if not verdict_lock.acquire(blocking=False):
+        return
+    what = "fetching %s" % in_flight if in_flight else "no fetch started"
+    sys.stdout.write(" ".join(("deadline: no verdict within %s s (%s)" % (DEADLINE, what)).split())[:1900] + "\n")
+    sys.stdout.flush()
+    os._exit(75)
+
+
+def say(line):
+    """Print main()'s one verdict line; the lock is never released, so the watchdog cannot add a second one."""
+    verdict_lock.acquire()
+    print(" ".join(line.split())[:1900])
+    sys.stdout.flush()
+
+
+def main():
+    watchdog = threading.Timer(DEADLINE, deadline)
+    watchdog.daemon = True
+    watchdog.start()
+    root = os.environ.get(TREE_ENV)
+    try:
+        source, read = tree_client(root) if root else published_client()
+        problems = judge_client(read)
+        if problems:
+            say("%s: %d problem(s): %s" % (source, len(problems), "; ".join(problems)))
+            return 1
+        code, evidence = judge_document()
+    except Verdict as v:
+        say(v.message)
+        return v.code
+    except Exception as e:  # anything unexpected is blind, never a refutation
+        say("probe blind: %s: %s" % (type(e).__name__, str(e)[:200]))
+        return 2
+    if code == 0:
+        evidence = ("%s: __version__ %s, __api_supported__ == __api_version__ == %s, %s, %s.%s Optional[StrictInt] "
+                    "in __properties: %s") % (source, VERSION, API, ", ".join("%s.%s" % (c, m) for _, c, m in METHODS),
+                                              " and ".join(c for _, c, _ in MODELS), FIELD, evidence)
+    else:
+        evidence = "%s: client held; %s" % (source, evidence)
+    say(evidence)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

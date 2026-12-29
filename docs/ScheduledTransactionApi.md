@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**delete_scheduled_transaction**](ScheduledTransactionApi.md#delete_scheduled_transaction) | **POST** /api/scheduled-transaction/delete | Delete a scheduled transaction
 [**get_scheduled_transaction**](ScheduledTransactionApi.md#get_scheduled_transaction) | **GET** /api/scheduled-transaction/get | Get scheduled transaction(s)
 [**get_scheduled_transaction_edited_occurrences**](ScheduledTransactionApi.md#get_scheduled_transaction_edited_occurrences) | **GET** /api/scheduled-transaction/edited-occurrences | List the hand-edited occurrences a series update would keep
+[**get_scheduled_transaction_occurrences**](ScheduledTransactionApi.md#get_scheduled_transaction_occurrences) | **GET** /api/scheduled-transaction/occurrences | List when each recent occurrence of a series was planned and when it happened
 [**update_scheduled_transaction**](ScheduledTransactionApi.md#update_scheduled_transaction) | **POST** /api/scheduled-transaction/update | Update a scheduled transaction
 
 
@@ -366,6 +367,95 @@ Name | Type | Description  | Notes
 **403** | Forbidden - insufficient 3-way label permission (PLP must grant view-or-manage on (role, sender, label) AND (role, receiver, label)) |  -  |
 **404** | Scheduled transaction not found |  -  |
 **422** | trx_id is not an occurrence of this schedule |  -  |
+**500** | Internal server error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **get_scheduled_transaction_occurrences**
+> ScheduledTransactionOccurrencesResponse get_scheduled_transaction_occurrences(workspace_id, scheduled_transaction_id=scheduled_transaction_id, limit=limit, x_timezone=x_timezone)
+
+List when each recent occurrence of a series was planned and when it happened
+
+Read-only. For each scheduled transaction (series) the role may see, or for the one named by scheduled_transaction_id, its latest occurrences planned at or before now, newest planned first, at most limit per series: the planned moment, the transaction's date now, done, the moment a person or a client confirmed it, and whether it was written already confirmed by the series. The answer states facts and computes no lateness: a client takes date when the person moved the date, and confirmed_at when the occurrence was only ticked. Occurrences whose planned moment is unknown (rows written before API 0.249.0 whose date may have been moved) are not listed. Rights are those of GET /api/scheduled-transaction/get: without scheduled_transaction_id the series the role may not see are left out; with it, such a series answers 403.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.scheduled_transaction_occurrences_response import ScheduledTransactionOccurrencesResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.ScheduledTransactionApi(api_client)
+    workspace_id = 1 # int | Workspace ID
+    scheduled_transaction_id = 42 # int | Scheduled transaction (series) ID; without it, every series the role may see (optional)
+    limit = 6 # int | How many latest occurrences per series (1 to 24) (optional) (default to 6)
+    x_timezone = 'Europe/Kyiv' # str | IANA timezone name (e.g. Europe/Kyiv) used to emit planned_date and date as explicit-offset ISO-8601. Absent or invalid → UTC (…Z). (optional)
+
+    try:
+        # List when each recent occurrence of a series was planned and when it happened
+        api_response = api_instance.get_scheduled_transaction_occurrences(workspace_id, scheduled_transaction_id=scheduled_transaction_id, limit=limit, x_timezone=x_timezone)
+        print("The response of ScheduledTransactionApi->get_scheduled_transaction_occurrences:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ScheduledTransactionApi->get_scheduled_transaction_occurrences: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**| Workspace ID | 
+ **scheduled_transaction_id** | **int**| Scheduled transaction (series) ID; without it, every series the role may see | [optional] 
+ **limit** | **int**| How many latest occurrences per series (1 to 24) | [optional] [default to 6]
+ **x_timezone** | **str**| IANA timezone name (e.g. Europe/Kyiv) used to emit planned_date and date as explicit-offset ISO-8601. Absent or invalid → UTC (…Z). | [optional] 
+
+### Return type
+
+[**ScheduledTransactionOccurrencesResponse**](ScheduledTransactionOccurrencesResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | The latest occurrences of each series |  -  |
+**400** | Bad request - missing workspace_id, scheduled_transaction_id not a positive integer, or limit not an integer from 1 to 24 |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden - not a member of the workspace, or insufficient 3-way label permission on the named series (PLP must grant view-or-manage on (role, sender, label) AND (role, receiver, label)) |  -  |
+**404** | Scheduled transaction not found |  -  |
 **500** | Internal server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

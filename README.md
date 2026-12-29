@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.65.0
-- **Supported API Version**: 0.248.0
+- **Client Version**: 0.66.0
+- **Supported API Version**: 0.250.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -315,6 +315,7 @@ Class | Method | HTTP request | Description
 *RateApi* | [**rate_update**](docs/RateApi.md#rate_update) | **POST** /api/rate/update | Update an exchange rate (Owner or Currency manage access)
 *ReportsApi* | [**export_pnl_pdf**](docs/ReportsApi.md#export_pnl_pdf) | **GET** /api/reports/export-pdf | Export report as PDF
 *ReportsApi* | [**export_xlsx**](docs/ReportsApi.md#export_xlsx) | **GET** /api/reports/export-xlsx | Export report as XLSX (Excel)
+*ReportsApi* | [**get_account_flows_report**](docs/ReportsApi.md#get_account_flows_report) | **GET** /api/reports/get-account-flows | Get money moved between accounts over a period
 *ReportsApi* | [**get_balances_report**](docs/ReportsApi.md#get_balances_report) | **GET** /api/reports/get-balances | Get Balances report data
 *ReportsApi* | [**get_cashflow_report**](docs/ReportsApi.md#get_cashflow_report) | **GET** /api/reports/get-cashflow | Get Cash Flow report data
 *ReportsApi* | [**get_pnl_report**](docs/ReportsApi.md#get_pnl_report) | **GET** /api/reports/get-pnl | Get P&amp;L report data
@@ -332,6 +333,7 @@ Class | Method | HTTP request | Description
 *ScheduledTransactionApi* | [**delete_scheduled_transaction**](docs/ScheduledTransactionApi.md#delete_scheduled_transaction) | **POST** /api/scheduled-transaction/delete | Delete a scheduled transaction
 *ScheduledTransactionApi* | [**get_scheduled_transaction**](docs/ScheduledTransactionApi.md#get_scheduled_transaction) | **GET** /api/scheduled-transaction/get | Get scheduled transaction(s)
 *ScheduledTransactionApi* | [**get_scheduled_transaction_edited_occurrences**](docs/ScheduledTransactionApi.md#get_scheduled_transaction_edited_occurrences) | **GET** /api/scheduled-transaction/edited-occurrences | List the hand-edited occurrences a series update would keep
+*ScheduledTransactionApi* | [**get_scheduled_transaction_occurrences**](docs/ScheduledTransactionApi.md#get_scheduled_transaction_occurrences) | **GET** /api/scheduled-transaction/occurrences | List when each recent occurrence of a series was planned and when it happened
 *ScheduledTransactionApi* | [**update_scheduled_transaction**](docs/ScheduledTransactionApi.md#update_scheduled_transaction) | **POST** /api/scheduled-transaction/update | Update a scheduled transaction
 *SelectionApi* | [**get_selection_tree**](docs/SelectionApi.md#get_selection_tree) | **GET** /api/selection/tree | Get filtered entity/account tree
 *SystemApi* | [**system_bundle_check**](docs/SystemApi.md#system_bundle_check) | **POST** /api/system/bundle-check | Check bundle version consistency
@@ -403,6 +405,9 @@ Class | Method | HTTP request | Description
  - [AccountCreatedResponseData](docs/AccountCreatedResponseData.md)
  - [AccountDeletedResponse](docs/AccountDeletedResponse.md)
  - [AccountDeletedResponseData](docs/AccountDeletedResponseData.md)
+ - [AccountFlowsReportResponse](docs/AccountFlowsReportResponse.md)
+ - [AccountFlowsReportResponseData](docs/AccountFlowsReportResponseData.md)
+ - [AccountFlowsReportResponseDataFlowsInner](docs/AccountFlowsReportResponseDataFlowsInner.md)
  - [AccountSummary](docs/AccountSummary.md)
  - [AccountSummaryHalf](docs/AccountSummaryHalf.md)
  - [AccountTransactionContextEntry](docs/AccountTransactionContextEntry.md)
@@ -874,6 +879,9 @@ Class | Method | HTTP request | Description
  - [ScheduledTransactionCreatedResponseData](docs/ScheduledTransactionCreatedResponseData.md)
  - [ScheduledTransactionEditedOccurrencesResponse](docs/ScheduledTransactionEditedOccurrencesResponse.md)
  - [ScheduledTransactionEditedOccurrencesResponseData](docs/ScheduledTransactionEditedOccurrencesResponseData.md)
+ - [ScheduledTransactionOccurrencesResponse](docs/ScheduledTransactionOccurrencesResponse.md)
+ - [ScheduledTransactionOccurrencesResponseDataInner](docs/ScheduledTransactionOccurrencesResponseDataInner.md)
+ - [ScheduledTransactionOccurrencesResponseDataInnerOccurrencesInner](docs/ScheduledTransactionOccurrencesResponseDataInnerOccurrencesInner.md)
  - [ScheduledTransactionPreview](docs/ScheduledTransactionPreview.md)
  - [ScheduledTransactionPreviewData](docs/ScheduledTransactionPreviewData.md)
  - [SearchAccounts200Response](docs/SearchAccounts200Response.md)
@@ -1059,16 +1067,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.65.0
-print(orbuculum_client.__api_version__)    # API version: 0.248.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.248.0
+print(orbuculum_client.__version__)        # Client version: 0.66.0
+print(orbuculum_client.__api_version__)    # API version: 0.250.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.250.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.65.0 → 0.65.1): Bug fixes, documentation updates
-- **MINOR** (0.65.1 → 0.66.0): New features, backward-compatible
-- **MAJOR** (0.66.0 → 1.0.0): Breaking changes
+- **PATCH** (0.66.0 → 0.66.1): Bug fixes, documentation updates
+- **MINOR** (0.66.1 → 0.67.0): New features, backward-compatible
+- **MAJOR** (0.67.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

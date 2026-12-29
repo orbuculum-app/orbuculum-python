@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**export_pnl_pdf**](ReportsApi.md#export_pnl_pdf) | **GET** /api/reports/export-pdf | Export report as PDF
 [**export_xlsx**](ReportsApi.md#export_xlsx) | **GET** /api/reports/export-xlsx | Export report as XLSX (Excel)
+[**get_account_flows_report**](ReportsApi.md#get_account_flows_report) | **GET** /api/reports/get-account-flows | Get money moved between accounts over a period
 [**get_balances_report**](ReportsApi.md#get_balances_report) | **GET** /api/reports/get-balances | Get Balances report data
 [**get_cashflow_report**](ReportsApi.md#get_cashflow_report) | **GET** /api/reports/get-cashflow | Get Cash Flow report data
 [**get_pnl_report**](ReportsApi.md#get_pnl_report) | **GET** /api/reports/get-pnl | Get P&amp;L report data
@@ -210,6 +211,96 @@ Name | Type | Description  | Notes
 **403** | Forbidden |  -  |
 **404** | No data for selected period |  -  |
 **500** | XLSX generation failed |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **get_account_flows_report**
+> AccountFlowsReportResponse get_account_flows_report(workspace_id, date_from, date_to, timezone=timezone, project_id=project_id)
+
+Get money moved between accounts over a period
+
+One row per sender account and receiver account: A to B and B to A are two rows. No paging. Only transactions the role sees in the workspace transaction list are counted: both accounts and the label. No account the role cannot see appears. Notes are not flows. Unconfirmed transactions, transactions dated in the future inside the period, and initial-balance transactions inside the period are counted. Both days are included, in timezone. basic_amount is the converted side's sum in the basic currency, valued as get-pnl with range=month values it: each calendar month of the period at the latest rate at or before the end of that month (the end of date_to for the last month), and the months added up. When exactly one account is a P&L account, its own side is converted; otherwise the sent amount. basic_amount is null when the converted currency has no rate (get-pnl counts it as 0), and a no_rate warning names the currency. Such rows stand last. Sorted by basic_amount, largest first, then by the two ids.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.account_flows_report_response import AccountFlowsReportResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.ReportsApi(api_client)
+    workspace_id = 56 # int | 
+    date_from = '2013-10-20' # date | First day of the period, included, in timezone.
+    date_to = '2013-10-20' # date | Last day of the period, included, in timezone.
+    timezone = 'timezone_example' # str | IANA zone. Not sent: the request timezone; an unknown name: UTC. The applied zone is echoed. (optional)
+    project_id = 56 # int | Label. Not sent or 0: every label the role sees. Unlike get-cashflow, a missing project_id does not mean the default label. (optional)
+
+    try:
+        # Get money moved between accounts over a period
+        api_response = api_instance.get_account_flows_report(workspace_id, date_from, date_to, timezone=timezone, project_id=project_id)
+        print("The response of ReportsApi->get_account_flows_report:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ReportsApi->get_account_flows_report: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspace_id** | **int**|  | 
+ **date_from** | **date**| First day of the period, included, in timezone. | 
+ **date_to** | **date**| Last day of the period, included, in timezone. | 
+ **timezone** | **str**| IANA zone. Not sent: the request timezone; an unknown name: UTC. The applied zone is echoed. | [optional] 
+ **project_id** | **int**| Label. Not sent or 0: every label the role sees. Unlike get-cashflow, a missing project_id does not mean the default label. | [optional] 
+
+### Return type
+
+[**AccountFlowsReportResponse**](AccountFlowsReportResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Account flows report data |  -  |
+**400** | Missing or invalid parameters |  -  |
+**401** | Unauthorized |  -  |
+**403** | Forbidden |  -  |
+**422** | date_from is later than date_to, or project_id names a label that does not exist in this workspace. project_id&#x3D;0 (all labels) is valid. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
