@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.65.0 — 2026-12-29 — Supports API 0.248.0
+
+**Additive** (no breaking changes).
+
+- **GET /api/app-context/index: `has_full_access`** (BE-535): `AppContextApi.get_app_context` answers, on `AppContextResponseData`, the optional boolean `has_full_access`. `true` means the person sees every account and every balance of the workspace, accounts marked `hide_balances` included (the workspace owner, or a role with Management access). `false` means this is not guaranteed: some accounts or balances may be hidden from the person, so a sum over the accounts they see may be incomplete. It is always `false` without `workspace_id`. An answer without the field still parses (`None`).
+- Regenerated from the API 0.248.0 OpenAPI specification.
+
 ## 0.64.2 — 2026-12-28 — Supports API 0.247.0
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).
