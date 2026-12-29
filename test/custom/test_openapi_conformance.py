@@ -145,6 +145,12 @@ DATE_FORMAT = "%d.%m.%Y"
 # (0.247.0). The document never declared 0.245.0.
 # API 0.248.0: none new. getAppContext, listed above, gains the optional `has_full_access` in its answer's `data`
 # (BE-535).
+# API 0.249.0: getScheduledTransactionOccurrences, new and listed (BE-536). getTransaction, listTransactions,
+# deleteTransaction and mutateTransactions, listed above, gain the optional, nullable `scheduled_transaction_id` in
+# their answers' `TransactionCanonicalRow` (BE-536). createTransaction and updateTransaction gain it too, also in
+# `EnrichedTransactionItem`, and stay left out for the reasons above.
+# API 0.250.0: getAccountFlowsReport, new (BE-537), left out: its required `date_from` and `date_to` are
+# `format: date` with no example, which `_example` builds as text.
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -187,6 +193,7 @@ CHANGED_OPERATIONS = (
     "setLocale",
     "updateUsername",
     "register",
+    "getScheduledTransactionOccurrences",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -356,7 +363,9 @@ def _recorded_list(name):
     Each row also carries `assertionNoteId` and its twin `assertion_note_id` as null, in the place the
     API 0.215.0 producer writes them on a row that is no reconciliation adjustment (BE-455), and
     `is_refund` as false and `refund_of_transaction_id` as null after `needs_review`, as the API 0.216.0
-    producer writes them, snake_case only, on a row that is no refund (BE-468).
+    producer writes them, snake_case only, on a row that is no refund (BE-468), and `scheduled_transaction_id` as
+    null after `refund_of_transaction_id`, as the API 0.249.0 producer writes it, snake_case only, on a row that
+    no scheduled transaction wrote (BE-536).
     """
     path = os.path.join(os.path.dirname(FIXTURE), "transaction_list_200_%s.json" % name)
     with open(path, encoding="utf-8") as fixture_file:
@@ -891,7 +900,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.248.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.250.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
