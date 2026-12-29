@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **can_read_reports** | **bool** |  | [optional] 
 **can_create_transactions** | **bool** |  | [optional] 
 **can_access_accounts** | **bool** |  | [optional] 
+**has_full_access** | **bool** | true: this person sees every account and every balance of the workspace, accounts marked hide_balances included (the workspace owner, or a role with Management access). false: this is not guaranteed; some accounts or balances may be hidden from this person, so a sum over the accounts they see may be incomplete. Always false without workspace_id. | [optional] 
 **account_transactions** | [**AppContextResponseDataAccountTransactions**](AppContextResponseDataAccountTransactions.md) |  | [optional] 
 **reports** | [**List[AppContextResponseDataReportsInner]**](AppContextResponseDataReportsInner.md) |  | [optional] 
 **user** | [**AppContextResponseDataUser**](AppContextResponseDataUser.md) |  | [optional] 
