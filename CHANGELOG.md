@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.67.1 — 2026-12-30 — Supports API 0.252.1
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **POST /api/scheduled-transaction/update: "this and following" moves each occurrence to one side by its planned day** (BE-542): with `edit_type` 3, the occurrences the new series takes are those whose planned local day (`planned_dt`, else `dt`) is on or after the split day, plus the occurrence the split is made from when it was moved onto that day; without `trx_id`, that is the single moved occurrence on that day, if exactly one is there. Before, the cut went by the actual date, so an occurrence moved across the split day could be written twice or lost. Nothing changes in the client (`ScheduledTransactionApi.update_scheduled_transaction`).
+- **GET /api/scheduled-transaction/edited-occurrences: with `edit_type` 3 it lists the same occurrences the split moves** (BE-542). Nothing changes in the client (`ScheduledTransactionApi.get_scheduled_transaction_edited_occurrences`).
+- **POST /api/scheduled-transaction/delete: deleting one occurrence in the middle splits by planned order** (BE-542): with `delete_type` 2, the old series ends at the deleted occurrence's planned moment whenever an occurrence is planned before it, and a new series is created only when an occurrence is planned after it. Before, the rows around it were split by actual date, so an occurrence moved across it could be written twice or lost. Nothing changes in the client (`ScheduledTransactionApi.delete_scheduled_transaction`).
+- Regenerated from the API 0.252.1 OpenAPI specification.
+
 ## 0.67.0 — 2026-12-30 — Supports API 0.252.0
 
 **Breaking changes** (no deprecation window: this client serves internal consumers only; `WorkspaceContextAccountType`, `AccountContextResponseDataAccount`, `BalancesReportResponseDataPeriodsInnerDebitCategoriesInnerAccountsInnerAccount` and `BalancesReportResponseDataPeriodsInnerCreditCategoriesInnerAccountsInnerAccount` gain the required field `kind`).
