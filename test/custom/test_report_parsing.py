@@ -3,6 +3,10 @@ Parsing of GET /api/reports/get-pnl, get-balances and get-cashflow 200 bodies
 
 Bodies recorded from the monolith at API 0.201.0 (names substituted). BE-428 made every
 amount a decimal string of any scale, kept as that exact str; an int (0.199.0) must not parse.
+API 0.252.0 added the required, nullable `kind` to every debit and credit `accounts[].account` of
+get-balances (BE-538): the balances body carries it last in each account, `debt`, `asset` and null
+in turn on the type 1 accounts and null on the others. A body without it still parses, with the
+attribute None, but a model built by hand without it does not validate.
 """
 
 import json

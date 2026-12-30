@@ -15,6 +15,10 @@ the monolith sends for its context account. API 0.216.0 added the
 required, non-nullable `data.transaction_rules.table.write_floor.refund`
 (BE-468, `{sender, receiver_slot_classes, lifts, rule}`): both fixtures
 carry the object the monolith's rule table sends, after `forbidden_pairs`.
+API 0.252.0 added the required, nullable `kind` to every `data.account_types`
+entry (BE-538, `debt`, `asset` or null, always null on a type other than 1):
+both fixtures carry it last in each entry, `debt`, `asset` and null in turn
+on the type 1 entries and null on the others.
 A body without any of them
 still parses, with the attribute None, but a model built by hand
 without it does not validate. The document declares every map
