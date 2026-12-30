@@ -162,6 +162,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # getWorkspaceContext and getBalancesReport, whose answers gain the required, nullable `kind` (BE-538):
 # test_workspace_context_parsing and test_report_parsing read their bodies from recorded answers. getMenuConfig
 # changes only the description of its answer's `data` again (BE-538).
+# API 0.252.1: none new. Left out: updateScheduledTransaction, deleteScheduledTransaction and
+# getScheduledTransactionEditedOccurrences, whose server-side behaviour only changes (BE-542).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -914,7 +916,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.252.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.252.1", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
