@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.67.2 — 2026-12-30 — Supports API 0.252.2
+
+**Behaviour change** (server-side only: no fields, types or method signatures changed).
+
+- **POST /api/scheduled-transaction/delete: deleting one occurrence and all the following ones goes by the planned day** (BE-543): with `delete_type` 3, the series now ends the day before the chosen occurrence's planned local day (`planned_dt`, else `dt`), and the occurrences deleted are those planned on or after that day, wherever a move put them, the chosen one included; every occurrence planned before it stays. Before, the end and the cut went by the chosen occurrence's actual date, so an occurrence moved across it could be deleted or kept wrongly. Nothing changes in the client (`ScheduledTransactionApi.delete_scheduled_transaction`).
+- Regenerated from the API 0.252.2 OpenAPI specification.
+
 ## 0.67.1 — 2026-12-30 — Supports API 0.252.1
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).
