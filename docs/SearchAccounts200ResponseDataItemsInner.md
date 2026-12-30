@@ -9,10 +9,14 @@ Name | Type | Description | Notes
 **name** | **str** |  | [optional] 
 **type** | **int** | Account type. null &#x3D; P&amp;L account. | [optional] 
 **type_id** | **int** | Account type id (int). Same value and meaning on every endpoint; null &#x3D; P&amp;L account. | [optional] 
+**kind** | **str** | Account kind code, as Account.kind; treat an unknown code as null. | [optional] 
 **entity_id** | **int** |  | [optional] 
 **entity_name** | **str** |  | [optional] 
 **currency_id** | **int** |  | [optional] 
 **currency_code** | **str** | ISO code of the account currency (stored name mapped via Currency::codeOf) | [optional] 
+**balance_confirmed_at** | **str** | When a person last confirmed this account&#39;s balance with POST /api/account/confirm-balances (UTC, Y-m-d H:i:s). Not a ledger entry: later transactions neither clear nor change it. Null when never confirmed, or when balances are hidden for the role. | [optional] 
+**balance_confirmed_amount** | **str** | The balance that was confirmed, at the currency&#39;s precision. Null as balance_confirmed_at. | [optional] 
+**balance_confirmed_by** | **int** | User id of the person who confirmed. Null as balance_confirmed_at. | [optional] 
 
 ## Example
 

@@ -286,7 +286,7 @@ Name | Type | Description  | Notes
 
 List the hand-edited occurrences a series update would keep
 
-Read-only. The occurrences that POST /api/scheduled-transaction/update with the same edit_type (and trx_id) and override=false keeps because they were edited one by one; override=true overwrites them. edit_type 1 covers the whole series, 3 the occurrences from the local day of trx_id on, in the series' stored timezone. One id per occurrence (its main row); count 0 means there is nothing to ask.
+Read-only. The occurrences that POST /api/scheduled-transaction/update with the same edit_type (and trx_id) and override=false keeps because they were edited or moved one by one; override=true overwrites them. edit_type 1 covers the whole series, 3 the occurrences from the local day of trx_id on, in the series' stored timezone. One id per occurrence (its main row); count 0 means there is nothing to ask.
 
 ### Example
 

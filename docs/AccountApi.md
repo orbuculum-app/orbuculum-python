@@ -5,6 +5,7 @@ All URIs are relative to *https://orbuculum.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**activate_account**](AccountApi.md#activate_account) | **POST** /api/account/activate | Activate an existing account
+[**confirm_account_balances**](AccountApi.md#confirm_account_balances) | **POST** /api/account/confirm-balances | Confirm the balances of several accounts
 [**create_account**](AccountApi.md#create_account) | **POST** /api/account/create | Create a new account
 [**delete_account**](AccountApi.md#delete_account) | **POST** /api/account/delete | Delete an existing account
 [**get_account**](AccountApi.md#get_account) | **GET** /api/account/get | Get account details
@@ -104,6 +105,93 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **confirm_account_balances**
+> ConfirmBalancesResponse confirm_account_balances(confirm_balances_request, x_orbuculum_change_set=x_orbuculum_change_set)
+
+Confirm the balances of several accounts
+
+Takes 1 to 200 rows; each row's balance is the number the person saw, a decimal string in the account's currency. It is compared with the account's current balance, the balance of GET /api/account/get (an account with no transactions counts as 0), at the precision of the account's currency. Each row answers one status: confirmed (equal: the account is marked as confirmed now by the caller), balance_changed (different: nothing is written; balance carries the current balance), not_available (the account does not exist, is not visible to the role, or its balance is hidden for the role: one and the same answer in all three cases, nothing written) or forbidden (visible, but a system account or one the role may not manage, i.e. may not post a balance note on: nothing written). One row's outcome does not stop the others; the items answer in request order. A confirmation is a mark on the account (balance_confirmed_at, balance_confirmed_amount, balance_confirmed_by): it writes no transaction, note or adjustment, and changes no balance, no reconciled_up_to and no ts (the last used account does not move). A new confirmation replaces the previous one. A body of the wrong shape, 0 rows, more than 200 rows, a repeated account or a balance that is not a decimal string answer 422, and nothing is written. A body that is not JSON cannot carry workspace_id, so it answers 400.
+
+### Example
+
+* Bearer (JWT) Authentication (bearerAuth):
+
+```python
+import orbuculum_client
+from orbuculum_client.models.confirm_balances_request import ConfirmBalancesRequest
+from orbuculum_client.models.confirm_balances_response import ConfirmBalancesResponse
+from orbuculum_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://orbuculum.app
+# See configuration.py for a list of all supported configuration parameters.
+configuration = orbuculum_client.Configuration(
+    host = "https://orbuculum.app"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): bearerAuth
+configuration = orbuculum_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with orbuculum_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = orbuculum_client.AccountApi(api_client)
+    confirm_balances_request = orbuculum_client.ConfirmBalancesRequest() # ConfirmBalancesRequest | 
+    x_orbuculum_change_set = 56 # int | Id of an explicit change set opened with POST /api/change-set/open. The request's writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode=propose, every write of the request is rolled back and the response is 200 with data = the ChangeSet (items with before/after) instead of the endpoint's usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. A write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with `verification` (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as `data.verification`. I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit's verdict without committing. I3 (in a reconciliation set, one that contains or references an assertion note or an import session, an income or expense posting not sourced by an import is refused). (optional)
+
+    try:
+        # Confirm the balances of several accounts
+        api_response = api_instance.confirm_account_balances(confirm_balances_request, x_orbuculum_change_set=x_orbuculum_change_set)
+        print("The response of AccountApi->confirm_account_balances:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling AccountApi->confirm_account_balances: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **confirm_balances_request** | [**ConfirmBalancesRequest**](ConfirmBalancesRequest.md)|  | 
+ **x_orbuculum_change_set** | **int**| Id of an explicit change set opened with POST /api/change-set/open. The request&#39;s writes of transactions, accounts, counterparties and labels are recorded into that set. If the set was opened with mode&#x3D;propose, every write of the request is rolled back and the response is 200 with data &#x3D; the ChangeSet (items with before/after) instead of the endpoint&#39;s usual body; requests to a proposed set are each evaluated against the committed book, so send dependent operations in one request (e.g. one /api/transaction/mutate call). Without this header the server records the writes into an implicit set. A write into an open set is checked by the ledger verifier (the rules of GET /api/transaction/verify, default tolerances, no scope) over the transactions it wrote, before anything is saved; if an invariant fails, nothing of the request is saved and the answer is 422 with &#x60;verification&#x60; (verdict and invariants with their offenders). The 200 answer of a write into a proposed set, of a commit the verifier judged and of an undo carries the verdict as &#x60;data.verification&#x60;. I6 (an active human rule in scope of a posting is executed, or the set declares an open question at open) and I7 (an agent set does not change a row a human last wrote); GET /api/change-set/verify returns the commit&#39;s verdict without committing. I3 (in a reconciliation set, one that contains or references an assertion note or an import session, an income or expense posting not sourced by an import is refused). | [optional] 
+
+### Return type
+
+[**ConfirmBalancesResponse**](ConfirmBalancesResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | One outcome per row, in request order |  -  |
+**400** | Missing workspace_id or invalid X-Orbuculum-Change-Set header |  -  |
+**401** | Unauthorized |  -  |
+**403** | No access to the workspace |  -  |
+**405** | Method not allowed |  -  |
+**422** | Validation failed: a body of the wrong shape, 0 or more than 200 rows, a repeated account_id, or a balance that is not a decimal string; details name the row index. Nothing is written. |  -  |
+**500** | Internal server error; nothing is written |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **create_account**
 > AccountCreatedResponse create_account(create_account_request, x_orbuculum_change_set=x_orbuculum_change_set)
 
@@ -187,7 +275,7 @@ Name | Type | Description  | Notes
 **403** | Forbidden - insufficient permissions |  -  |
 **405** | Method not allowed |  -  |
 **409** | Conflict — a concurrent request created an account with the same name and currency in this category (unique constraint violation). Single-request duplicates are reported as 422. |  -  |
-**422** | Validation failed — an account with this name and currency already exists in this category (name may be empty), or system-row constraint: cannot create an account under a system entity; or the new-account type rule: details[].field &#x3D; entity_id when the entity is legacy-typed (PoL, cash-flow-only 5/8) and takes no new account, details[].field &#x3D; type when the posted type is legacy (0, 5, 6, 7, 8), not an integer, or not allowed under the entity&#39;s type |  -  |
+**422** | Validation failed — an account with this name and currency already exists in this category (name may be empty), or system-row constraint: cannot create an account under a system entity; or the new-account type rule: details[].field &#x3D; entity_id when the entity is legacy-typed (PoL, cash-flow-only 5/8) and takes no new account, details[].field &#x3D; type when the posted type is legacy (0, 5, 6, 7, 8), not an integer, or not allowed under the entity&#39;s type. Also: kind not null and not one of debt, asset, or a non-null kind on an account whose (resulting) type is not 1 (details[].field &#x3D; kind). |  -  |
 **500** | Internal server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -890,7 +978,7 @@ Name | Type | Description  | Notes
 **404** | Account not found |  -  |
 **405** | Method not allowed |  -  |
 **409** | Conflict — currency change blocked by existing transactions, or a concurrent request created a conflicting name and currency in this category (unique constraint violation). Single-request duplicates are reported as 422. |  -  |
-**422** | Validation failed — an account with this name and currency already exists in this category (name may be empty), or system-row constraint: cannot modify a system account or account in a system entity |  -  |
+**422** | Validation failed — an account with this name and currency already exists in this category (name may be empty), or system-row constraint: cannot modify a system account or account in a system entity. Also: kind not null and not one of debt, asset, or a non-null kind on an account whose (resulting) type is not 1 (details[].field &#x3D; kind). |  -  |
 **500** | Internal server error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

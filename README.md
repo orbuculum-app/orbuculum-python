@@ -9,8 +9,8 @@ Official Python client library for the [Orbuculum API](https://orbuculum.app/swa
 
 - **PyPI Package**: `orbuculum-client`
 - **Import Name**: `orbuculum_client`
-- **Client Version**: 0.66.0
-- **Supported API Version**: 0.250.0
+- **Client Version**: 0.67.0
+- **Supported API Version**: 0.252.0
 - **Python**: 3.9+
 
 This package is automatically generated from the OpenAPI specification using [OpenAPI Generator](https://openapi-generator.tech) 7.15.0.
@@ -206,6 +206,7 @@ All URIs are relative to *https://orbuculum.app*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AccountApi* | [**activate_account**](docs/AccountApi.md#activate_account) | **POST** /api/account/activate | Activate an existing account
+*AccountApi* | [**confirm_account_balances**](docs/AccountApi.md#confirm_account_balances) | **POST** /api/account/confirm-balances | Confirm the balances of several accounts
 *AccountApi* | [**create_account**](docs/AccountApi.md#create_account) | **POST** /api/account/create | Create a new account
 *AccountApi* | [**delete_account**](docs/AccountApi.md#delete_account) | **POST** /api/account/delete | Delete an existing account
 *AccountApi* | [**get_account**](docs/AccountApi.md#get_account) | **GET** /api/account/get | Get account details
@@ -532,6 +533,11 @@ Class | Method | HTTP request | Description
  - [CommissionData](docs/CommissionData.md)
  - [CommitChangeSet422Response](docs/CommitChangeSet422Response.md)
  - [CommitChangeSetRequest](docs/CommitChangeSetRequest.md)
+ - [ConfirmBalancesRequest](docs/ConfirmBalancesRequest.md)
+ - [ConfirmBalancesRequestItemsInner](docs/ConfirmBalancesRequestItemsInner.md)
+ - [ConfirmBalancesResponse](docs/ConfirmBalancesResponse.md)
+ - [ConfirmBalancesResponseData](docs/ConfirmBalancesResponseData.md)
+ - [ConfirmBalancesResponseDataItemsInner](docs/ConfirmBalancesResponseDataItemsInner.md)
  - [ConfirmRule200Response](docs/ConfirmRule200Response.md)
  - [ConfirmRule200ResponseData](docs/ConfirmRule200ResponseData.md)
  - [ConfirmRuleRequest](docs/ConfirmRuleRequest.md)
@@ -1067,16 +1073,16 @@ This client follows [Semantic Versioning](https://semver.org/). The client versi
 ```python
 import orbuculum_client
 
-print(orbuculum_client.__version__)        # Client version: 0.66.0
-print(orbuculum_client.__api_version__)    # API version: 0.250.0
-print(orbuculum_client.__api_supported__)  # Supported API: 0.250.0
+print(orbuculum_client.__version__)        # Client version: 0.67.0
+print(orbuculum_client.__api_version__)    # API version: 0.252.0
+print(orbuculum_client.__api_supported__)  # Supported API: 0.252.0
 ```
 
 ### Version Update Guidelines
 
-- **PATCH** (0.66.0 → 0.66.1): Bug fixes, documentation updates
-- **MINOR** (0.66.1 → 0.67.0): New features, backward-compatible
-- **MAJOR** (0.67.0 → 1.0.0): Breaking changes
+- **PATCH** (0.67.0 → 0.67.1): Bug fixes, documentation updates
+- **MINOR** (0.67.1 → 0.68.0): New features, backward-compatible
+- **MAJOR** (0.68.0 → 1.0.0): Breaking changes
 
 See [VERSIONING.md](VERSIONING.md) for complete version management policy.
 

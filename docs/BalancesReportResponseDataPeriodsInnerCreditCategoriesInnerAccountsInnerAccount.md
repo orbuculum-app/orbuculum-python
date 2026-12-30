@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **currency_code** | **str** | ISO code of the account currency (&#39;&#39; when absent) | 
 **type** | **str** | Account type slug; the int id is type_id | 
 **type_id** | **int** | Account type id (int); null &#x3D; P&amp;L account | 
+**kind** | **str** | Account kind code, as Account.kind: debt, asset, or null &#x3D; not stated. The list may grow: treat an unknown code as null. | 
 
 ## Example
 

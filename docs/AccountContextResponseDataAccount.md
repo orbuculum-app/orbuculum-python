@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **currency_id** | **int** | Currency ID | 
 **type** | **int** | Account type | 
 **type_id** | **int** | Account type id (int); null &#x3D; P&amp;L account | [optional] 
+**kind** | **str** | Account kind code, as Account.kind: debt, asset, or null &#x3D; not stated. The list may grow: treat an unknown code as null. | 
 **hidden** | **bool** | Whether account is hidden | 
 **commission_type** | **int** | Commission type | 
 **commission_appliance** | **bool** | Whether commission is applied | 

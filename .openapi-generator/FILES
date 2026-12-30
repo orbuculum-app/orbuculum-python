@@ -151,6 +151,11 @@ docs/CommissionCreatedResponseData.md
 docs/CommissionData.md
 docs/CommitChangeSet422Response.md
 docs/CommitChangeSetRequest.md
+docs/ConfirmBalancesRequest.md
+docs/ConfirmBalancesRequestItemsInner.md
+docs/ConfirmBalancesResponse.md
+docs/ConfirmBalancesResponseData.md
+docs/ConfirmBalancesResponseDataItemsInner.md
 docs/ConfirmRule200Response.md
 docs/ConfirmRule200ResponseData.md
 docs/ConfirmRuleRequest.md
@@ -857,6 +862,11 @@ orbuculum_client/models/commission_created_response_data.py
 orbuculum_client/models/commission_data.py
 orbuculum_client/models/commit_change_set422_response.py
 orbuculum_client/models/commit_change_set_request.py
+orbuculum_client/models/confirm_balances_request.py
+orbuculum_client/models/confirm_balances_request_items_inner.py
+orbuculum_client/models/confirm_balances_response.py
+orbuculum_client/models/confirm_balances_response_data.py
+orbuculum_client/models/confirm_balances_response_data_items_inner.py
 orbuculum_client/models/confirm_rule200_response.py
 orbuculum_client/models/confirm_rule200_response_data.py
 orbuculum_client/models/confirm_rule_request.py
@@ -1519,6 +1529,11 @@ test/test_commission_created_response_data.py
 test/test_commission_data.py
 test/test_commit_change_set422_response.py
 test/test_commit_change_set_request.py
+test/test_confirm_balances_request.py
+test/test_confirm_balances_request_items_inner.py
+test/test_confirm_balances_response.py
+test/test_confirm_balances_response_data.py
+test/test_confirm_balances_response_data_items_inner.py
 test/test_confirm_rule200_response.py
 test/test_confirm_rule200_response_data.py
 test/test_confirm_rule_request.py

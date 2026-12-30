@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **send_ts** | **int** |  | 
 **receive_ts** | **int** |  | 
 **type_id** | **int** | Account type id (int); same value as type; null &#x3D; PoL account | 
+**kind** | **str** | Account kind code, as Account.kind: debt, asset, or null &#x3D; not stated. The list may grow: treat an unknown code as null. | 
 
 ## Example
 

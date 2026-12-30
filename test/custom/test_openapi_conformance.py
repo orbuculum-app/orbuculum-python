@@ -151,6 +151,17 @@ DATE_FORMAT = "%d.%m.%Y"
 # `EnrichedTransactionItem`, and stay left out for the reasons above.
 # API 0.250.0: getAccountFlowsReport, new (BE-537), left out: its required `date_from` and `date_to` are
 # `format: date` with no example, which `_example` builds as text.
+# API 0.251.0: confirmAccountBalances, new and listed (BE-539). getAccount, listed above, gains the optional, nullable
+# `balance_confirmed_at`, `balance_confirmed_amount` and `balance_confirmed_by` in its answer's `Account` (BE-539).
+# searchAccounts gains the same three on its answer's items and is listed (BE-539). getMenuConfig changes only the
+# description of its answer's `data` (BE-539).
+# API 0.251.1: none new. Left out: getScheduledTransactionEditedOccurrences, whose description only changes (BE-540).
+# API 0.252.0: createAccount, whose body gains the optional `kind` (BE-538), is listed. Listed above: getAccount gains
+# the optional, nullable `kind` in its answer's `Account`, updateAccount in its body, searchAccounts on its answer's
+# items, and getAccountContext gains it required and nullable on its answer's `data.account` (BE-538). Left out:
+# getWorkspaceContext and getBalancesReport, whose answers gain the required, nullable `kind` (BE-538):
+# test_workspace_context_parsing and test_report_parsing read their bodies from recorded answers. getMenuConfig
+# changes only the description of its answer's `data` again (BE-538).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -194,6 +205,9 @@ CHANGED_OPERATIONS = (
     "updateUsername",
     "register",
     "getScheduledTransactionOccurrences",
+    "confirmAccountBalances",
+    "searchAccounts",
+    "createAccount",
 )
 
 # The generator HTML-escapes descriptions in the Markdown docs.
@@ -900,7 +914,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.250.0", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.252.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
