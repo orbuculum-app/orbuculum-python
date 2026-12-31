@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.68.0 — 2026-12-31 — Supports API 0.253.0
+
+**Additive** (no breaking changes).
+
+- **GET /api/app-context/index: `has_report_access`** (BE-544): `AppContextApi.get_app_context` answers, on `AppContextResponseData`, the optional boolean `has_report_access`: the person's report right (REPORT_ACCESS) in the workspace, the same check that guards /api/reports/*; operations, readable accounts and balances do not change it. `can_read_reports`, unchanged in meaning, now says so in its description: `true` only when the person has that right AND at least one operation exists between two accounts the person may read. Both are always `false` without `workspace_id`. An answer without the field still parses (`None`).
+- Regenerated from the API 0.253.0 OpenAPI specification.
+
 ## 0.67.2 — 2026-12-30 — Supports API 0.252.2
 
 **Behaviour change** (server-side only: no fields, types or method signatures changed).

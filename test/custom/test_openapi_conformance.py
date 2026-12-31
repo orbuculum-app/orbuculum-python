@@ -165,6 +165,8 @@ DATE_FORMAT = "%d.%m.%Y"
 # API 0.252.1: none new. Left out: updateScheduledTransaction, deleteScheduledTransaction and
 # getScheduledTransactionEditedOccurrences, whose server-side behaviour only changes (BE-542).
 # API 0.252.2: none new. Left out: deleteScheduledTransaction, whose server-side behaviour only changes (BE-543).
+# API 0.253.0: none new. getAppContext, listed above, gains the optional `has_report_access` in its answer's `data`,
+# and its `can_read_reports` gains a description (BE-544).
 CHANGED_OPERATIONS = (
     "activityJournalList",
     "deleteTransaction",
@@ -917,7 +919,7 @@ class TestOpenApiConformance(unittest.TestCase):
         with self.subTest(case="recorded"):
             document = copy.deepcopy(self.recorded)
             self.assertEqual(prepare.substitute_examples(document), [])
-            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.252.2", "https://api.example.com"))
+            self.assertEqual((document["info"]["version"], document["servers"][0]["url"]), ("0.253.0", "https://api.example.com"))
         with self.subTest(case="recorded, as the producer sends it"):
             text = json.dumps(self.recorded)
             for rewritten, live in (("0.168.1.1", ip), ("0.0.113.5", "%d.0.113.5" % 203), ("jane@example.net", mail), ("sam@example.net", "sam" + at_x)):
